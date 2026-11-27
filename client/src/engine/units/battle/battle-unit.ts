@@ -108,7 +108,11 @@ export const TBattleUnit = Subtrait(
 			}
 
 			attackCastle() {
-				this.enemyPath.alliedCastle.takeHit(this.stats.castleDamage);
+				const castle = this.enemyPath.alliedCastle;
+				const before = castle.stats.health;
+				castle.takeHit(this.stats.castleDamage);
+				// The damage dealt is the health the castle lost: a shield absorbs a hit, and the killing blow counts what was left.
+				this.hooks.log("castleDamage", before - Math.max(castle.stats.health, 0));
 				this.hooks.notifyEnemyCastleHit();
 				// Reaching the castle is not a death: the unit leaves the battle without its on-death effects.
 				this.hooks.removeUnit(this, "castle");

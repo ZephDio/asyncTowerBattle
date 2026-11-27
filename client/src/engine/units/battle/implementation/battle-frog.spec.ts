@@ -36,6 +36,7 @@ const setup = (enemies: Enemy[], random = 0) => {
 		searchEnemyInArea: () => enemies as unknown as AnyBattleUnit[],
 		removeAreaEffect: () => {},
 		removeUnit: (unit: unknown) => removed.push(unit),
+		log: () => {},
 		notifyEnemyCastleHit: () => {},
 		alliedFoodHooks: { consumeFood: () => true },
 		random: () => random,
@@ -43,7 +44,7 @@ const setup = (enemies: Enemy[], random = 0) => {
 	const castleHits: number[] = [];
 	const path = {
 		getNodes: () => [],
-		alliedCastle: { takeHit: (damage: number) => castleHits.push(damage) },
+		alliedCastle: { stats: { health: 10 }, takeHit: (damage: number) => castleHits.push(damage) },
 	} as unknown as BattlePath;
 	const frog = new Frog(new Cell({ x: 0, y: 0 })).toBattle(new GridPosition({ x: 0, y: 0 }), path, hooks);
 	return { frog, buffs, removed, castleHits, hooks };

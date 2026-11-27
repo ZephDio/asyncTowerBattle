@@ -73,15 +73,13 @@ describe("the battle log of a battle", () => {
 		expect(log.enemy.total("unitDie")).toBeGreaterThan(0);
 	});
 
-	it("logs the health a castle lost on that castle's side, never more than it had", () => {
+	it("logs the damage dealt to the enemy castle, never more than its health", () => {
 		const { alliedArmy, enemyArmy } = battlefield;
-		const lost = (side: "allied" | "enemy", castle: typeof alliedArmy.castle) =>
-			log[side].total("castleDamage") + castle.stats.health;
 		const fallen = verdicts[0] === "Victory" ? enemyArmy.castle : alliedArmy.castle;
-		const fallenSide = verdicts[0] === "Victory" ? "enemy" : "allied";
-		expect(log[fallenSide].total("castleDamage")).toBeGreaterThan(0);
+		const dealer = verdicts[0] === "Victory" ? "allied" : "enemy";
+		expect(log[dealer].total("castleDamage")).toBeGreaterThan(0);
 		expect(fallen.stats.health).toBeLessThanOrEqual(0);
-		expect(lost(fallenSide, fallen) - fallen.stats.health).toBeCloseTo(fallen.stats.maxHealth);
+		expect(log[dealer].total("castleDamage")).toBeCloseTo(fallen.stats.maxHealth);
 	});
 
 	it("stamps the entries with the battle clock, in order", () => {
