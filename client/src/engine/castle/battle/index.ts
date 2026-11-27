@@ -45,6 +45,13 @@ export const TBattleCastle = Subtrait(
 				this.tickCast();
 			}
 
+			// Logs the health actually lost, so the blow that kills counts only what was left.
+			override takeHit(hitDamage: number) {
+				const before = this.stats.health;
+				super.takeHit(hitDamage);
+				this.hooks.log("castleDamage", before - Math.max(this.stats.health, 0));
+			}
+
 			takeDamage(damageAmount: number) {
 				this.stats.takeDamage(damageAmount);
 			}

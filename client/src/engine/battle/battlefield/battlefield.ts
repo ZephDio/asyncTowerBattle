@@ -10,6 +10,7 @@ import { AnyBattleBarrack } from "../../constructs/barrack/battle/battle-barrack
 import { BattlePath } from "../../path/battle/battle-path";
 import { ArmyBuff } from "../../army/battle/army-buff";
 import { AnyBattleConstruct } from "../../constructs/construct";
+import { BattleLog } from "../../battle-log/battle-log";
 
 export type SearchTarget = Battlefield["searchAlliedUnitTarget"] | Battlefield["searchEnemyUnitTarget"];
 export type SearchAreaForUnit = Battlefield["searchAlliesInArea"] | Battlefield["searchEnemiesInArea"];
@@ -29,6 +30,7 @@ export class Battlefield {
 		public onBattleOver: Battle["handleBattleOver"],
 		public random: () => number,
 		public timer: { clock: number },
+		public log: BattleLog = new BattleLog(),
 	) {
 		const { alliedBattleArmy, enemyBattleArmy, battleGrid } = this.init(alliedArmy, enemyArmy);
 		this.alliedArmy = alliedBattleArmy;
@@ -84,6 +86,7 @@ export class Battlefield {
 			alliedArmy.getEconomyHooks(),
 			enemyArmy.getEconomyHooks(),
 			(): AnyBattleUnit[] => [...enemyBattleArmy.units.keys()],
+			this.log.allied,
 		);
 		const enemyBattleArmy = new BattleArmy(
 			enemyFoodEconomy,
@@ -103,6 +106,7 @@ export class Battlefield {
 			enemyArmy.getEconomyHooks(),
 			alliedArmy.getEconomyHooks(),
 			(): AnyBattleUnit[] => [...alliedBattleArmy.units.keys()],
+			this.log.enemy,
 		);
 		alliedArmy.refreshPathConnections();
 		enemyArmy.refreshPathConnections();

@@ -75,6 +75,13 @@ A piece can be gated behind a science (`src/shared/traits/engine/science.ts`): t
 ### Cross-object communication: hooks
 Entities never hold references to the army or battlefield. Instead they receive hook objects, which are bags of callbacks: `BattleArmyHooks` (`src/engine/army/battle/battle-army.ts`) provides target search, `addProjectile`, allied and enemy food, gold and buff hooks, and grid hooks. The shop uses `TokenHooks` and `shopPhaseHooks`. Wire new interactions through these hooks.
 
+### Battle log
+`BattleLog` (`src/engine/battle-log/battle-log.ts`) is what happened in a battle, kept by `Battle.log` for the summary and never saved or serialized. It holds one `ArmyBattleLog` per army (`allied`, `enemy`), each with one `MetricLog` per metric in `BATTLE_METRICS`, and a log entry is `{ amount, tick }`: the tick is `Battle.timer.clock`, so logs are deterministic and the same when the debug bridge steps the battle. A curve is the amounts summed over tick windows. Every metric is counted from the point of view of the army whose element logs it: its towers' shots, its units spawned and dead, and the health its own castle lost (after the health clamp). A unit reaching the castle is not a death.
+
+Elements log through the `log(metric, amount = 1)` hook of `BattleArmyHooks`, which stamps the current tick; the log is write-only, so it never changes a battle's outcome. Towers log `towerShot` in `BattleTower.finishCast` (a successful cast, so new towers are covered), `BattleArmy.addUnit` logs `unitSpawn`, `BattleArmy.removeUnit` logs `unitDie` (units that leave by reaching the castle pass `"castle"`), and the castle's `takeHit` logs `castleDamage`. `BattleLogHud` (`src/engine/battle-summary/huds/battle-log-hud.ts`) shows the totals on the summary.
+
+To add a metric: add its id to `BATTLE_METRICS`, a label in `METRIC_LABELS` of the HUD, and call `hooks.log("metric", amount)` where the event happens.
+
 ### Other subsystems
 - `src/engine/stats/`: `Stats` covers health, attack, speed, cast and attack speed, food cost, range, conditions and boons. Statuses (frozen, rooted, stunned, stone shield, etc.) are in `status/`. `BaseStats` holds the blueprint values. `setModifier(stat, source, percent)` and `clearModifier` keep one percent per source and stat (not max health): positive ones add to `basePercentStat`, negative ones each multiply the stat. Slows such as `BoggedDown`, `Hindered` and `Frozen` use them.
 - `src/engine/grid/`: `ArmyGrid` (shop), `BattleGrid`, `RetailGrid` (shop offers) and `Inventory`. They share the `TGrid` trait and handle element placement and validation.

@@ -21,7 +21,7 @@ export class BattleBlacksmithTower extends Derive(BattleTower, TLiveDescriptionT
 
 	constructor(
 		private readonly recruit: BlacksmithTower,
-		private readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
@@ -29,6 +29,7 @@ export class BattleBlacksmithTower extends Derive(BattleTower, TLiveDescriptionT
 		super({
 			recruit,
 			orientation,
+			hooks,
 			casterRecruit: recruit,
 			imageDrawable: recruit,
 			maxHealth: recruit.stats.health,

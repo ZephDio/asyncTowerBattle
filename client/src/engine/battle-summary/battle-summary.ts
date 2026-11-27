@@ -12,6 +12,8 @@ import { BattleVerdictHud } from "./huds/battle-verdict-hud";
 import { HideHud } from "./huds/hide-hud";
 import { NextRoundHud } from "./huds/next-round-hud";
 import { LifeRemainingHud } from "./huds/life-remaining-hud";
+import { BattleLogHud } from "./huds/battle-log-hud";
+import { BattleLog } from "../battle-log/battle-log";
 
 export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 	hiddenState: { hidden: boolean } = { hidden: false };
@@ -19,16 +21,19 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 	battleVerdictHud: BattleVerdictHud;
 	nextRoundHud: NextRoundHud;
 	lifeRemainingHud: LifeRemainingHud;
+	battleLogHud: BattleLogHud;
 	constructor(
 		public verdict: "Victory" | "Defeat",
 		public life: number,
 		runOver = false,
+		log: BattleLog = new BattleLog(),
 	) {
 		super({});
 		this.hideHud = new HideHud(this.hiddenState);
 		this.battleVerdictHud = new BattleVerdictHud(this.verdict);
 		this.nextRoundHud = new NextRoundHud(runOver);
 		this.lifeRemainingHud = new LifeRemainingHud(this.life);
+		this.battleLogHud = new BattleLogHud(log);
 	}
 
 	toggleHide() {
@@ -42,6 +47,7 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 		this.battleVerdictHud.render(context);
 		this.nextRoundHud.render(context);
 		this.lifeRemainingHud.render(context);
+		this.battleLogHud.render(context);
 	}
 
 	getHudElements() {
@@ -65,7 +71,7 @@ export class BattleSummary {
 		public life: number,
 		runOver = false,
 	) {
-		this.battleVerdict = new BattleVerdict(verdict, this.life, runOver);
+		this.battleVerdict = new BattleVerdict(verdict, this.life, runOver, this.battle.log);
 	}
 
 	getState(): SummaryState {

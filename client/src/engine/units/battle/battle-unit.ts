@@ -111,7 +111,7 @@ export const TBattleUnit = Subtrait(
 				this.enemyPath.alliedCastle.takeHit(this.stats.castleDamage);
 				this.hooks.notifyEnemyCastleHit();
 				// Reaching the castle is not a death: the unit leaves the battle without its on-death effects.
-				this.hooks.removeUnit(this);
+				this.hooks.removeUnit(this, "castle");
 			}
 
 			consumeFood() {

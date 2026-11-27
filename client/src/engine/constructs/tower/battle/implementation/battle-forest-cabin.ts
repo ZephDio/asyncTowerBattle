@@ -12,13 +12,14 @@ export class BattleForestCabin extends Derive(BattleTower, BattleStartTrigger) {
 	multiShot = 0;
 	constructor(
 		private readonly recruit: ForestCabin,
-		private readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
 	) {
 		super({
 			orientation,
+			hooks,
 			recruit,
 			casterRecruit: recruit,
 			battleStartRecruit: recruit,

@@ -69,6 +69,7 @@ const setup = (options: { food?: number; orientation?: BoardOrientation; cell?: 
 	const buffs: [TowerBuff, number][] = [];
 	const food = { left: options.food ?? 1000, spent: 0 };
 	const hooks = {
+		log: () => {},
 		searchTarget: (_position: GridPosition, criteria: (unit: AnyBattleUnit, distance: number) => boolean) => {
 			for (const enemy of [...enemies]) criteria(enemy as unknown as AnyBattleUnit, 0);
 			return null;

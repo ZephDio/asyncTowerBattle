@@ -21,6 +21,7 @@ import { HTRarity } from "../../../../shared/traits/engine/rarity";
 import { BoardOrientation } from "../../../../shared/traits/engine/core/board-orientation";
 import { TargetZone } from "../../../target-zone/target-zone";
 import { Cell } from "../../../../shared/position";
+import { BattleArmyHooks } from "../../../army/battle/battle-army";
 
 export type AnyBattleTower = ImplementsTrait<typeof BattleTower>;
 
@@ -41,8 +42,16 @@ export const BattleTower = Subtrait(
 	(base, Props) => {
 		abstract class BattleTower extends base {
 			targetZone: TargetZone;
-			constructor(props: { orientation: BoardOrientation; recruit: ImplementsTrait<typeof Tower> } & typeof Props) {
+			readonly hooks: BattleArmyHooks;
+			constructor(
+				props: {
+					orientation: BoardOrientation;
+					recruit: ImplementsTrait<typeof Tower>;
+					hooks: BattleArmyHooks;
+				} & typeof Props,
+			) {
 				super(props);
+				this.hooks = props.hooks;
 				this.orientation = props.orientation;
 				this.gridShape = props.recruit.gridShape;
 				this.targetZone = props.recruit.targetZone;
@@ -79,6 +88,12 @@ export const BattleTower = Subtrait(
 					"cast speed": liveStat(castTime, stats.castSpeed, stats.base.castSpeed),
 					"food consumption": liveStat(formatStat(stats.foodCost), stats.foodCost, stats.base.foodCost, false),
 				};
+			}
+
+			// Every tower ends its casts here, so a finished cast is a shot for all of them, new ones included.
+			override finishCast(sucess: boolean = true) {
+				if (sucess) this.hooks.log("towerShot");
+				super.finishCast(sucess);
 			}
 
 			casts(): void {

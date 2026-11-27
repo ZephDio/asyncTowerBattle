@@ -6,6 +6,7 @@ import { SliderBattleSpeed } from "../../shared/hud-element/battle/slider-speed"
 import { Army } from "../army/army";
 import { Game } from "../game";
 import { BattleRandomSeed } from "./battle-random-seed";
+import { BattleLog } from "../battle-log/battle-log";
 import { Battlefield } from "./battlefield/battlefield";
 import { ArmyResume } from "../../shared/hud-element/battle/army-resume/army-resume";
 import { ScreenPosition } from "../../shared/position";
@@ -36,6 +37,8 @@ export class Battle {
 	hoverPoint: ScreenPosition | null = null;
 
 	timer = { clock: 0 };
+	// What happened in the battle, kept for the summary.
+	log = new BattleLog();
 
 	constructor(
 		public alliedArmy: Army,
@@ -52,6 +55,7 @@ export class Battle {
 			this.handleBattleOver.bind(this),
 			() => this.randomSeed.random(),
 			this.timer,
+			this.log,
 		);
 		this.battleClock = new BattleClockHud(this.timer);
 		this.speedCursor = new SliderBattleSpeed(PercentToReal({ x: 10, y: 96 }), this.changeSpeed.bind(this));

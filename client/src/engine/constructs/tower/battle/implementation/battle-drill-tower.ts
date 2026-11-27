@@ -13,7 +13,7 @@ import { AnyBattleUnit } from "../../../../units/battle/battle-unit";
 export class BattleDrillTower extends Derive(BattleTower, BattleStartTrigger) {
 	constructor(
 		private readonly recruit: DrillTower,
-		readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
@@ -21,6 +21,7 @@ export class BattleDrillTower extends Derive(BattleTower, BattleStartTrigger) {
 		super({
 			recruit,
 			orientation,
+			hooks,
 			casterRecruit: recruit,
 			battleStartRecruit: recruit,
 			imageDrawable: recruit,

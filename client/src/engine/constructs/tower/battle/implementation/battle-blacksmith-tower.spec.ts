@@ -53,6 +53,7 @@ const setup = (options: { food?: number; orientation?: BoardOrientation; cell?: 
 	const listeners: ((unit: AnyBattleUnit) => void)[] = [];
 	const food = { left: options.food ?? 1000, spent: 0 };
 	const hooks = {
+		log: () => {},
 		random: options.random ?? seededRandom(1),
 		onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => listeners.push(listener),
 		getAlliedUnits: () => allies,

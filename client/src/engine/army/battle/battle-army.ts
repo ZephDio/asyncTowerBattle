@@ -19,6 +19,7 @@ import { TokenUnit } from "../../../shared/traits/engine/token-unit";
 import { Furry } from "./furry";
 import { AnyBattleCastle } from "../../castle/battle";
 import { SpawnQueue } from "./spawn-queue";
+import { ArmyBattleLog, BattleMetric } from "../../battle-log/battle-log";
 
 export type BattleArmyHooks = {
 	random: () => number;
@@ -26,6 +27,7 @@ export type BattleArmyHooks = {
 	addUnits: BattleArmy["enqueueUnit"];
 	getDefaultUnit: BattleArmy["getDefaultUnit"];
 	removeUnit: BattleArmy["removeUnit"];
+	log: BattleArmy["record"];
 	addProjectile: BattleArmy["addProjectile"];
 	removeProjectile: BattleArmy["removeProjectile"];
 	addAreaEffect: BattleArmy["addAreaEffect"];
@@ -90,6 +92,7 @@ export class BattleArmy {
 
 		public enemyGoldEconomyHooks: EconomyHooks,
 		public getEnemyUnits: () => AnyBattleUnit[] = () => [],
+		public log: ArmyBattleLog = new ArmyBattleLog(),
 	) {
 		this.surchargeBuffHooks();
 		this.furry = new Furry(0, 0, this.getTimer);
@@ -177,11 +180,18 @@ export class BattleArmy {
 		entityRecruit.initArmyBuffs(this.armyBuff.getUnitArmyBuffs());
 		this.addFurryBuff(entityRecruit);
 		this.units.set(entityRecruit, source);
+		this.record("unitSpawn");
 		for (const listener of [...this.unitAddedListeners]) listener(entityRecruit);
 	}
 
-	removeUnit(entityRecruit: AnyBattleUnit) {
-		this.units.delete(entityRecruit);
+	// A unit that reaches the castle leaves with `reason` "castle": it did not die.
+	removeUnit(entityRecruit: AnyBattleUnit, reason: "death" | "castle" = "death") {
+		if (this.units.delete(entityRecruit) && reason === "death") this.record("unitDie");
+	}
+
+	// Adds to this army's battle log, at the current battle tick.
+	record(metric: BattleMetric, amount = 1) {
+		this.log.add(metric, this.getTimer().clock, amount);
 	}
 
 	addProjectile(projectile: AnyBattleProjectile, source: any) {
@@ -217,6 +227,7 @@ export class BattleArmy {
 			addUnits: this.enqueueUnit.bind(this),
 			getDefaultUnit: this.getDefaultUnit.bind(this),
 			removeUnit: this.removeUnit.bind(this),
+			log: this.record.bind(this),
 			addProjectile: this.addProjectile.bind(this),
 			removeProjectile: this.removeProjectile.bind(this),
 			addAreaEffect: this.addAreaEffect.bind(this),
