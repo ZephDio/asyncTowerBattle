@@ -14,7 +14,7 @@ import type { BattlePath } from "../../../path/battle/battle-path";
 
 class Building {
 	static [Caster.symbol] = true;
-	stats = new Stats(100, 0, 0, 0, 0, 0, 0, 0, () => {});
+	stats = new Stats(100, 0, 0, 0, 0, 0, 0, () => {});
 	castSpeed = 1;
 	constructor(public distanceSqrd: number) {}
 	addCondition(condition: Rooted) {

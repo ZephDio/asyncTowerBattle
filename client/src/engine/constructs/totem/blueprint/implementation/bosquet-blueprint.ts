@@ -45,7 +45,6 @@ export class BosquetBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TotemTag,
 	ForestTag,

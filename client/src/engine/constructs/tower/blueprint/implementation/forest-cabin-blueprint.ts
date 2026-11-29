@@ -42,7 +42,6 @@ export class ForestCabinBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 1,
 		summonTime: NaN,
-		range: 20,
 	}),
 	TSynergy,
 	TowerTag,

@@ -10,7 +10,7 @@ class FakeUnit extends Derive(Tagged) {
 	constructor(tags: Tag[], maxHealth = 10, castleDamage = 2) {
 		super({});
 		this.tags = tags;
-		this.stats = new Stats(maxHealth, castleDamage, 0, 0, 0, 0, 0, 0, () => {});
+		this.stats = new Stats(maxHealth, castleDamage, 0, 0, 0, 0, 0, () => {});
 	}
 }
 

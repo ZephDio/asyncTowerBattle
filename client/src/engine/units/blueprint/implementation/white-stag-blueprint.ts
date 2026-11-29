@@ -33,7 +33,6 @@ export class WhiteStagBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 1.3,
 		summonTime: secondsToFrame(3.5),
-		range: NaN,
 	}),
 	AnimalTag,
 	ForestTag,

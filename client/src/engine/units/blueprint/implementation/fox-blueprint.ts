@@ -32,7 +32,6 @@ export class FoxBlueprint extends Derive(
 		foodConsumption: 0.5,
 		foodConsumptionOnCast: NaN,
 		summonTime: secondsToFrame(1.8),
-		range: NaN,
 	}),
 	AnimalTag,
 	FoodTag,

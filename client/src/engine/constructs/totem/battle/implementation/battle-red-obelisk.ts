@@ -31,7 +31,6 @@ export class BattleRedObelisk extends Derive(CasterTotem, HTSynergy, TStatsRende
 			movementSpeed: obelisk.stats.speed,
 			castSpeed: obelisk.stats.castSpeed,
 			foodCost: obelisk.stats.foodConsumptionOnCast,
-			range: obelisk.stats.range,
 			onDeath: () => {},
 			descriptor: obelisk,
 		});

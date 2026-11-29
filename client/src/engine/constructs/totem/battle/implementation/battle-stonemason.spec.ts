@@ -21,7 +21,7 @@ const at = (x: number, y: number) => new Cell({ x, y });
 
 // A unit reduced to what the totem touches: real Stats, so the real shield boon is read and added.
 const unit = (shielded = false) => {
-	const stats = new Stats(10, 0, 0, 100, 0, 0, 0, 0, () => {});
+	const stats = new Stats(10, 0, 0, 100, 0, 0, 0, () => {});
 	if (shielded) stats.addBoon(new StoneShield({}));
 	return { stats, addBoon: (boon: StoneShield) => stats.addBoon(boon) } as unknown as AnyBattleUnit;
 };

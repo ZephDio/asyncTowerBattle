@@ -64,7 +64,6 @@ export const HaveStats = Trait((base) => {
 			attackSpeed: number;
 			castSpeed: number;
 			foodCost: number;
-			range: number;
 			onDeath: () => void;
 		}) {
 			super(props);
@@ -76,7 +75,6 @@ export const HaveStats = Trait((base) => {
 				props.castSpeed,
 				props.attackSpeed,
 				props.foodCost,
-				props.range,
 				props.onDeath,
 			);
 		}
@@ -85,14 +83,7 @@ export const HaveStats = Trait((base) => {
 });
 
 // The stats that take flat bonuses and percent modifiers.
-export type FlatStat =
-	| "castleDamage"
-	| "projectileDamage"
-	| "movementSpeed"
-	| "maxHealth"
-	| "foodCost"
-	| "castSpeed"
-	| "range";
+export type FlatStat = "castleDamage" | "projectileDamage" | "movementSpeed" | "maxHealth" | "foodCost" | "castSpeed";
 
 // The stats whose keyed modifiers add up when positive and multiply when negative. Max health has its own healing logic.
 export type ModifiableStat = Exclude<FlatStat, "maxHealth">;
@@ -102,7 +93,6 @@ const MODIFIABLE_STATS: ModifiableStat[] = [
 	"movementSpeed",
 	"foodCost",
 	"castSpeed",
-	"range",
 ];
 
 export class Stats {
@@ -114,7 +104,6 @@ export class Stats {
 	private _foodCost: number;
 	private _castSpeed: number;
 	private _attackSpeed: number;
-	private _range: number;
 
 	public basePercentStat = {
 		castleDamage: 100,
@@ -123,7 +112,6 @@ export class Stats {
 		maxHealth: 100,
 		foodCost: 100,
 		castSpeed: 100,
-		range: 100,
 	};
 
 	// Flat bonuses, added to the base value before the percent modifiers: (base + flat) * percent.
@@ -134,7 +122,6 @@ export class Stats {
 		maxHealth: 0,
 		foodCost: 0,
 		castSpeed: 0,
-		range: 0,
 	};
 
 	// Percent modifiers by source. Increases add up with basePercentStat, reductions each multiply the stat.
@@ -154,7 +141,6 @@ export class Stats {
 		castSpeed: number,
 		attackSpeed: number,
 		foodCost: number,
-		range: number,
 		public onDeath: () => void,
 	) {
 		this._health = maxHealth;
@@ -165,7 +151,6 @@ export class Stats {
 		this._castSpeed = castSpeed;
 		this._attackSpeed = attackSpeed;
 		this._foodCost = foodCost;
-		this._range = range;
 	}
 
 	applyArmyBuffs(buffs: [Buff, number][]) {
@@ -196,7 +181,6 @@ export class Stats {
 			movementSpeed: this._movementSpeed,
 			castSpeed: this._castSpeed,
 			foodCost: this._foodCost,
-			range: this._range,
 		};
 	}
 
@@ -261,10 +245,6 @@ export class Stats {
 
 	get foodCost() {
 		return this.boosted("foodCost");
-	}
-
-	get range() {
-		return this.boosted("range");
 	}
 
 	// A permanent flat bonus, applied before the percent modifiers. More max health comes with as much health.

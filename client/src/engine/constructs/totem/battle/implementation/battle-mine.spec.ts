@@ -15,7 +15,7 @@ const grid = { width: WIDTH, height: HEIGHT, cellToGrid: (cell: Cell) => new Gri
 
 // A battle board reduced to a map of cells, read through the same relative-neighbor lookup as BattleGrid.
 const setup = (elements: { cell: Cell; element: object }[]) => {
-	const castle = { stats: new Stats(20, 0, 0, 0, 0, 0, 0, 0, () => {}) };
+	const castle = { stats: new Stats(20, 0, 0, 0, 0, 0, 0, () => {}) };
 	const board = new Map(elements.map(({ cell, element }) => [`${cell.x},${cell.y}`, element]));
 	const hooks = {
 		getAlliedCastle: () => castle,

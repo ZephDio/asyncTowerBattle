@@ -46,7 +46,6 @@ export class BlacksmithTowerBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 3,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TowerTag,
 	TTargeting,

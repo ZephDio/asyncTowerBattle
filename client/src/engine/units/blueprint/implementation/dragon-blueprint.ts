@@ -33,7 +33,6 @@ export class DragonBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 1.6,
 		summonTime: secondsToFrame(2.2),
-		range: NaN,
 	}),
 	EvilTag,
 	MountainTag,

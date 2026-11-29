@@ -41,7 +41,6 @@ export class BattleWhiteStag extends Derive(TBattleUnit, Caster) {
 			attackSpeed: recruit.stats.attackSpeed,
 			castSpeed: recruit.stats.castSpeed,
 			foodCost: recruit.stats.foodConsumption,
-			range: recruit.stats.range,
 			onDeath: () => {
 				this.dropAntlers(this.sacrificed ? Math.max(this.antlers - 1, 0) : 0);
 				this.hooks.removeUnit(this);

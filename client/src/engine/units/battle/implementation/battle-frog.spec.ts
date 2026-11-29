@@ -17,7 +17,7 @@ import type { BattlePath } from "../../../path/battle/battle-path";
 import type { AnyBattleUnit } from "../battle-unit";
 
 class Enemy {
-	stats = new Stats(100, 0, 0, 0, 0, 0, 0, 0, () => {});
+	stats = new Stats(100, 0, 0, 0, 0, 0, 0, () => {});
 	constructor(private alive = true) {}
 	isAlive() {
 		return this.alive;

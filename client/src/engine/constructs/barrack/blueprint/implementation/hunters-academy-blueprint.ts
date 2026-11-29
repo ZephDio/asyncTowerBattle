@@ -48,7 +48,6 @@ export class HuntersAcademyBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TSynergy,
 	BarrackTag,

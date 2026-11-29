@@ -46,7 +46,6 @@ export class BattleButchery extends Derive(CasterTotem, HTSynergy, TStatsRendera
 			movementSpeed: butchery.stats.speed,
 			castSpeed: butchery.stats.castSpeed,
 			foodCost: butchery.stats.foodConsumptionOnCast,
-			range: butchery.stats.range,
 			onDeath: () => {},
 			descriptor: butchery,
 		});

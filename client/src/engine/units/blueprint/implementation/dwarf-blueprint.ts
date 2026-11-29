@@ -34,7 +34,6 @@ export class DwarfBlueprint extends Derive(
 		foodConsumption: 0.4,
 		foodConsumptionOnCast: NaN,
 		summonTime: secondsToFrame(3.5),
-		range: NaN,
 	}),
 	KinfolkTag,
 ) {

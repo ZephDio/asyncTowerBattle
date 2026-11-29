@@ -38,7 +38,6 @@ export class BreweryBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 ) {
 	description = new CasterDescription(

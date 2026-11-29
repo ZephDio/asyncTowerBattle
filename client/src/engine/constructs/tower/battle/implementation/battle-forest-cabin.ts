@@ -31,7 +31,6 @@ export class BattleForestCabin extends Derive(BattleTower, BattleStartTrigger) {
 			attackSpeed: recruit.stats.attackSpeed,
 			castSpeed: recruit.stats.castSpeed,
 			foodCost: recruit.stats.foodConsumptionOnCast,
-			range: recruit.stats.range,
 			onDeath: () => {},
 			hitboxHolder: recruit,
 			descriptor: recruit,

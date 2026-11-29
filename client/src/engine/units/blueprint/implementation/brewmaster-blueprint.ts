@@ -31,7 +31,6 @@ export class BrewmasterBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 5,
 		summonTime: secondsToFrame(4),
-		range: NaN,
 	}),
 	KinfolkTag,
 ) {

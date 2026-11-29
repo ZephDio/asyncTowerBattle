@@ -40,7 +40,6 @@ export class BattleParadiseBird extends Derive(TBattleUnit) {
 			attackSpeed: recruit.stats.attackSpeed,
 			castSpeed: recruit.stats.castSpeed,
 			foodCost: recruit.stats.foodConsumption,
-			range: recruit.stats.range,
 			onDeath: () => this.hooks.removeUnit(this),
 			hitboxHolder: recruit,
 			descriptor: recruit,

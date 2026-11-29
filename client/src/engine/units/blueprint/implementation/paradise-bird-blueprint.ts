@@ -32,7 +32,6 @@ export class ParadiseBirdBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 1.3,
 		summonTime: secondsToFrame(1.6),
-		range: NaN,
 	}),
 	KinfolkTag,
 	SkyTag,

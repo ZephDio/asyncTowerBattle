@@ -58,7 +58,6 @@ export class LighthouseBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 3,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TowerTag,
 	MagicTag,

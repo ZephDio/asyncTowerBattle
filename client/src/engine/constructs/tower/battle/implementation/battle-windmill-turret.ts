@@ -30,7 +30,6 @@ export class WindmillTurretBattle extends Derive(BattleTower) {
 			attackSpeed: recruit.stats.attackSpeed,
 			castSpeed: recruit.stats.castSpeed,
 			foodCost: recruit.stats.foodConsumptionOnCast,
-			range: recruit.stats.range,
 			onDeath: () => {},
 			hitboxHolder: recruit,
 			descriptor: recruit,

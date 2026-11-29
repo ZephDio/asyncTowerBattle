@@ -102,7 +102,7 @@ describe("Cauldron", () => {
 			[1, 7.2],
 		] as const) {
 			const { puddle } = setup(cauldrons);
-			const stats = new Stats(100, 0, 0, 0, 0, 0, 0, 0, () => {});
+			const stats = new Stats(100, 0, 0, 0, 0, 0, 0, () => {});
 			stats.addCondition(new Poisoned(puddle.damagePerSecond));
 			for (let tick = 0; tick < 32; tick++) stats.conditions.get("poisoned")?.tick();
 			expect(100 - stats.health).toBeCloseTo(expected);

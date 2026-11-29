@@ -38,7 +38,6 @@ export class BattleFrog extends Derive(TBattleUnit) {
 			attackSpeed: recruit.stats.attackSpeed,
 			castSpeed: recruit.stats.castSpeed,
 			foodCost: recruit.stats.foodConsumption,
-			range: recruit.stats.range,
 			onDeath: () => {
 				this.croak();
 				this.hooks.removeUnit(this);

@@ -1,6 +1,6 @@
 import { Stats } from "./stats";
 
-const stats = (maxHealth: number) => new Stats(maxHealth, 0, 0, 0, 0, 0, 0, 0, () => {});
+const stats = (maxHealth: number) => new Stats(maxHealth, 0, 0, 0, 0, 0, 0, () => {});
 
 describe("Stats.addMaxHealth", () => {
 	it("adds a flat amount of max health, and the same health", () => {
@@ -52,7 +52,7 @@ describe("Stats.addMaxHealth", () => {
 });
 
 describe("Stats.addFlat", () => {
-	const unit = (castleDamage: number) => new Stats(10, castleDamage, 0, 0, 0, 0, 0, 0, () => {});
+	const unit = (castleDamage: number) => new Stats(10, castleDamage, 0, 0, 0, 0, 0, () => {});
 
 	it("adds to the base value before the percent modifiers", () => {
 		const animal = unit(2);
@@ -81,7 +81,7 @@ describe("Stats.addFlat", () => {
 	});
 
 	it("raises health by the boosted max health gained", () => {
-		const elf = new Stats(10, 0, 0, 0, 0, 0, 0, 0, () => {});
+		const elf = new Stats(10, 0, 0, 0, 0, 0, 0, () => {});
 		elf.addMaxHealth(10, true);
 
 		elf.addFlat("maxHealth", 2);
@@ -91,7 +91,7 @@ describe("Stats.addFlat", () => {
 	});
 
 	it("leaves health alone for the other stats", () => {
-		const elf = new Stats(10, 0, 0, 0, 0, 0, 0, 0, () => {});
+		const elf = new Stats(10, 0, 0, 0, 0, 0, 0, () => {});
 
 		elf.addFlat("movementSpeed", 1);
 

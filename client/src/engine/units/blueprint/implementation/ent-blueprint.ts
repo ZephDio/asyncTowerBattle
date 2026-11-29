@@ -34,7 +34,6 @@ export class EntBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 1.5,
 		summonTime: secondsToFrame(5),
-		range: NaN,
 	}),
 	ForestTag,
 	KinfolkTag,

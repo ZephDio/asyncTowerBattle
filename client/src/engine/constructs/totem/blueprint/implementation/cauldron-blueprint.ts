@@ -34,7 +34,6 @@ export class CauldronBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 ) {
 	// Percent added to the damage of the army's poison effects, each Cauldron adding its own.

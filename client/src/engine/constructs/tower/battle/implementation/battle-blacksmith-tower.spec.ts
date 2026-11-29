@@ -27,7 +27,7 @@ class FakeUnit extends Derive(Tagged) {
 	) {
 		super({});
 		this.tags = tags;
-		this.stats = new Stats(maxHealth, 0, 0, 0, 0, 0, 0, 0, () => {});
+		this.stats = new Stats(maxHealth, 0, 0, 0, 0, 0, 0, () => {});
 	}
 
 	isAlive() {

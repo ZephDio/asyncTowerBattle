@@ -199,7 +199,6 @@ export class DebugBridge {
 			castSpeed: stats.castSpeed,
 			attackSpeed: stats.attackSpeed,
 			foodCost: stats.foodCost,
-			range: stats.range,
 		};
 		// Blueprints use NaN for stats a piece doesn't have, e.g. a castle's attack.
 		const result: Record<string, unknown> = Object.fromEntries(

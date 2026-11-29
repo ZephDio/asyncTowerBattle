@@ -34,7 +34,6 @@ export class CropsFieldBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	FoodTag,
 	TotemTag,
