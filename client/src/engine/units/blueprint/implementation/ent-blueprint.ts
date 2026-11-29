@@ -37,7 +37,7 @@ export class EntBlueprint extends Derive(
 	}),
 	ForestTag,
 ) {
-	override description = new UnitDescription("Ent", ["Throw a root that", "slow a building", "by 50% for 4s"], this);
+	override description = new UnitDescription("Ent", ["Throw a root that", "slow a building", "by 60% for 3s"], this);
 	toRecruit(cell: Cell) {
 		return new Ent(cell, this);
 	}
