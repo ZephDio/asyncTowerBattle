@@ -28,8 +28,9 @@ const ALLIED_COLOR = "#2f6fdc";
 const ENEMY_COLOR = "#d83a3a";
 // Screen units, as the other panels: the scroll, then the tabs and the chart inside it, from the scroll's top left.
 const SIZE = { width: 38, height: 28 };
-const TABS = { x: 3.2, y: 5, width: 5, height: 4.6 };
-const CHART = { x: 9.6, y: 5, width: 25, height: 16 };
+// The tabs are stuck to the chart's left edge, like an agenda's, from its top down.
+const CHART = { x: 8.6, y: 5, width: 26, height: 16 };
+const TABS = { x: CHART.x - 5, y: CHART.y, width: 5, height: 4.6 };
 const WINDOWS = 48;
 const TIME_TICKS = 5;
 const MS_PER_TICK = 31.25;
@@ -37,6 +38,17 @@ const MS_PER_TICK = 31.25;
 export const formatTime = (tick: number) => {
 	const seconds = Math.round((tick * MS_PER_TICK) / 1000);
 	return `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, "0")}`;
+};
+
+// The round values drawn on the y axis, a step of 1, 2 or 5 times a power of ten, about four of them up to `max`.
+export const keyValues = (max: number) => {
+	const raw = Math.max(max / 4, 1);
+	const magnitude = 10 ** Math.floor(Math.log10(raw));
+	const step =
+		([1, 2, 5, 10] as const).map((factor) => factor * magnitude).find((candidate) => candidate >= raw) ?? raw;
+	const values: number[] = [];
+	for (let value = step; value <= max; value += step) values.push(value);
+	return values;
 };
 
 const formatTotal = (total: number) => `${Math.round(total)}`;
@@ -119,12 +131,14 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 		context.lineWidth = Math.max(2, unit * 0.3);
 		context.strokeRect(x, y, width, height);
 
+		const ticks = keyValues(max);
 		context.strokeStyle = "rgba(22, 28, 46, 0.25)";
 		context.lineWidth = Math.max(1, unit * 0.1);
-		for (let line = 1; line < 4; line++) {
+		for (const value of ticks) {
+			const line = y + height - (value / max) * height;
 			context.beginPath();
-			context.moveTo(x, y + (line * height) / 4);
-			context.lineTo(x + width, y + (line * height) / 4);
+			context.moveTo(x, line);
+			context.lineTo(x + width, line);
 			context.stroke();
 		}
 
@@ -147,10 +161,15 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 
 		context.fillStyle = INK;
 		context.textBaseline = "middle";
-		context.textAlign = "right";
+		context.textAlign = "left";
 		context.font = `${1.1 * unit}px text`;
-		context.fillText(formatTotal(max), x - 0.6 * unit, y + 0.3 * unit);
-		context.fillText("0", x - 0.6 * unit, y + height);
+		const valueY = (value: number) => y + height - (value / max) * height;
+		context.fillText(formatTotal(max), x + 0.6 * unit, valueY(max) + 0.9 * unit);
+		context.fillText("0", x + 0.6 * unit, y + height - 0.9 * unit);
+		for (const value of ticks) {
+			if (valueY(value) - valueY(max) < 2.8 * unit) continue;
+			context.fillText(formatTotal(value), x + 0.6 * unit, valueY(value) - 0.9 * unit);
+		}
 
 		context.textAlign = "left";
 		context.font = `${1.5 * unit}px text`;
@@ -171,6 +190,7 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 			context.moveTo(px, y + height);
 			context.lineTo(px, y + height + 0.7 * unit);
 			context.stroke();
+			context.textAlign = tick === 0 ? "left" : tick === TIME_TICKS ? "right" : "center";
 			context.fillText(formatTime((tick / TIME_TICKS) * end), px, y + height + 1.9 * unit);
 		}
 	}
