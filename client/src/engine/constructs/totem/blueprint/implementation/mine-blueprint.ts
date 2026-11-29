@@ -33,14 +33,15 @@ export class MineBlueprint extends Derive(
 ) {
 	// Gold given every time the shop is entered.
 	readonly shopGold = 5;
-	// Unit vitality army-buff stacks (💖) given at the start of battle when the star holds a Mountain.
-	readonly vitalityStacks = 1;
+	// Castle max health (and as much health) given at the start of battle when the star holds a Mountain.
+	readonly castleLife = 3;
 
 	description = new Description("Gold Mine", [
 		`Shop entered : gain ${this.shopGold} 🪙`,
 		"",
 		"Battle start : if ▣ is",
-		`a Mountain, gain ${this.vitalityStacks} 💖`,
+		"a Mountain, your castle",
+		`gains ${this.castleLife} ❤`,
 	]);
 
 	patternCondition = (gridElement: ImplementsTrait<typeof GridElement> | undefined) => {
