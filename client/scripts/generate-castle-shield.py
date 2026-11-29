@@ -38,10 +38,10 @@ SPRITE = [
     "..LLLLLLDDDDDD..",
     "..LLLLLLDDDDDD..",
     "..LLLLLLDDDDDD..",
+    "..LLLLLLDDDDDD..",
     "...LLLLLDDDDD...",
     "....LLLLDDDD....",
     ".....LLLDDD.....",
-    "......LLDD......",
     ".......LD.......",
     "................",
 ]
