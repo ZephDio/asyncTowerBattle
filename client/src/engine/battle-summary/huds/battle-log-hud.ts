@@ -35,6 +35,8 @@ const TABS = { x: 4, y: 9, width: 5, height: 4.6 };
 const CHART = { x: 9.6, y: 5, width: 25.8, height: 16 };
 // The scroll's art pixel in screen units, as `draw` rounds it.
 const ART_PIXEL = 0.16;
+// The time line's strip under the chart, its ticks and their times, in screen units.
+const TIME_LINE_HEIGHT = 2.8;
 const WINDOWS = 48;
 const TIME_TICKS = 5;
 const MS_PER_TICK = 31.25;
@@ -80,6 +82,17 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 		const tabsY = TABS.y * ART_PIXEL;
 		if (x < tabsX || x > tabsX + TABS.width) return undefined;
 		return y >= tabsY ? BATTLE_METRICS[Math.floor((y - tabsY) / TABS.height)] : undefined;
+	}
+
+	// The battle tick under `point` when it is on the time line, the strip under the chart; the last tick is left out,
+	// as replaying up to it would end the battle at once.
+	tickAt(point: ScreenPosition): number | undefined {
+		const x = point.x - this.position.x + SIZE.width / 2 - CHART.x;
+		const y = SIZE.height / 2 - (point.y - this.position.y) - CHART.y - CHART.height;
+		if (x < -0.5 || x > CHART.width + 0.5 || y < -0.5 || y > TIME_LINE_HEIGHT) return undefined;
+		const end = this.duration();
+		const ratio = Math.min(Math.max(x / CHART.width, 0), 1);
+		return Math.min(Math.round(ratio * end), Math.max(end - 1, 0));
 	}
 
 	select(metric: BattleMetric) {

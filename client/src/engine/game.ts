@@ -240,7 +240,20 @@ export class Game {
 			this.handleSummaryQuit.bind(this),
 			this.life,
 			this.isRunOver,
+			this.replayBattle.bind(this),
 		);
+	}
+
+	// Plays the summary's battle again from `tick`, then comes back to the same summary when it ends. Nothing of the
+	// replay counts: no life, no win, no save.
+	replayBattle(tick: number) {
+		const summary = this.battleSummary;
+		if (!summary) return;
+		this.battleSummary = null;
+		this.battle = summary.battle.replay(tick, () => {
+			this.battle = null;
+			this.battleSummary = summary;
+		});
 	}
 
 	startBattle({ army, randomSeed, playerName }: Opponent) {

@@ -88,6 +88,7 @@ export class BattleSummary {
 
 		public life: number,
 		runOver = false,
+		public onReplay: (tick: number) => void = () => {},
 	) {
 		this.battleVerdict = new BattleVerdict(verdict, this.life, runOver, this.battle.log, () => this.battle.timer.clock);
 	}
@@ -122,10 +123,13 @@ export class BattleSummary {
 		this.battleVerdict.toggleLogs();
 	}
 
-	// A press on the open battle log: its tabs choose the metric shown.
+	// A press on the open battle log: its tabs choose the metric shown, and its time line replays the battle from there.
 	pressLogs(point: ScreenPosition) {
 		if (!this.battleVerdict.logsState.open || this.battleVerdict.hiddenState.hidden) return;
-		const metric = this.battleVerdict.battleLogHud.tabAt(point);
-		if (metric) this.battleVerdict.battleLogHud.select(metric);
+		const hud = this.battleVerdict.battleLogHud;
+		const metric = hud.tabAt(point);
+		if (metric) hud.select(metric);
+		const tick = hud.tickAt(point);
+		if (tick !== undefined) this.onReplay(tick);
 	}
 }
