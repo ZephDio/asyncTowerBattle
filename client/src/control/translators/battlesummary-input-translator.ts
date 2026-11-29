@@ -13,7 +13,7 @@ export class BattleSummaryInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, summary: BattleSummary) {
 		const state = summary.getState();
 		if (state.hidden) {
-			this.battleTranslator.handle(screenPosition, eventType, summary.battle);
+			this.battleTranslator.handle(screenPosition, eventType, summary.shownBattle);
 		}
 		const focus = this.determinateFocus(screenPosition, state);
 		if (eventType === "down") {

@@ -69,6 +69,8 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 		public log: BattleLog,
 		// The tick the battle ended at, the end of the time line.
 		public duration: () => number,
+		// The tick the replay behind the summary shows, marked on the chart.
+		public replayTick: () => number | undefined = () => undefined,
 		public position: ScreenPosition = PercentToReal({ x: 50, y: 50 }),
 	) {
 		super({});
@@ -174,6 +176,17 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 				if (window === 0) context.moveTo(px, py);
 				else context.lineTo(px, py);
 			});
+			context.stroke();
+		}
+
+		const replayTick = this.replayTick();
+		if (replayTick !== undefined) {
+			const px = x + (Math.min(replayTick, end) / end) * width;
+			context.strokeStyle = "#f4dca4";
+			context.lineWidth = Math.max(2, unit * 0.25);
+			context.beginPath();
+			context.moveTo(px, y);
+			context.lineTo(px, y + height + 0.7 * unit);
 			context.stroke();
 		}
 

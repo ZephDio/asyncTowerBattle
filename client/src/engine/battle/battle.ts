@@ -109,27 +109,9 @@ export class Battle {
 		this.runLoop();
 	}
 
-	// The same battle again from its start, against the same armies and seed: battles are deterministic, so it plays as
-	// the first one did. It is run at once up to `tick` and waits there, its speed at 0.
-	replay(tick: number, onBattleOver: Battle["onBattleOver"]) {
-		const replay = new Battle(
-			this.alliedArmy,
-			this.enemyArmy,
-			new BattleRandomSeed(this.randomSeed.seed),
-			onBattleOver,
-			this.setDescriptionHud,
-			this.playerNames,
-		);
-		// The board is already in place, and the banners already stand where the intro slides them to.
-		replay.animationOver = true;
-		replay.battlefield.triggerBattleStartEffects();
-		replay.started = true;
-		replay.runUntil(tick);
-		replay.speedCursor.moveCursor(
-			new ScreenPosition({ x: replay.speedCursor.leftLimit, y: replay.speedCursor.position.y }),
-		);
-		replay.runLoop();
-		return replay;
+	// Puts the speed slider at 0, which stops the ticks until it is moved.
+	stopSpeed() {
+		this.speedCursor.moveCursor(new ScreenPosition({ x: this.speedCursor.leftLimit, y: this.speedCursor.position.y }));
 	}
 
 	// Ends the tick loop of a battle left before its end.

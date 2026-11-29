@@ -12,6 +12,7 @@ import { BattleVerdictHud } from "./huds/battle-verdict-hud";
 import { HideHud } from "./huds/hide-hud";
 import { NextRoundHud } from "./huds/next-round-hud";
 import { LifeRemainingHud } from "./huds/life-remaining-hud";
+import { BattleReplay } from "../battle-replay/battle-replay";
 import { ScreenPosition } from "../../shared/position";
 import { LogsHud } from "./huds/logs-hud";
 import { BattleLogHud } from "./huds/battle-log-hud";
@@ -33,13 +34,14 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 		runOver = false,
 		log: BattleLog = new BattleLog(),
 		duration: () => number = () => 0,
+		replayTick: () => number | undefined = () => undefined,
 	) {
 		super({});
 		this.hideHud = new HideHud(this.hiddenState);
 		this.battleVerdictHud = new BattleVerdictHud(this.verdict);
 		this.nextRoundHud = new NextRoundHud(runOver);
 		this.lifeRemainingHud = new LifeRemainingHud(this.life);
-		this.battleLogHud = new BattleLogHud(log, duration, PercentToReal({ x: 50, y: 50 }));
+		this.battleLogHud = new BattleLogHud(log, duration, replayTick, PercentToReal({ x: 50, y: 50 }));
 		this.logsHud = new LogsHud(this.logsState);
 	}
 
@@ -79,6 +81,8 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 
 export class BattleSummary {
 	public battleVerdict: BattleVerdict;
+	// The battle replayed on the board behind the summary, once a tick of the log's time line is chosen.
+	public replay: BattleReplay | null = null;
 
 	constructor(
 		public battle: Battle,
@@ -88,30 +92,42 @@ export class BattleSummary {
 
 		public life: number,
 		runOver = false,
-		public onReplay: (tick: number) => void = () => {},
 	) {
-		this.battleVerdict = new BattleVerdict(verdict, this.life, runOver, this.battle.log, () => this.battle.timer.clock);
+		this.battleVerdict = new BattleVerdict(
+			verdict,
+			this.life,
+			runOver,
+			this.battle.log,
+			() => this.battle.timer.clock,
+			() => this.replay?.tick,
+		);
 	}
 
 	getState(): SummaryState {
 		const summaryState: SummaryState = {
 			type: "summary",
 			battleVerdict: this.battleVerdict,
-			grid: this.battle.battlefield.grid,
-			battleState: this.battle.getState(),
+			grid: this.shownBattle.battlefield.grid,
+			battleState: this.shownBattle.getState(),
 			hudElements: this.battleVerdict.getHudElements(),
 			hidden: this.battleVerdict.hiddenState.hidden,
 		};
 		return summaryState;
 	}
 
+	// The battle on the board: the replay once there is one, else the battle as it ended.
+	get shownBattle() {
+		return this.replay?.battle ?? this.battle;
+	}
+
 	getDrawables(): RenderableState {
-		const renderState = this.battle.getDrawables();
+		const renderState = this.shownBattle.getDrawables();
 		renderState.renderables.push(this.battleVerdict);
 		return renderState;
 	}
 
 	quitSummary() {
+		this.replay?.stop();
 		this.onSummaryQuit();
 	}
 
@@ -130,6 +146,12 @@ export class BattleSummary {
 		const metric = hud.tabAt(point);
 		if (metric) hud.select(metric);
 		const tick = hud.tickAt(point);
-		if (tick !== undefined) this.onReplay(tick);
+		if (tick !== undefined) this.replayAt(tick);
+	}
+
+	// Shows the battle's board at `tick`, the summary and the battle log staying on top of it.
+	replayAt(tick: number) {
+		if (!this.replay) this.replay = new BattleReplay(this.battle);
+		this.replay.seek(tick);
 	}
 }
