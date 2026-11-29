@@ -9,7 +9,7 @@ import { drawPixelMeter, LifeRamp, MeterIconOffset, MeterIconSide, MeterOffset, 
 
 export class CastleLifeBar extends Derive(TRenderable, TDrawable) {
 	drawPriority = DrawPriority.HUD;
-	healthIcon = IconResources.heartContainer.image;
+	healthIcon = IconResources.castleShield.image;
 	constructor(
 		private castle: AnyBattleCastle,
 		public position: ScreenPosition,
