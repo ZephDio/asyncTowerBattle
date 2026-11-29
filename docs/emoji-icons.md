@@ -15,7 +15,7 @@ Source = file in `client/public/resources/icons/`.
 | 🪙 | gold | `gold.png` |
 | 🌽 | food | `corn.png` |
 | ❤ | castle health, full | `castle-shield.png` |
-| 🖤 | castle health, empty | `castle-shield-empty.png` |
+| 🖤 | run life, empty | `heart-container-empty.png` |
 
 ### Stats of a unit or tower (plain icons)
 

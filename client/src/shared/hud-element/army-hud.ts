@@ -137,7 +137,7 @@ export class ArmyHud extends Derive(
 		this.drawText(context, `Round ${this.round}`, center.x, indicatorTop + INDICATOR * 0.25 * unit, unit * 1.6, unit);
 		const heartSize = HEART * unit;
 		for (let index = 0; index < MAX_LIFE; index++) {
-			const icon = index < this.life ? IconResources.castleShield : IconResources.emptyCastleShield;
+			const icon = index < this.life ? IconResources.heartContainer : IconResources.emptyHeartContainer;
 			this.drawImage(
 				context,
 				{ width: heartSize, height: heartSize },

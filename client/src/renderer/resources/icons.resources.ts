@@ -18,9 +18,6 @@ export class IconResources {
 	static castleShield: IconResource = {
 		image: createImage("/resources/icons/castle-shield.png"),
 	};
-	static emptyCastleShield: IconResource = {
-		image: createImage("/resources/icons/castle-shield-empty.png"),
-	};
 	static heartContainer: IconResource = {
 		image: createImage("/resources/icons/heart-container.png"),
 	};

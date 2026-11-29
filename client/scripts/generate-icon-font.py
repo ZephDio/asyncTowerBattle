@@ -38,7 +38,7 @@ EMOJI = {
     "🪙": "gold",
     "🌽": "corn",
     "❤": "castle-shield",
-    "🖤": "castle-shield-empty",
+    "🖤": "heart-container-empty",
     "🥾": "unit-speed",
     "💚": "unit-health",
     "⚔": "tower-attack",
