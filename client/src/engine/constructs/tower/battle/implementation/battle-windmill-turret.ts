@@ -12,13 +12,14 @@ export class WindmillTurretBattle extends Derive(BattleTower) {
 	target = null as null | AnyBattleUnit;
 	constructor(
 		private readonly recruit: WindmillTurret,
-		private readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
 	) {
 		super({
 			orientation,
+			hooks,
 			recruit,
 			casterRecruit: recruit,
 			imageDrawable: recruit,

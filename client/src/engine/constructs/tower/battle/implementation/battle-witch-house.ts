@@ -10,13 +10,14 @@ import { AnyBattleUnit } from "../../../../units/battle/battle-unit";
 export class BattleWitchHouse extends Derive(BattleTower) {
 	constructor(
 		private readonly recruit: WitchHouse,
-		private readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
 	) {
 		super({
 			orientation,
+			hooks,
 			recruit,
 			casterRecruit: recruit,
 			imageDrawable: recruit,

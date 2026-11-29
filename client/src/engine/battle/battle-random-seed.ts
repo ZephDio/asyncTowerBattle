@@ -4,7 +4,7 @@ export class BattleRandomSeed {
 	c: number;
 	state: number;
 
-	constructor(seed: number) {
+	constructor(readonly seed: number) {
 		this.m = 0x80000000; // 2**31;
 		this.a = 1103515245;
 		this.c = 12345;

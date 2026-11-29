@@ -8,7 +8,7 @@ import { BoardOrientation } from "../../../../../shared/traits/engine/core/board
 export class FrostBattleTower extends Derive(BattleTower) {
 	constructor(
 		private readonly recruit: FrostTower,
-		private readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
@@ -16,6 +16,7 @@ export class FrostBattleTower extends Derive(BattleTower) {
 		super({
 			recruit,
 			orientation,
+			hooks,
 			casterRecruit: recruit,
 			hitboxHolder: recruit,
 			imageDrawable: recruit,

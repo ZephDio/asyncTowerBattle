@@ -16,7 +16,7 @@ export class BattleLighthouse extends Derive(BattleTower) {
 
 	constructor(
 		private readonly recruit: Lighthouse,
-		private readonly hooks: BattleArmyHooks,
+		hooks: BattleArmyHooks,
 		public readonly position: GridPosition,
 		public readonly cell: Cell,
 		orientation: BoardOrientation,
@@ -24,6 +24,7 @@ export class BattleLighthouse extends Derive(BattleTower) {
 		super({
 			recruit,
 			orientation,
+			hooks,
 			casterRecruit: recruit,
 			imageDrawable: recruit,
 			maxHealth: recruit.stats.health,

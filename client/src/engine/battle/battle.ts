@@ -6,6 +6,7 @@ import { SliderBattleSpeed } from "../../shared/hud-element/battle/slider-speed"
 import { Army } from "../army/army";
 import { Game } from "../game";
 import { BattleRandomSeed } from "./battle-random-seed";
+import { BattleLog } from "../battle-log/battle-log";
 import { Battlefield } from "./battlefield/battlefield";
 import { ArmyResume } from "../../shared/hud-element/battle/army-resume/army-resume";
 import { ScreenPosition } from "../../shared/position";
@@ -27,6 +28,7 @@ export class Battle {
 	started = false;
 	// Stops the tick loop so the debug bridge can step the battle itself.
 	paused = false;
+	private stopped = false;
 	gameSpeed = secondsToFrame(1);
 	battleClock: BattleClockHud;
 	speedCursor: SliderBattleSpeed;
@@ -36,6 +38,8 @@ export class Battle {
 	hoverPoint: ScreenPosition | null = null;
 
 	timer = { clock: 0 };
+	// What happened in the battle, kept for the summary.
+	log = new BattleLog();
 
 	constructor(
 		public alliedArmy: Army,
@@ -52,6 +56,7 @@ export class Battle {
 			this.handleBattleOver.bind(this),
 			() => this.randomSeed.random(),
 			this.timer,
+			this.log,
 		);
 		this.battleClock = new BattleClockHud(this.timer);
 		this.speedCursor = new SliderBattleSpeed(PercentToReal({ x: 10, y: 96 }), this.changeSpeed.bind(this));
@@ -101,13 +106,32 @@ export class Battle {
 	start() {
 		this.battlefield.triggerBattleStartEffects();
 		this.started = true;
+		this.runLoop();
+	}
+
+	// Puts the speed slider at 0, which stops the ticks until it is moved.
+	stopSpeed() {
+		this.speedCursor.moveCursor(new ScreenPosition({ x: this.speedCursor.leftLimit, y: this.speedCursor.position.y }));
+	}
+
+	// Ends the tick loop of a battle left before its end.
+	stop() {
+		this.stopped = true;
+	}
+
+	// Ticks the battle without waiting, until the clock reaches `tick` or the battle ends.
+	runUntil(tick: number) {
+		while (this.timer.clock < tick && !this.isOver) this.tick();
+	}
+
+	private runLoop() {
 		const loop = () => {
 			setTimeout(() => {
+				if (this.isOver || this.stopped) return;
 				if (this.gameSpeed === 0 || this.paused) {
 					loop();
 					return;
 				}
-				if (this.isOver) return;
 				this.tick();
 				loop();
 			}, this.gameSpeed ?? 31.25);
