@@ -42,7 +42,7 @@ export class BattleEnt extends Derive(TBattleUnit, Caster) {
 
 	root() {
 		const selectTargetCriteria = (construct: AnyBattleConstruct, distanceSqrd: number) => {
-			return implementsTrait(construct, Caster) && distanceSqrd < 30 * 30;
+			return implementsTrait(construct, Caster) && distanceSqrd < 30 * 30 && !construct.stats.conditions.has("rooted");
 		};
 		const target = this.hooks.searchEnemyConstructsInArea(this.position, selectTargetCriteria);
 		if (target && implementsTrait(target, Caster)) {

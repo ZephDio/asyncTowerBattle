@@ -5,6 +5,7 @@ import { TDrawable } from "../../../shared/traits/render/drawable";
 import { DrawPriority } from "../../../shared/traits/render/image-drawable";
 import { ScreenPosition } from "../../../shared/position";
 import { StatusResources } from "../../../renderer/resources/status.resources";
+import { STANDARD_CELL_SIZE } from "../../grid/grid-scale";
 import { Status } from "../../../shared/traits/engine/status";
 
 export class Rooted extends Derive(Status, TDrawable) {
@@ -12,6 +13,7 @@ export class Rooted extends Derive(Status, TDrawable) {
 	override clock: number = 0;
 	override stats: Stats;
 
+	override perCell = true;
 	hasTriggered = false;
 
 	constructor(
@@ -43,9 +45,11 @@ export class Rooted extends Derive(Status, TDrawable) {
 	override drawPriority: DrawPriority.FlyingGridElement;
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number): void {
-		const size = this.getCanvasSize(context, 3 * scale, 3 * scale);
+		const size = this.getCanvasSize(context, STANDARD_CELL_SIZE * 0.96 * scale, STANDARD_CELL_SIZE * 0.96 * scale);
 		const canvasPosition = this.getCanvasPosition(context, position);
+		context.save();
+		context.imageSmoothingEnabled = false;
 		this.drawImage(context, size, canvasPosition, StatusResources.rooted.image);
-		context.globalAlpha = 1;
+		context.restore();
 	}
 }

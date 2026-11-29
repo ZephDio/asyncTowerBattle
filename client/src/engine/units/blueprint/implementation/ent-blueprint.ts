@@ -10,6 +10,7 @@ import { TShopBlueprint } from "../../../../shared/traits/engine/shop-blueprint"
 import { TDescriptor, UnitDescription } from "../../../../shared/traits/render/huds/item-descriptor";
 import { castSpeedFromSeconds, secondsToFrame } from "../../../../shared/seconds";
 import { ForestTag } from "../../../../shared/traits/engine/tags/biome/biome-tags";
+import { Science, TRequiresScience } from "../../../../shared/traits/engine/science";
 import { Ent } from "../../recruit/implementation/ent";
 import { TBaseStats } from "../../../stats/base-stats";
 import { UnitResources } from "../../../../renderer/resources/unit.resources";
@@ -17,6 +18,7 @@ import { UnitResources } from "../../../../renderer/resources/unit.resources";
 export class EntBlueprint extends Derive(
 	TRarity(Rarity.Epic),
 	TShopBlueprint(15, 6),
+	TRequiresScience(Science.Elf),
 	THitbox(new HitBox([[new Rectangle({ width: 3, height: 3 }), new GridPosition({ x: 0, y: 0 })]])),
 	TDrawable,
 	TDescriptor,
@@ -30,7 +32,7 @@ export class EntBlueprint extends Derive(
 		projectileDamage: NaN,
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 1.5,
-		summonTime: secondsToFrame(4.5),
+		summonTime: secondsToFrame(5),
 		range: NaN,
 	}),
 	ForestTag,
