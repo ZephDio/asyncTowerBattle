@@ -12,6 +12,7 @@ import { BattleVerdictHud } from "./huds/battle-verdict-hud";
 import { HideHud } from "./huds/hide-hud";
 import { NextRoundHud } from "./huds/next-round-hud";
 import { LifeRemainingHud } from "./huds/life-remaining-hud";
+import { LogsHud } from "./huds/logs-hud";
 import { BattleLogHud } from "./huds/battle-log-hud";
 import { BattleLog } from "../battle-log/battle-log";
 
@@ -22,6 +23,9 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 	nextRoundHud: NextRoundHud;
 	lifeRemainingHud: LifeRemainingHud;
 	battleLogHud: BattleLogHud;
+	logsHud: LogsHud;
+	// Whether the battle log takes the middle of the screen in place of the verdict and the next round button.
+	logsState: { open: boolean } = { open: false };
 	constructor(
 		public verdict: "Victory" | "Defeat",
 		public life: number,
@@ -33,7 +37,8 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 		this.battleVerdictHud = new BattleVerdictHud(this.verdict);
 		this.nextRoundHud = new NextRoundHud(runOver);
 		this.lifeRemainingHud = new LifeRemainingHud(this.life);
-		this.battleLogHud = new BattleLogHud(log);
+		this.battleLogHud = new BattleLogHud(log, PercentToReal({ x: 50, y: 50 }));
+		this.logsHud = new LogsHud(this.logsState);
 	}
 
 	toggleHide() {
@@ -44,14 +49,25 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 	draw(context: CanvasRenderingContext2D): void {
 		this.hideHud.render(context);
 		if (this.hiddenState.hidden) return;
+		this.logsHud.render(context);
+		if (this.logsState.open) {
+			this.battleLogHud.render(context);
+			return;
+		}
 		this.battleVerdictHud.render(context);
 		this.nextRoundHud.render(context);
 		this.lifeRemainingHud.render(context);
-		this.battleLogHud.render(context);
 	}
 
+	// What is on screen: nothing but the hide button once hidden, and the open battle log hides the verdict and the next round button.
 	getHudElements() {
-		return [this.hideHud, this.battleVerdictHud, this.nextRoundHud, this.lifeRemainingHud];
+		if (this.hiddenState.hidden) return [this.hideHud];
+		if (this.logsState.open) return [this.hideHud, this.logsHud];
+		return [this.hideHud, this.logsHud, this.battleVerdictHud, this.nextRoundHud, this.lifeRemainingHud];
+	}
+
+	toggleLogs() {
+		this.logsState.open = !this.logsState.open;
 	}
 
 	get position() {
@@ -98,5 +114,9 @@ export class BattleSummary {
 
 	toggleHide() {
 		this.battleVerdict.toggleHide();
+	}
+
+	toggleLogs() {
+		this.battleVerdict.toggleLogs();
 	}
 }

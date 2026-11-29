@@ -1,5 +1,6 @@
 import { BattleSummary } from "../../engine/battle-summary/battle-summary";
 import { HideHud } from "../../engine/battle-summary/huds/hide-hud";
+import { LogsHud } from "../../engine/battle-summary/huds/logs-hud";
 import { NextRoundHud } from "../../engine/battle-summary/huds/next-round-hud";
 import { SummaryState } from "../../shared/gamestate";
 import { ScreenPosition } from "../../shared/position";
@@ -28,6 +29,9 @@ export class BattleSummaryInputToIntentTranslator {
 		if (focus instanceof HideHud) {
 			summary.toggleHide();
 		}
+		if (focus instanceof LogsHud) {
+			summary.toggleLogs();
+		}
 		if (focus instanceof NextRoundHud) {
 			summary.quitSummary();
 		}
@@ -36,6 +40,9 @@ export class BattleSummaryInputToIntentTranslator {
 	determinateFocus(screenPosition: ScreenPosition, state: SummaryState) {
 		for (const hudElement of state.hudElements) {
 			if (hudElement instanceof HideHud && hudElement.contains(screenPosition)) {
+				return hudElement;
+			}
+			if (hudElement instanceof LogsHud && hudElement.contains(screenPosition)) {
 				return hudElement;
 			}
 			if (hudElement instanceof NextRoundHud && hudElement.contains(screenPosition)) {
