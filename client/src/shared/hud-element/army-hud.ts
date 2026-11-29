@@ -30,7 +30,7 @@ const MAX_LIFE = 5;
 const HEART = 1.6;
 const PURSE = 7;
 const PURSE_IMAGE = 7.5;
-const SLOT_TOP = PADDING + 2 * ROW + GAP + LABEL;
+const SLOT_TOP = PADDING + 2 * ROW + LABEL;
 const INDICATOR_TOP = SLOT_TOP + SLOT;
 const PURSE_TOP = INDICATOR_TOP + INDICATOR + GAP;
 const BANNER_WIDTH = 12;
@@ -127,7 +127,7 @@ export class ArmyHud extends Derive(
 		rows.forEach((row, index) => {
 			this.drawText(context, row, center.x, top + (PADDING + ROW * (index + 0.5)) * unit, unit * 2.2, unit);
 		});
-		const labelY = top + (PADDING + 2 * ROW + GAP + LABEL / 2) * unit;
+		const labelY = top + (PADDING + 2 * ROW + LABEL / 2) * unit;
 		this.drawText(context, "Basic unit", center.x, labelY, unit * 1.4, unit);
 
 		if (implementsTrait(this.unit, TDrawable)) {
