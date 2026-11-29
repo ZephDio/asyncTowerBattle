@@ -40,7 +40,7 @@ export class MineBlueprint extends Derive(
 		`Shop entered : gain ${this.shopGold} 🪙`,
 		"",
 		"Battle start : if ▣ is",
-		`a Mountain, your castle`,
+		"a Mountain, your castle",
 		`gains ${this.castleLife} ❤`,
 	]);
 
