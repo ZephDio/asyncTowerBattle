@@ -29,7 +29,6 @@ export class BattleDwarfCastle extends Derive(TBattleCastle, TImageVariant) {
 			castSpeed: recruit.stats.castSpeed,
 			attackSpeed: recruit.stats.attackSpeed,
 			foodCost: recruit.stats.foodConsumptionOnCast,
-			range: recruit.stats.range,
 			onDeath: () => this.onDeath(),
 			descriptor: recruit,
 			tagHolder: recruit,

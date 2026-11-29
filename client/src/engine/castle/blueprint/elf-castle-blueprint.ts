@@ -26,7 +26,6 @@ export class ElfCastleBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	CastleTag,
 	TGrantsScience(Science.Elf),

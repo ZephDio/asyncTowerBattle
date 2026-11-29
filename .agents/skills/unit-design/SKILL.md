@@ -57,7 +57,7 @@ Reading the table (re-measure if it has drifted):
 - **Damage**: average about 2 (mean of the roster), low 1, high 3-3.5. "Slightly under average" is 1.5.
 - **Food consumption**: the median is 1.3, so "normal" is 1.3. 0.4-0.5 is cheap, 5 is very expensive.
 - **Summon time** grows with power: about 1-2s for light units, 3.5-4.5s for the tanks.
-- Every unit uses `attackSpeed: secondsToFrame(0.3)` and `range: NaN` (melee). `foodConsumptionOnCast: NaN`.
+- Every unit uses `attackSpeed: secondsToFrame(0.3)` (melee). `foodConsumptionOnCast: NaN`.
 
 Time helpers (`client/src/shared/seconds.ts`, 32 ticks per second): `secondsToFrame(s)` for summon and attack times,
 `castSpeedFromSeconds(s)` for `castSpeed`, the cast happening every `s` seconds. `castSpeed: NaN` means no cast.
