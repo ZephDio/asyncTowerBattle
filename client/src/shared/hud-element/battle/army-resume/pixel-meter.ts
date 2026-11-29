@@ -6,10 +6,10 @@ type Rgb = readonly [number, number, number];
 export type MeterRamp = readonly [Rgb, Rgb, Rgb, Rgb];
 
 export const LifeRamp: MeterRamp = [
-	[104, 26, 52],
-	[176, 38, 56],
-	[226, 74, 68],
-	[252, 156, 124],
+	[20, 62, 124],
+	[28, 110, 196],
+	[44, 150, 235],
+	[160, 214, 255],
 ];
 export const FoodRamp: MeterRamp = [
 	[124, 72, 30],

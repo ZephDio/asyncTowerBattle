@@ -15,6 +15,9 @@ export class IconResources {
 	static food: IconResource = {
 		image: createImage("/resources/icons/corn.png"),
 	};
+	static castleShield: IconResource = {
+		image: createImage("/resources/icons/castle-shield.png"),
+	};
 	static heartContainer: IconResource = {
 		image: createImage("/resources/icons/heart-container.png"),
 	};

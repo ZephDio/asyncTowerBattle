@@ -37,7 +37,7 @@ FAMILIES = ["text", "title"]
 EMOJI = {
     "🪙": "gold",
     "🌽": "corn",
-    "❤": "heart-container",
+    "❤": "castle-shield",
     "🖤": "heart-container-empty",
     "🥾": "unit-speed",
     "💚": "unit-health",
