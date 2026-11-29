@@ -34,7 +34,6 @@ export class BattleLighthouse extends Derive(BattleTower) {
 			castSpeed: recruit.stats.castSpeed,
 			attackSpeed: recruit.stats.attackSpeed,
 			foodCost: recruit.stats.foodConsumptionOnCast,
-			range: recruit.stats.range,
 			onDeath: () => {},
 			hitboxHolder: recruit,
 			descriptor: recruit,

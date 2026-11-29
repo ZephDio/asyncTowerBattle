@@ -36,7 +36,6 @@ export class GobelinBlueprint extends Derive(
 		foodConsumption: 1,
 		foodConsumptionOnCast: NaN,
 		summonTime: secondsToFrame(1),
-		range: NaN,
 	}),
 	EvilTag,
 	MonsterTag,

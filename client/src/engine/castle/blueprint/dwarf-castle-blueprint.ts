@@ -30,7 +30,6 @@ export class DwarfCastleBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	CastleTag,
 	TGrantsScience(Science.Dwarf),

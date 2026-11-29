@@ -32,7 +32,6 @@ export class BattleBrewery extends Derive(CasterTotem, HTSynergy, BattleStartTri
 			movementSpeed: brewery.stats.speed,
 			castSpeed: brewery.stats.castSpeed,
 			foodCost: brewery.stats.foodConsumptionOnCast,
-			range: brewery.stats.range,
 			onDeath: () => {},
 			descriptor: brewery,
 		});

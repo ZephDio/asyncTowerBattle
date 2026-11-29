@@ -32,7 +32,6 @@ export class GoGoatBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 3,
 		summonTime: secondsToFrame(2),
-		range: NaN,
 	}),
 	MountainTag,
 	MonsterTag,

@@ -31,7 +31,6 @@ export class BattleBakery extends Derive(CasterTotem, TStatsRenderable) {
 			movementSpeed: bakery.stats.speed,
 			castSpeed: bakery.stats.castSpeed,
 			foodCost: bakery.stats.foodConsumptionOnCast,
-			range: bakery.stats.range,
 			onDeath: () => {},
 			descriptor: bakery,
 		});

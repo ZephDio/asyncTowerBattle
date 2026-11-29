@@ -49,7 +49,6 @@ export class DrillTowerBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 5,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TSynergy,
 	TowerTag,

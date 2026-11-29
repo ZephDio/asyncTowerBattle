@@ -35,7 +35,6 @@ export class ChoupissonBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 1.8,
 		summonTime: secondsToFrame(3.5),
-		range: NaN,
 	}),
 	AnimalTag,
 ) {

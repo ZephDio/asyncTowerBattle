@@ -30,7 +30,6 @@ export class BasicBattleBarrack extends Derive(BattleBarrack, HTSynergy, BattleS
 			castSpeed: barrack.stats.castSpeed,
 			attackSpeed: barrack.stats.attackSpeed,
 			foodCost: barrack.stats.foodConsumptionOnCast,
-			range: barrack.stats.range,
 			onDeath: () => {},
 			hitboxHolder: barrack,
 			descriptor: barrack,

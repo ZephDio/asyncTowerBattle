@@ -27,7 +27,6 @@ export class FrostBattleTower extends Derive(BattleTower) {
 			foodCost: recruit.stats.foodConsumptionOnCast,
 			castSpeed: recruit.stats.castSpeed,
 			attackSpeed: recruit.stats.attackSpeed,
-			range: recruit.stats.range,
 			onDeath: () => {},
 			descriptor: recruit,
 			tagHolder: recruit,

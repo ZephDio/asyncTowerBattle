@@ -31,7 +31,6 @@ export class BattleCauldron extends Derive(CasterTotem, BattleStartTrigger) {
 			movementSpeed: cauldron.stats.speed,
 			castSpeed: cauldron.stats.castSpeed,
 			foodCost: cauldron.stats.foodConsumptionOnCast,
-			range: cauldron.stats.range,
 			onDeath: () => {},
 			descriptor: cauldron,
 		});

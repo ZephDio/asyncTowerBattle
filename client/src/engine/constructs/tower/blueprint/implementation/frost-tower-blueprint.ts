@@ -31,7 +31,6 @@ export class FrostTowerBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 3.5,
 		summonTime: NaN,
-		range: 20,
 	}),
 	TowerTag,
 	TTargeting,

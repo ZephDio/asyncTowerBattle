@@ -29,7 +29,6 @@ export class BattleCropsField extends Derive(CasterTotem, TStatsRenderable) {
 			movementSpeed: cropsField.stats.speed,
 			castSpeed: cropsField.stats.castSpeed,
 			foodCost: cropsField.stats.foodConsumptionOnCast,
-			range: cropsField.stats.range,
 			onDeath: () => {},
 			descriptor: cropsField,
 		});

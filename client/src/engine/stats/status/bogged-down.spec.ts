@@ -4,7 +4,7 @@ import { Frozen } from "./frozen";
 import { Hindered } from "./hindered";
 
 // A base speed of 100
-const stats = () => new Stats(10, 0, 0, 100, 0, 0, 0, 0, () => {});
+const stats = () => new Stats(10, 0, 0, 100, 0, 0, 0, () => {});
 const tick = (target: Stats, times: number) => {
 	for (let i = 0; i < times; i++) target.tick();
 };

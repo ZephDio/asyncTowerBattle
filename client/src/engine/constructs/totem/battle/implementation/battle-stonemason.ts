@@ -31,7 +31,6 @@ export class BattleStonemason extends Derive(CasterTotem, HTSynergy, TStatsRende
 			movementSpeed: stonemason.stats.speed,
 			castSpeed: stonemason.stats.castSpeed,
 			foodCost: stonemason.stats.foodConsumptionOnCast,
-			range: stonemason.stats.range,
 			onDeath: () => {},
 			descriptor: stonemason,
 		});

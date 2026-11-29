@@ -39,7 +39,6 @@ export class BattleBosquet extends Derive(CasterTotem, HTSynergy, TStatsRenderab
 			movementSpeed: bosquet.stats.speed,
 			castSpeed: bosquet.stats.castSpeed,
 			foodCost: bosquet.stats.foodConsumptionOnCast,
-			range: bosquet.stats.range,
 			onDeath: () => {},
 			descriptor: bosquet,
 		});

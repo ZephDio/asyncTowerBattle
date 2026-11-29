@@ -48,7 +48,6 @@ export class StonemasonBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TotemTag,
 	MountainTag,

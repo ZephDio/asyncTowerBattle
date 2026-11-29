@@ -53,7 +53,6 @@ export class BakeryBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 5,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	FoodTag,
 	TotemTag,

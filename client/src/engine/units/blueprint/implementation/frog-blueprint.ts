@@ -34,7 +34,6 @@ export class FrogBlueprint extends Derive(
 		foodConsumptionOnCast: NaN,
 		foodConsumption: 0.5,
 		summonTime: secondsToFrame(3.8),
-		range: NaN,
 	}),
 	AnimalTag,
 	MagicTag,

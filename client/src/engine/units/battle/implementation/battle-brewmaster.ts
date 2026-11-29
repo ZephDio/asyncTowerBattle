@@ -22,7 +22,6 @@ export class BattleBrewmaster extends Derive(TBattleUnit, Caster) {
 			casterRecruit: recruit,
 			imageDrawable: recruit,
 			maxHealth: recruit.stats.health,
-			range: recruit.stats.range,
 			castleDamage: recruit.stats.castleDamage,
 			projectileDamage: recruit.stats.projectileDamage,
 			attackSpeed: recruit.stats.attackSpeed,

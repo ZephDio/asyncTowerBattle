@@ -34,7 +34,6 @@ export class WitchHouseBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 5,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TowerTag,
 	EvilTag,

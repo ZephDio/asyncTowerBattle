@@ -10,7 +10,6 @@ export class BaseStats {
 	private _foodConsumption: number;
 	private _summonTime: number;
 	private _attackSpeed: number;
-	private _range: number;
 
 	constructor(
 		health: number,
@@ -22,7 +21,6 @@ export class BaseStats {
 		foodConsumptionOnCast: number,
 		foodConsumption: number,
 		summonTime: number,
-		range: number,
 	) {
 		this._health = health;
 		this._speed = speed;
@@ -33,7 +31,6 @@ export class BaseStats {
 		this._foodConsumptionOnCast = foodConsumptionOnCast;
 		this._foodConsumption = foodConsumption;
 		this._summonTime = summonTime;
-		this._range = range;
 	}
 
 	get health() {
@@ -72,10 +69,6 @@ export class BaseStats {
 		return this._summonTime;
 	}
 
-	get range() {
-		return this._range;
-	}
-
 	hasCastleDamage() {
 		return !Number.isNaN(this.castleDamage);
 	}
@@ -95,7 +88,6 @@ export type BaseStatsProps = {
 	foodConsumptionOnCast: number;
 	foodConsumption: number;
 	summonTime: number;
-	range: number;
 };
 
 export const TBaseStats = (baseStat: BaseStatsProps) =>
@@ -111,7 +103,6 @@ export const TBaseStats = (baseStat: BaseStatsProps) =>
 				baseStat.foodConsumptionOnCast,
 				baseStat.foodConsumption,
 				baseStat.summonTime,
-				baseStat.range,
 			);
 		}
 		return BaseStatsTrait;

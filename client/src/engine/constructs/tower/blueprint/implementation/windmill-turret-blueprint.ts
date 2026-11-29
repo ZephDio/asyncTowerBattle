@@ -36,7 +36,6 @@ export class WindmillTurretBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 1.5,
 		summonTime: NaN,
-		range: 20,
 	}),
 	TowerTag,
 	FoodTag,

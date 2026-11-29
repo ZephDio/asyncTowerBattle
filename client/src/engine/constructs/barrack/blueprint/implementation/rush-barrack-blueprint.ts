@@ -43,7 +43,6 @@ export class RushBarrackBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: NaN,
 		summonTime: NaN,
-		range: NaN,
 	}),
 	TSynergy,
 	BarrackTag,

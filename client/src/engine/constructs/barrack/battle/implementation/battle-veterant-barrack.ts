@@ -33,7 +33,6 @@ export class VeterantBattleBarrack extends Derive(BattleBarrack, HTSynergy, Batt
 			castSpeed: barrack.stats.castSpeed,
 			attackSpeed: barrack.stats.attackSpeed,
 			foodCost: barrack.stats.foodConsumptionOnCast,
-			range: barrack.stats.range,
 			onDeath: () => {},
 			hitboxHolder: barrack,
 			descriptor: barrack,

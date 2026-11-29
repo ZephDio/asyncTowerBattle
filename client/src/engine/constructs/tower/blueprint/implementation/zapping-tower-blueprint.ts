@@ -31,7 +31,6 @@ export class ZappingTowerBlueprint extends Derive(
 		foodConsumption: NaN,
 		foodConsumptionOnCast: 3,
 		summonTime: NaN,
-		range: 20,
 	}),
 	TowerTag,
 	TTargeting,
