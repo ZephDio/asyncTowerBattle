@@ -10,6 +10,9 @@ import { AnyBattleConstruct } from "../../../constructs/construct";
 import { Rooted } from "../../../stats/status/rooted";
 import { UnitResources } from "../../../../renderer/resources/unit.resources";
 
+// Max health the Ent gains per Forest piece of its army, added to its base max health.
+const FOREST_MAX_HEALTH = 3;
+
 export class BattleEnt extends Derive(TBattleUnit, Caster) {
 	override idleSheet = UnitResources.entSheet;
 	pathFinder: PathFinder;
@@ -23,7 +26,7 @@ export class BattleEnt extends Derive(TBattleUnit, Caster) {
 		super({
 			casterRecruit: recruit,
 			imageDrawable: recruit,
-			maxHealth: recruit.stats.health,
+			maxHealth: recruit.stats.health + FOREST_MAX_HEALTH * hooks.countAlliedWithTag("Forest"),
 			castleDamage: recruit.stats.castleDamage,
 			projectileDamage: recruit.stats.projectileDamage,
 			movementSpeed: recruit.stats.speed,

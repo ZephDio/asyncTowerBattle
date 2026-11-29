@@ -22,11 +22,12 @@ class Building {
 	}
 }
 
-const setup = (buildings: Building[]) => {
+const setup = (buildings: Building[], forests = 0) => {
 	const hooks = {
 		searchEnemyConstructsInArea: (_: GridPosition, criteria: (b: Building, d: number) => boolean) =>
 			[...buildings].sort((a, b) => a.distanceSqrd - b.distanceSqrd).find((b) => criteria(b, b.distanceSqrd)) ?? null,
 		removeUnit: () => {},
+		countAlliedWithTag: (tag: string) => (tag === "Forest" ? forests : 0),
 	} as unknown as BattleArmyHooks;
 	const path = { getNodes: () => [] } as unknown as BattlePath;
 	return new Ent(new Cell({ x: 0, y: 0 })).toBattle(new GridPosition({ x: 0, y: 0 }), path, hooks);
@@ -41,6 +42,17 @@ describe("Ent", () => {
 			new RetailFiller(1, Math.random, sciences).candidates().some((c) => c.blueprint instanceof EntBlueprint);
 		expect(offered(new Set([Science.Elf]))).toBe(true);
 		expect(offered(new Set())).toBe(false);
+	});
+
+	it("is a Kinfolk unit with 30 health, plus 3 base max health per Forest owned", () => {
+		const blueprint = new EntBlueprint({});
+		expect(blueprint.tags).toContain("Kinfolk");
+		expect(blueprint.stats.health).toBe(30);
+		const ent = setup([], 4);
+		expect(ent.stats.base.maxHealth).toBe(42);
+		expect(ent.stats.maxHealth).toBe(42);
+		ent.stats.basePercentStat.maxHealth += 50;
+		expect(ent.stats.maxHealth).toBe(63);
 	});
 
 	it("roots the nearest building that is not rooted yet", () => {

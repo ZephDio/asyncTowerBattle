@@ -153,9 +153,11 @@ export class Battlefield {
 			enemyBattleTotem,
 			enemyArmyBuff,
 		);
+		alliedBattleArmy.environment = [...alliedArmy.environment];
+		enemyBattleArmy.environment = enemyArmy.environment.map((element) => element.toEnemy(grid));
 		grid.initElements(alliedBattleArmy, enemyBattleArmy, [
-			...alliedArmy.environment,
-			...enemyArmy.environment.map((element) => element.toEnemy(grid)),
+			...alliedBattleArmy.environment,
+			...enemyBattleArmy.environment,
 		]);
 		return {
 			alliedBattleArmy: alliedBattleArmy,

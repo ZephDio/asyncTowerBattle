@@ -9,6 +9,7 @@ import { TDrawable } from "../../../../shared/traits/render/drawable";
 import { TShopBlueprint } from "../../../../shared/traits/engine/shop-blueprint";
 import { TDescriptor, UnitDescription } from "../../../../shared/traits/render/huds/item-descriptor";
 import { castSpeedFromSeconds, secondsToFrame } from "../../../../shared/seconds";
+import { KinfolkTag } from "../../../../shared/traits/engine/tags/species/species-tag";
 import { ForestTag } from "../../../../shared/traits/engine/tags/biome/biome-tags";
 import { Science, TRequiresScience } from "../../../../shared/traits/engine/science";
 import { Ent } from "../../recruit/implementation/ent";
@@ -24,7 +25,7 @@ export class EntBlueprint extends Derive(
 	TDescriptor,
 	TImageDrawable(UnitResources.ent.image, UnitResources.ent.size, DrawPriority.NormalGridElement),
 	TBaseStats({
-		health: 45,
+		health: 30,
 		speed: 2,
 		castSpeed: castSpeedFromSeconds(6),
 		attackSpeed: secondsToFrame(0.3),
@@ -36,8 +37,13 @@ export class EntBlueprint extends Derive(
 		range: NaN,
 	}),
 	ForestTag,
+	KinfolkTag,
 ) {
-	override description = new UnitDescription("Ent", ["Throw a root that", "slow a building", "by 60% for 3s"], this);
+	override description = new UnitDescription(
+		"Ent",
+		["Gains 3 max Health", "per Forest you own", "", "Throw a root that", "slow a building", "by 60% for 3s"],
+		this,
+	);
 	toRecruit(cell: Cell) {
 		return new Ent(cell, this);
 	}
