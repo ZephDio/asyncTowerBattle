@@ -37,7 +37,7 @@ export class MetricLog {
 	}
 }
 
-// What happened to one army, seen from that army: its towers' shots, its units' spawns and deaths, the damage its own castle took.
+// What happened to one army, seen from that army: its towers' shots, its units' spawns and deaths, the damage its units deal to the enemy castle.
 export class ArmyBattleLog {
 	private readonly metrics = Object.fromEntries(BATTLE_METRICS.map((metric) => [metric, new MetricLog()])) as Record<
 		BattleMetric,

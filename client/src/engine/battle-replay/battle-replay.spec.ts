@@ -89,3 +89,38 @@ describe("replaying from the summary", () => {
 		summary.quitSummary();
 	});
 });
+
+// Where every unit stands and how it fares, in a stable order: the board as the replay draws it.
+const boardAt = (battle: Battle) =>
+	battle.battlefield.units.map((unit) => [unit.constructor.name, unit.position.x, unit.position.y, unit.stats.health]);
+
+describe("the board of a replay", () => {
+	it.each([1, 3, 5, 8])(
+		"is the board the battle had at that tick, with the boards of round %s facing each other",
+		(round) => {
+			const army = LocalMatchMaker.board(round).army;
+			const opponent = LocalMatchMaker.board(round);
+			army.setRound(round);
+			opponent.army.setRound(round);
+			const battle = new Battle(
+				army,
+				opponent.army,
+				new BattleRandomSeed(opponent.randomSeed),
+				() => {},
+				() => {},
+				{ allied: "Ally", enemy: "Foe" },
+			);
+			battle.battlefield.triggerBattleStartEffects();
+			battle.runUntil(300);
+			const atTick = boardAt(battle);
+			battle.runUntil(Number.POSITIVE_INFINITY);
+
+			const replay = new BattleReplay(battle);
+			replay.seek(300);
+
+			expect(atTick.length).toBeGreaterThan(0);
+			expect(boardAt(replay.battle)).toEqual(atTick);
+			replay.stop();
+		},
+	);
+});
