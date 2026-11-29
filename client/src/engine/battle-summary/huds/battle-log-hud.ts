@@ -29,8 +29,12 @@ const ENEMY_COLOR = "#d83a3a";
 // Screen units, as the other panels: the scroll, then the tabs and the chart inside it, from the scroll's top left.
 const SIZE = { width: 38, height: 28 };
 // The tabs are against the scroll's left edge, like an agenda's, from its top down, and the chart starts where they end.
-const TABS = { x: 1.1, y: 2.4, width: 5, height: 4.6 };
-const CHART = { x: TABS.x + TABS.width, y: 5, width: 28.6, height: 16 };
+// TABS.x and TABS.y are in art pixels of the scroll: the tabs' outline lies on the sheet's left outline and under the top
+// roll's, with no margin. The chart leaves room on its left for the values of the y axis.
+const TABS = { x: 4, y: 9, width: 5, height: 4.6 };
+const CHART = { x: 9.6, y: 5, width: 25.8, height: 16 };
+// The scroll's art pixel in screen units, as `draw` rounds it.
+const ART_PIXEL = 0.16;
 const WINDOWS = 48;
 const TIME_TICKS = 5;
 const MS_PER_TICK = 31.25;
@@ -72,9 +76,10 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 	tabAt(point: ScreenPosition): BattleMetric | undefined {
 		const x = point.x - this.position.x + SIZE.width / 2;
 		const y = SIZE.height / 2 - (point.y - this.position.y);
-		if (x < TABS.x || x > TABS.x + TABS.width) return undefined;
-		const index = Math.floor((y - TABS.y) / TABS.height);
-		return y >= TABS.y ? BATTLE_METRICS[index] : undefined;
+		const tabsX = TABS.x * ART_PIXEL;
+		const tabsY = TABS.y * ART_PIXEL;
+		if (x < tabsX || x > tabsX + TABS.width) return undefined;
+		return y >= tabsY ? BATTLE_METRICS[Math.floor((y - tabsY) / TABS.height)] : undefined;
 	}
 
 	select(metric: BattleMetric) {
@@ -83,7 +88,7 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition): void {
 		const unit = this.getCanvasSize(context, 1, 1).width;
-		const p = Math.max(2, Math.round(unit * 0.16));
+		const p = Math.max(2, Math.round(unit * ART_PIXEL));
 		const columns = Math.round((SIZE.width * unit) / p);
 		const rows = Math.round((SIZE.height * unit) / p);
 		const center = this.getCanvasPosition(context, position);
@@ -92,20 +97,20 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 		context.save();
 		context.globalAlpha = 1;
 		HudTooltip.drawScroll(context, left, top, columns, rows, p);
-		this.drawTabs(context, left, top, unit);
+		this.drawTabs(context, left + TABS.x * p, top + TABS.y * p, unit, p);
 		this.drawChart(context, left + CHART.x * unit, top + CHART.y * unit, unit);
 		context.restore();
 	}
 
-	private drawTabs(context: CanvasRenderingContext2D, left: number, top: number, unit: number) {
+	private drawTabs(context: CanvasRenderingContext2D, left: number, top: number, unit: number, p: number) {
 		BATTLE_METRICS.forEach((metric, index) => {
-			const x = left + TABS.x * unit;
-			const y = top + (TABS.y + index * TABS.height) * unit;
+			const x = left;
+			const y = top + index * TABS.height * unit;
 			const selected = metric === this.selected;
 			context.fillStyle = selected ? "#f4dca4" : "#c79a5e";
 			context.fillRect(x, y, TABS.width * unit, TABS.height * unit);
 			context.strokeStyle = INK;
-			context.lineWidth = Math.max(2, unit * 0.3);
+			context.lineWidth = 2 * p;
 			context.strokeRect(x, y, TABS.width * unit, TABS.height * unit);
 			const icon = METRIC_ICONS[metric].image;
 			if (!icon.complete || icon.naturalWidth === 0) return;
@@ -161,19 +166,20 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 
 		context.fillStyle = INK;
 		context.textBaseline = "middle";
-		context.textAlign = "left";
-		context.font = `${1.1 * unit}px text`;
+		context.textAlign = "right";
+		context.font = `${1.3 * unit}px text`;
 		const valueY = (value: number) => y + height - (value / max) * height;
-		context.fillText(formatTotal(max), x + 0.6 * unit, valueY(max) + 0.9 * unit);
-		context.fillText("0", x + 0.6 * unit, y + height - 0.9 * unit);
+		const labelX = x - 0.7 * unit;
+		context.fillText(formatTotal(max), labelX, valueY(max));
+		context.fillText("0", labelX, valueY(0));
 		for (const value of ticks) {
-			if (valueY(value) - valueY(max) < 2.8 * unit) continue;
-			context.fillText(formatTotal(value), x + 0.6 * unit, valueY(value) - 0.9 * unit);
+			if (valueY(value) - valueY(max) < 2.2 * unit) continue;
+			context.fillText(formatTotal(value), labelX, valueY(value));
 		}
 
 		context.textAlign = "left";
 		context.font = `${1.5 * unit}px text`;
-		context.fillText(METRIC_LABELS[this.selected], x + 1.2 * unit, y - 1.2 * unit);
+		context.fillText(METRIC_LABELS[this.selected], x, y - 1.2 * unit);
 		context.textAlign = "right";
 		context.fillStyle = ALLIED_COLOR;
 		context.fillText(`You ${formatTotal(alliedLog.total)}`, x + width - 6.2 * unit, y - 1.2 * unit);
