@@ -7,6 +7,9 @@ export const Status = Trait((base) => {
 		abstract clock: number;
 		abstract duration: number;
 
+		// A drawable status repeated on each cell of a multi-cell building instead of drawn once on its anchor.
+		perCell = false;
+
 		abstract stats: Stats;
 		abstract tick(): void;
 		abstract onRemove(): void;
