@@ -18,6 +18,23 @@ export class MetricLog {
 	get total() {
 		return this.sum;
 	}
+
+	// The running total at the start and at the end of each of `windows` equal tick windows over [0, endTick]: a curve of
+	// what had happened by then (`windows + 1` values, the first one 0).
+	cumulative(windows: number, endTick: number): number[] {
+		const values = [0];
+		let next = 0;
+		let running = 0;
+		for (let window = 1; window <= windows; window++) {
+			const limit = (window * endTick) / windows;
+			while (next < this.entries.length && (this.entries[next] as LogEntry).tick <= limit) {
+				running += (this.entries[next] as LogEntry).amount;
+				next++;
+			}
+			values.push(running);
+		}
+		return values;
+	}
 }
 
 // What happened to one army, seen from that army: its towers' shots, its units' spawns and deaths, the damage its own castle took.

@@ -49,6 +49,18 @@ describe("ArmyBattleLog", () => {
 	});
 });
 
+describe("MetricLog.cumulative", () => {
+	it("gives the running total at the end of each tick window, from 0", () => {
+		const log = new ArmyBattleLog();
+		log.add("unitSpawn", 0);
+		log.add("unitSpawn", 10, 2);
+		log.add("unitSpawn", 25);
+		log.add("unitSpawn", 40, 4);
+
+		expect(log.metric("unitSpawn").cumulative(4, 40)).toEqual([0, 3, 3, 4, 8]);
+	});
+});
+
 describe("the battle log of a battle", () => {
 	const { battlefield, verdicts, log, timer } = fight();
 

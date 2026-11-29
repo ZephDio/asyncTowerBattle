@@ -12,6 +12,7 @@ import { BattleVerdictHud } from "./huds/battle-verdict-hud";
 import { HideHud } from "./huds/hide-hud";
 import { NextRoundHud } from "./huds/next-round-hud";
 import { LifeRemainingHud } from "./huds/life-remaining-hud";
+import { ScreenPosition } from "../../shared/position";
 import { LogsHud } from "./huds/logs-hud";
 import { BattleLogHud } from "./huds/battle-log-hud";
 import { BattleLog } from "../battle-log/battle-log";
@@ -31,13 +32,14 @@ export class BattleVerdict extends Derive(TDrawable, TRenderable) {
 		public life: number,
 		runOver = false,
 		log: BattleLog = new BattleLog(),
+		duration: () => number = () => 0,
 	) {
 		super({});
 		this.hideHud = new HideHud(this.hiddenState);
 		this.battleVerdictHud = new BattleVerdictHud(this.verdict);
 		this.nextRoundHud = new NextRoundHud(runOver);
 		this.lifeRemainingHud = new LifeRemainingHud(this.life);
-		this.battleLogHud = new BattleLogHud(log, PercentToReal({ x: 50, y: 50 }));
+		this.battleLogHud = new BattleLogHud(log, duration, PercentToReal({ x: 50, y: 50 }));
 		this.logsHud = new LogsHud(this.logsState);
 	}
 
@@ -87,7 +89,7 @@ export class BattleSummary {
 		public life: number,
 		runOver = false,
 	) {
-		this.battleVerdict = new BattleVerdict(verdict, this.life, runOver, this.battle.log);
+		this.battleVerdict = new BattleVerdict(verdict, this.life, runOver, this.battle.log, () => this.battle.timer.clock);
 	}
 
 	getState(): SummaryState {
@@ -118,5 +120,12 @@ export class BattleSummary {
 
 	toggleLogs() {
 		this.battleVerdict.toggleLogs();
+	}
+
+	// A press on the open battle log: its tabs choose the metric shown.
+	pressLogs(point: ScreenPosition) {
+		if (!this.battleVerdict.logsState.open || this.battleVerdict.hiddenState.hidden) return;
+		const metric = this.battleVerdict.battleLogHud.tabAt(point);
+		if (metric) this.battleVerdict.battleLogHud.select(metric);
 	}
 }

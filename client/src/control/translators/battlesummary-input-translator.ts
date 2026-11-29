@@ -22,10 +22,11 @@ export class BattleSummaryInputToIntentTranslator {
 	}
 
 	handleMouseDownInput(
-		_screenPosition: ScreenPosition,
+		screenPosition: ScreenPosition,
 		focus: ReturnType<BattleSummaryInputToIntentTranslator["determinateFocus"]>,
 		summary: BattleSummary,
 	) {
+		summary.pressLogs(screenPosition);
 		if (focus instanceof HideHud) {
 			summary.toggleHide();
 		}

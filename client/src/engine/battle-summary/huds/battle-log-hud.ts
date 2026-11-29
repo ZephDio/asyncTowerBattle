@@ -5,6 +5,7 @@ import { DrawPriority } from "../../../shared/traits/render/image-drawable";
 import { ScreenPosition } from "../../../shared/position";
 import { PercentToReal } from "../../../renderer/implementation/canvas-renderer";
 import { HudTooltip } from "../../../shared/hud-element/battle/army-resume/hud-tooltip";
+import { IconResources } from "../../../renderer/resources/icons.resources";
 import { BATTLE_METRICS, BattleLog, BattleMetric } from "../../battle-log/battle-log";
 
 export const METRIC_LABELS: Record<BattleMetric, string> = {
@@ -14,19 +15,58 @@ export const METRIC_LABELS: Record<BattleMetric, string> = {
 	castleDamage: "Castle damage",
 };
 
+// The tab of each metric: placeholders, any icon of the game fits.
+const METRIC_ICONS: Record<BattleMetric, { image: HTMLImageElement }> = {
+	towerShot: IconResources.attack,
+	unitSpawn: IconResources.vitality,
+	unitDie: IconResources.emptyHeartContainer,
+	castleDamage: IconResources.castleDamage,
+};
+
 const INK = "#161c2e";
-const SIZE = { width: 23, height: 23 };
+const ALLIED_COLOR = "#2f6fdc";
+const ENEMY_COLOR = "#d83a3a";
+// Screen units, as the other panels: the scroll, then the tabs and the chart inside it, from the scroll's top left.
+const SIZE = { width: 38, height: 28 };
+const TABS = { x: 3.2, y: 5, width: 5, height: 4.6 };
+const CHART = { x: 9.6, y: 5, width: 25, height: 16 };
+const WINDOWS = 48;
+const TIME_TICKS = 5;
+const MS_PER_TICK = 31.25;
+
+export const formatTime = (tick: number) => {
+	const seconds = Math.round((tick * MS_PER_TICK) / 1000);
+	return `${Math.floor(seconds / 60)}:${(seconds % 60).toString().padStart(2, "0")}`;
+};
 
 const formatTotal = (total: number) => `${Math.round(total)}`;
 
-// The raw total of each battle metric, for the allied army and the enemy one, on a scroll at the right of the summary.
+// The battle's metrics as curves, one tab per metric: the running total of each army over the battle's time, scaled on the
+// highest total of the two, with the time line under it.
 export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 	drawPriority = DrawPriority.HUD;
+	selected: BattleMetric = BATTLE_METRICS[0];
+
 	constructor(
 		public log: BattleLog,
-		public position: ScreenPosition = PercentToReal({ x: 88, y: 80.8 }),
+		// The tick the battle ended at, the end of the time line.
+		public duration: () => number,
+		public position: ScreenPosition = PercentToReal({ x: 50, y: 50 }),
 	) {
 		super({});
+	}
+
+	// The metric whose tab is under `point`, if any. Screen positions are y-up like the rest of the game.
+	tabAt(point: ScreenPosition): BattleMetric | undefined {
+		const x = point.x - this.position.x + SIZE.width / 2;
+		const y = SIZE.height / 2 - (point.y - this.position.y);
+		if (x < TABS.x || x > TABS.x + TABS.width) return undefined;
+		const index = Math.floor((y - TABS.y) / TABS.height);
+		return y >= TABS.y ? BATTLE_METRICS[index] : undefined;
+	}
+
+	select(metric: BattleMetric) {
+		this.selected = metric;
 	}
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition): void {
@@ -40,27 +80,98 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 		context.save();
 		context.globalAlpha = 1;
 		HudTooltip.drawScroll(context, left, top, columns, rows, p);
+		this.drawTabs(context, left, top, unit);
+		this.drawChart(context, left + CHART.x * unit, top + CHART.y * unit, unit);
+		context.restore();
+	}
+
+	private drawTabs(context: CanvasRenderingContext2D, left: number, top: number, unit: number) {
+		BATTLE_METRICS.forEach((metric, index) => {
+			const x = left + TABS.x * unit;
+			const y = top + (TABS.y + index * TABS.height) * unit;
+			const selected = metric === this.selected;
+			context.fillStyle = selected ? "#f4dca4" : "#c79a5e";
+			context.fillRect(x, y, TABS.width * unit, TABS.height * unit);
+			context.strokeStyle = INK;
+			context.lineWidth = Math.max(2, unit * 0.3);
+			context.strokeRect(x, y, TABS.width * unit, TABS.height * unit);
+			const icon = METRIC_ICONS[metric].image;
+			if (!icon.complete || icon.naturalWidth === 0) return;
+			const size = TABS.height * 0.62 * unit;
+			context.globalAlpha = selected ? 1 : 0.6;
+			context.imageSmoothingEnabled = false;
+			context.drawImage(icon, x + (TABS.width * unit - size) / 2, y + (TABS.height * unit - size) / 2, size, size);
+			context.globalAlpha = 1;
+		});
+	}
+
+	private drawChart(context: CanvasRenderingContext2D, x: number, y: number, unit: number) {
+		const width = CHART.width * unit;
+		const height = CHART.height * unit;
+		const end = Math.max(this.duration(), 1);
+		const alliedLog = this.log.allied.metric(this.selected);
+		const enemyLog = this.log.enemy.metric(this.selected);
+		const max = Math.max(alliedLog.total, enemyLog.total, 1);
+
+		context.fillStyle = "#838b93";
+		context.fillRect(x, y, width, height);
+		context.strokeStyle = INK;
+		context.lineWidth = Math.max(2, unit * 0.3);
+		context.strokeRect(x, y, width, height);
+
+		context.strokeStyle = "rgba(22, 28, 46, 0.25)";
+		context.lineWidth = Math.max(1, unit * 0.1);
+		for (let line = 1; line < 4; line++) {
+			context.beginPath();
+			context.moveTo(x, y + (line * height) / 4);
+			context.lineTo(x + width, y + (line * height) / 4);
+			context.stroke();
+		}
+
+		context.lineJoin = "round";
+		context.lineWidth = Math.max(2, unit * 0.38);
+		for (const [curve, color] of [
+			[enemyLog.cumulative(WINDOWS, end), ENEMY_COLOR],
+			[alliedLog.cumulative(WINDOWS, end), ALLIED_COLOR],
+		] as const) {
+			context.strokeStyle = color;
+			context.beginPath();
+			curve.forEach((value, window) => {
+				const px = x + (window / WINDOWS) * width;
+				const py = y + height - (value / max) * height;
+				if (window === 0) context.moveTo(px, py);
+				else context.lineTo(px, py);
+			});
+			context.stroke();
+		}
+
 		context.fillStyle = INK;
 		context.textBaseline = "middle";
-		context.textAlign = "center";
-		context.font = `${2.4 * unit}px title`;
-		context.fillText("Battle log", center.x, top + 4 * unit);
+		context.textAlign = "right";
+		context.font = `${1.1 * unit}px text`;
+		context.fillText(formatTotal(max), x - 0.6 * unit, y + 0.3 * unit);
+		context.fillText("0", x - 0.6 * unit, y + height);
 
-		const alliedX = center.x + 3.8 * unit;
-		const enemyX = center.x + 8 * unit;
-		context.font = `${1.3 * unit}px text`;
-		context.fillText("You", alliedX, top + 7.2 * unit);
-		context.fillText("Foe", enemyX, top + 7.2 * unit);
-		BATTLE_METRICS.forEach((metric, index) => {
-			const y = top + (10 + index * 3) * unit;
-			context.textAlign = "left";
-			context.font = `${1.25 * unit}px text`;
-			context.fillText(METRIC_LABELS[metric], left + 3 * unit, y);
-			context.textAlign = "center";
-			context.font = `${1.8 * unit}px text`;
-			context.fillText(formatTotal(this.log.allied.total(metric)), alliedX, y);
-			context.fillText(formatTotal(this.log.enemy.total(metric)), enemyX, y);
-		});
-		context.restore();
+		context.textAlign = "left";
+		context.font = `${1.5 * unit}px text`;
+		context.fillText(METRIC_LABELS[this.selected], x, y - 1.2 * unit);
+		context.textAlign = "right";
+		context.fillStyle = ALLIED_COLOR;
+		context.fillText(`You ${formatTotal(alliedLog.total)}`, x + width - 6.2 * unit, y - 1.2 * unit);
+		context.fillStyle = ENEMY_COLOR;
+		context.fillText(`Foe ${formatTotal(enemyLog.total)}`, x + width, y - 1.2 * unit);
+
+		context.fillStyle = INK;
+		context.strokeStyle = INK;
+		context.textAlign = "center";
+		context.font = `${1.1 * unit}px text`;
+		for (let tick = 0; tick <= TIME_TICKS; tick++) {
+			const px = x + (tick / TIME_TICKS) * width;
+			context.beginPath();
+			context.moveTo(px, y + height);
+			context.lineTo(px, y + height + 0.7 * unit);
+			context.stroke();
+			context.fillText(formatTime((tick / TIME_TICKS) * end), px, y + height + 1.9 * unit);
+		}
 	}
 }
