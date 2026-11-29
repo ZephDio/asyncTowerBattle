@@ -28,9 +28,9 @@ const ALLIED_COLOR = "#2f6fdc";
 const ENEMY_COLOR = "#d83a3a";
 // Screen units, as the other panels: the scroll, then the tabs and the chart inside it, from the scroll's top left.
 const SIZE = { width: 38, height: 28 };
-// The tabs are stuck to the chart's left edge, like an agenda's, from its top down.
-const CHART = { x: 8.6, y: 5, width: 26, height: 16 };
-const TABS = { x: CHART.x - 5, y: CHART.y, width: 5, height: 4.6 };
+// The tabs are against the scroll's left edge, like an agenda's, from its top down, and the chart starts where they end.
+const TABS = { x: 1.1, y: 2.4, width: 5, height: 4.6 };
+const CHART = { x: TABS.x + TABS.width, y: 5, width: 28.6, height: 16 };
 const WINDOWS = 48;
 const TIME_TICKS = 5;
 const MS_PER_TICK = 31.25;
@@ -173,7 +173,7 @@ export class BattleLogHud extends Derive(TDrawable, TRenderable) {
 
 		context.textAlign = "left";
 		context.font = `${1.5 * unit}px text`;
-		context.fillText(METRIC_LABELS[this.selected], x, y - 1.2 * unit);
+		context.fillText(METRIC_LABELS[this.selected], x + 1.2 * unit, y - 1.2 * unit);
 		context.textAlign = "right";
 		context.fillStyle = ALLIED_COLOR;
 		context.fillText(`You ${formatTotal(alliedLog.total)}`, x + width - 6.2 * unit, y - 1.2 * unit);
