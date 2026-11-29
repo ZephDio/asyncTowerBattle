@@ -32,7 +32,7 @@ export class BattleMine extends Derive(BattleTotem, BattleStartTrigger) {
 			this.mine.patternEffect.getRelativeCells(this.orientation),
 		);
 		if (!this.mine.patternEffect.patternCondition(star)) return;
-		this.hooks.alliedArmyBuffHooks.addUnitBuff("vitality", this.mine.blueprint.vitalityStacks);
+		this.hooks.getAlliedCastle().stats.addMaxHealth(this.mine.blueprint.castleLife);
 	}
 
 	tick() {}
