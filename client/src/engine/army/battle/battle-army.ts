@@ -19,6 +19,8 @@ import { TokenUnit } from "../../../shared/traits/engine/token-unit";
 import { Furry } from "./furry";
 import { AnyBattleCastle } from "../../castle/battle";
 import { SpawnQueue } from "./spawn-queue";
+import { Tag, hasTag } from "../../../shared/traits/engine/tags/tagged";
+import { TEnvironmentElement } from "../../environment/environment";
 import { ArmyBattleLog, BattleMetric } from "../../battle-log/battle-log";
 
 export type BattleArmyHooks = {
@@ -42,6 +44,7 @@ export type BattleArmyHooks = {
 	getAlliedUnits: () => AnyBattleUnit[];
 	getEnemyUnits: () => AnyBattleUnit[];
 	getAlliedCastle: () => AnyBattleCastle;
+	countAlliedWithTag: (tag: Tag) => number;
 	triggerFurry: () => void;
 	onEnemyCastleHit: (listener: () => void) => void;
 	onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => void;
@@ -111,6 +114,9 @@ export class BattleArmy {
 			defaultTowerHook(buff, amount);
 		};
 	}
+
+	// The environment pieces (the trees) of this army's half of the board, set by the Battlefield.
+	environment: ImplementsTrait<typeof TEnvironmentElement>[] = [];
 
 	init(
 		castle: AnyBattleCastle,
@@ -220,6 +226,12 @@ export class BattleArmy {
 		return found;
 	}
 
+	countWithTag(tag: Tag) {
+		return [...this.towers, ...this.barracks, ...this.totems, ...this.environment].filter((element) =>
+			hasTag(element, tag),
+		).length;
+	}
+
 	getHooks(): BattleArmyHooks {
 		return {
 			random: this.random.bind(this),
@@ -240,6 +252,7 @@ export class BattleArmy {
 			getEnemyPath: this.getEnemyPath.bind(this),
 			getEnemyCastle: this.getEnemyCastle.bind(this),
 			getAlliedCastle: () => this.castle,
+			countAlliedWithTag: (tag) => this.countWithTag(tag),
 			getAlliedUnits: () => [...this.units.keys()],
 			getEnemyUnits: () => this.getEnemyUnits(),
 			triggerFurry: () => this.furry.increaseFurry(),

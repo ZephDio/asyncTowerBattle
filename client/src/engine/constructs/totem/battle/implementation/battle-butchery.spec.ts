@@ -33,6 +33,7 @@ const setup = (kinds: boolean[], seed = 1, board: Record<string, object> = {}) =
 		removeUnit: (u: AnyBattleUnit) => left.splice(left.indexOf(u), 1),
 		random: () => random.random(),
 		onUnitAdded: () => {},
+		countAlliedWithTag: () => 0,
 		alliedFoodHooks: { addFood: (amount: number) => food.push(amount) },
 		alliedArmyBuffHooks: {
 			addUnitBuff: (buff: string) => unitBuffs.push(buff),
