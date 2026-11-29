@@ -20,7 +20,7 @@ import { OUTLINE, TEXT, columnLayout } from "./shop-left-column";
 // above the slot showing the unit, then the gold purse.
 const WIDTH = 9;
 const PADDING = 1;
-const ROW = 2.6;
+const ROW = 3;
 const GAP = 0.6;
 const LABEL = 2;
 const SLOT = 4.4;
