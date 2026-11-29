@@ -14,6 +14,8 @@ export class BattleSummaryInputToIntentTranslator {
 		const state = summary.getState();
 		if (state.hidden) {
 			this.battleTranslator.handle(screenPosition, eventType, summary.shownBattle);
+		} else if (this.battleTranslator.handleSpeedSlider(screenPosition, eventType, summary.shownBattle)) {
+			return;
 		}
 		const focus = this.determinateFocus(screenPosition, state);
 		if (eventType === "down") {

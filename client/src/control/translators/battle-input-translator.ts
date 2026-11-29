@@ -10,12 +10,7 @@ export class BattleInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, battle: Battle) {
 		const state = battle.getState();
 		const focus = this.determinateFocus(screenPosition, state);
-		if (eventType === "move" && battle.speedCursor.focused) {
-			battle.speedCursor.moveCursor(screenPosition);
-		}
-		if (eventType === "up") {
-			battle.speedCursor.focused = false;
-		}
+		this.dragSpeedCursor(screenPosition, eventType, battle);
 		if (eventType === "move" && battle.hoverBanners(screenPosition)) {
 			battle.setDescriptionHud(null);
 			return;
@@ -32,6 +27,25 @@ export class BattleInputToIntentTranslator {
 			return battle.setDescriptionHud(new DescriptionHud(focus));
 		}
 	}
+	// Drags the speed slider's cursor once it was pressed, until the release.
+	dragSpeedCursor(screenPosition: ScreenPosition, eventType: MouseEventType, battle: Battle) {
+		if (eventType === "move" && battle.speedCursor.focused) {
+			battle.speedCursor.moveCursor(screenPosition);
+		}
+		if (eventType === "up") {
+			battle.speedCursor.focused = false;
+		}
+	}
+
+	// The speed slider alone, for the summary, whose HUDs cover the rest of the battle: whether the press was on it.
+	handleSpeedSlider(screenPosition: ScreenPosition, eventType: MouseEventType, battle: Battle) {
+		this.dragSpeedCursor(screenPosition, eventType, battle);
+		if (eventType !== "down" || !battle.speedCursor.contains(screenPosition)) return false;
+		battle.speedCursor.focused = true;
+		battle.speedCursor.moveCursor(screenPosition);
+		return true;
+	}
+
 	determinateFocus(screenPosition: ScreenPosition, state: BattleState) {
 		for (const hudElement of state.hudElements) {
 			if (hudElement instanceof SliderBattleSpeed && hudElement.contains(screenPosition)) {
