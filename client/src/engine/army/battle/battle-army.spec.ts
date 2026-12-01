@@ -3,7 +3,12 @@ import { BattleArmy } from "./battle-army";
 import type { AnyBattleUnit } from "../../units/battle/battle-unit";
 
 const unit = () =>
-	({ initArmyBuffs: () => {}, addFurry: () => {}, applyBuff: () => {} }) as unknown as AnyBattleUnit;
+	({
+		initArmyBuffs: () => {},
+		addFurry: () => {},
+		applyBuff: () => {},
+		onStoneShieldBlock: () => {},
+	}) as unknown as AnyBattleUnit;
 
 const noop = (() => undefined) as never;
 
@@ -80,5 +85,24 @@ describe("BattleArmy unit added listeners", () => {
 		battleArmy.addUnit(joining, undefined);
 
 		expect(added).toEqual([joining]);
+	});
+});
+
+describe("BattleArmy stone shield block listeners", () => {
+	it("tells its listeners each time a stone shield of one of its units blocks a hit", () => {
+		const battleArmy = army();
+		const unitListeners: Array<() => void> = [];
+		const shielded = {
+			...unit(),
+			onStoneShieldBlock: (listener: () => void) => unitListeners.push(listener),
+		} as unknown as AnyBattleUnit;
+		let blocks = 0;
+		battleArmy.getHooks().onAlliedStoneShieldBlock(() => blocks++);
+
+		battleArmy.addUnit(shielded, undefined);
+		for (const listener of unitListeners) listener();
+		for (const listener of unitListeners) listener();
+
+		expect(blocks).toBe(2);
 	});
 });

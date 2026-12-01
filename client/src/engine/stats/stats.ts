@@ -30,10 +30,18 @@ export const HaveStats = Trait((base) => {
 			this.stats.removeBoon(boon);
 		}
 
+		private stoneShieldBlockListeners: Array<() => void> = [];
+
+		// Called each time a stone shield blocks a hit to this element.
+		onStoneShieldBlock(listener: () => void) {
+			this.stoneShieldBlockListeners.push(listener);
+		}
+
 		takeHit(hitDamage: number) {
 			const stoneShield = this.stats.getStoneShieldBoon();
 			if (stoneShield) {
 				this.stats.removeBoon(stoneShield);
+				for (const listener of [...this.stoneShieldBlockListeners]) listener();
 				return;
 			}
 			this.stats.takeDamage(hitDamage);
