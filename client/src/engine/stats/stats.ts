@@ -172,6 +172,11 @@ export class Stats {
 			}
 		});
 	}
+
+	hasProjectileDamage() {
+		return !Number.isNaN(this._projectileDamage);
+	}
+
 	// Values before any percent modifier, used to tell buffed stats from debuffed ones.
 	get base() {
 		return {

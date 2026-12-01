@@ -1,5 +1,6 @@
 import { BakeryBlueprint } from "./implementation/bakery-blueprint";
 import { BosquetBlueprint } from "./implementation/bosquet-blueprint";
+import { FletcheryBlueprint } from "./implementation/fletchery-blueprint";
 import { BreweryBlueprint } from "./implementation/brewery-blueprint";
 import { CropsFieldBlueprint } from "./implementation/crops-field-blueprint";
 import { CornFieldBlueprint } from "./implementation/corn-field-blueprint";
@@ -25,6 +26,7 @@ export type AnyTotemBlueprint =
 	| PowderMagazineBlueprint
 	| RedObeliskBlueprint
 	| BosquetBlueprint
+	| FletcheryBlueprint
 	| StonemasonBlueprint
 	| ButcheryBlueprint
 	| CauldronBlueprint;

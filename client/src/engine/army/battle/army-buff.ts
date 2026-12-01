@@ -7,6 +7,8 @@ export type ArmyBuffHooks = {
 	getTowerBuffs: ArmyBuff["getTowerArmyBuffs"];
 	addPoisonDamagePercent: ArmyBuff["addPoisonDamagePercent"];
 	getPoisonDamagePercent: () => number;
+	addUnitProjectileDamage: ArmyBuff["addUnitProjectileDamage"];
+	getUnitProjectileDamage: () => number;
 };
 export type Buff = UnitBuff | TowerBuff;
 
@@ -28,8 +30,16 @@ export class ArmyBuff {
 	// Percent added to the damage of the army's poison effects (the Cauldron).
 	poisonDamagePercent = 0;
 
+	// Flat damage added to the projectiles the army's units fire (the Fletchery); towers don't get it.
+	// BattleArmy gives it to the units that fire projectiles, including the ones that join later.
+	unitProjectileDamage = 0;
+
 	addPoisonDamagePercent(percent: number) {
 		this.poisonDamagePercent += percent;
+	}
+
+	addUnitProjectileDamage(amount: number) {
+		this.unitProjectileDamage += amount;
 	}
 
 	addUnitBuff(buff: UnitBuff, amount = 1) {
@@ -58,6 +68,8 @@ export class ArmyBuff {
 			getTowerBuffs: this.towerArmyBuff.getBuffs.bind(this),
 			addPoisonDamagePercent: this.addPoisonDamagePercent.bind(this),
 			getPoisonDamagePercent: () => this.poisonDamagePercent,
+			addUnitProjectileDamage: this.addUnitProjectileDamage.bind(this),
+			getUnitProjectileDamage: () => this.unitProjectileDamage,
 		};
 	}
 }
