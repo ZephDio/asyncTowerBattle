@@ -62,12 +62,13 @@ const setup = (elements: { cell: Cell; element: object }[], units: FakeUnit[] = 
 describe("StoneHammer", () => {
 	const blueprint = new StoneHammerBlueprint({});
 
-	it("is a Rare Dwarf tower at 20 gold slamming 20 damage every 4 s", () => {
+	it("is a Rare Dwarf tower at 20 gold slamming 20 damage every 3.2 s for 6 food", () => {
 		expect(blueprint.rarity).toBe(Rarity.Rare);
 		expect(blueprint.price).toBe(20);
 		expect(blueprint.requiredScience).toBe(Science.Dwarf);
 		expect(blueprint.stats.projectileDamage).toBe(20);
-		expect(blueprint.stats.castSpeed).toBeCloseTo(castSpeedFromSeconds(4));
+		expect(blueprint.stats.castSpeed).toBeCloseTo(castSpeedFromSeconds(3.2));
+		expect(blueprint.stats.foodConsumptionOnCast).toBe(6);
 		expect(blueprint.tags).toEqual(expect.arrayContaining(["Tower"]));
 	});
 
@@ -159,7 +160,7 @@ describe("StoneHammer", () => {
 		hammer.onBattleStart();
 		hammer.onCastResolve();
 
-		expect(consumeFood).toHaveBeenCalledWith(8);
+		expect(consumeFood).toHaveBeenCalledWith(6);
 		for (const unit of [first, second]) {
 			expect(unit.takeHit).toHaveBeenCalledWith(20);
 			expect(unit.conditions).toHaveLength(1);
