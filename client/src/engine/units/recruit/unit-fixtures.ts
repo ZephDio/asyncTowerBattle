@@ -1,4 +1,6 @@
 import { Cell } from "../../../shared/position";
+import { BlowgunnerBlueprint } from "../blueprint/implementation/blowgunner-blueprint";
+import { Blowgunner } from "./implementation/blowgunner";
 import { ChoupissonBlueprint } from "../blueprint/implementation/choupisson-blueprint";
 import { DragonBlueprint } from "../blueprint/implementation/dragon-blueprint";
 import { WhiteStagBlueprint } from "../blueprint/implementation/white-stag-blueprint";
@@ -34,6 +36,9 @@ export class UnitRecruitBuilder {
 	buildParadiseBird(paradiseBird?: ParadiseBirdBlueprint) {
 		return new ParadiseBird(new Cell({ x: 0, y: 0 }), paradiseBird);
 	}
+	buildBlowgunner(blowgunner?: BlowgunnerBlueprint) {
+		return new Blowgunner(new Cell({ x: 0, y: 0 }), blowgunner);
+	}
 }
 
 export class UnitRecruitFixture {
@@ -57,5 +62,8 @@ export class UnitRecruitFixture {
 	}
 	static get paradiseBird() {
 		return new UnitRecruitBuilder().buildParadiseBird();
+	}
+	static get blowgunner() {
+		return new UnitRecruitBuilder().buildBlowgunner();
 	}
 }

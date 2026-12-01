@@ -1,3 +1,4 @@
+import { BlowgunnerBlueprint } from "./implementation/blowgunner-blueprint";
 import { DragonBlueprint } from "./implementation/dragon-blueprint";
 import { ElfBlueprint } from "./implementation/elf-blueprint";
 import { ParadiseBirdBlueprint } from "./implementation/paradise-bird-blueprint";
@@ -24,6 +25,10 @@ export class UnitBuilder {
 	buildParadiseBird() {
 		return new ParadiseBirdBlueprint({});
 	}
+
+	buildBlowgunner() {
+		return new BlowgunnerBlueprint({});
+	}
 }
 
 export class UnitFixture {
@@ -41,5 +46,8 @@ export class UnitFixture {
 	}
 	static get paradiseBird() {
 		return new UnitBuilder().buildParadiseBird();
+	}
+	static get blowgunner() {
+		return new UnitBuilder().buildBlowgunner();
 	}
 }

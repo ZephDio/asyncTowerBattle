@@ -43,10 +43,9 @@ export class BlowgunnerBlueprint extends Derive(
 	override description = new UnitDescription(
 		"Blowgunner",
 		[
-			`every ${castSpeedToSecond(this.stats.castSpeed)} seconds`,
-			"blow a poison dart",
+			`every ${castSpeedToSecond(this.stats.castSpeed)}s blow a dart`,
 			`dealing ${this.stats.projectileDamage} damage`,
-			`and poison for ${this.poisonSeconds}s`,
+			`and ${this.poisonSeconds}s of poison`,
 		],
 		this,
 	);

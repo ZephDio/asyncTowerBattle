@@ -12,7 +12,7 @@ painted red, teal and yellow, with dark eye holes, a toothy grin and a crest of 
 it, a little furry brown body in a grass skirt holds a bamboo blowgun cane, taller than itself, raised in its right hand.
 
 The sheet's frame 1 is blowgunner.png. Frame 2 breathes out: the mask, the body and the cane top drop one sprite pixel
-(SQUEEZED_ROW, a grass skirt row, is the one squeezed out) while the feet and the cane's foot stay planted.
+(SQUEEZED_ROW, the skirt's plain waistband, is the one squeezed out) while the feet and the cane's foot stay planted.
 
 The dart points right, as the projectiles are drawn turned to their flight: pink fletching, a pale bamboo shaft and a
 tip dipped in purple poison.
@@ -73,7 +73,7 @@ SPRITE = [
     ".....mmmmmmmm..HHCc.",
     "......BBBBBB.bb..Cc.",
     "....HbBBBBBbb....Cc.",
-    ".....GgGgGgGg....Cc.",
+    ".....GGGGGGGg....Cc.",
     ".....gGgGgGgG....nn.",
     "......g.g.g.g....Cc.",
     "......BB..Bb.....Cc.",

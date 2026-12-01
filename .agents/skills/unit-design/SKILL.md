@@ -49,6 +49,7 @@ Current values, to judge what "slow" or "average" means:
 | fox | uncommon | 22 | 0.18 | 1.5 | 0.5 | 4.5s | 1.8 | Animal, Food |
 | white stag | rare | 42 | 0.13 | 1.5 | 1.3 | 2s | 3.5 | Animal, Forest, Magic |
 | ent | epic | 45 | 0.13 | 3 | 1.5 | 6s | 4.5 | Forest |
+| blowgunner | epic | 20 | 0.20 | 1.8 | 3 | 2.2s | 2 | Forest, Kinfolk |
 | dragon | legendary | 18 | 0.25 | 3 | 1.6 | - | 2.2 | Evil, Mountain, Monster |
 
 Reading the table (re-measure if it has drifted):
