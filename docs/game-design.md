@@ -104,7 +104,7 @@ Pieces carry tags that synergies and future pieces can target.
 
 - **Building**: Tower, Barrack, Totem, Tile, Trap, Castle.
 - **Alignment**: Food, Evil, Magic.
-- **Biome**: Forest, Mountain, Sky. Forest is on the Forest environment, Bosquet, Ent, White Stag and the Forest Cabin. Mountain is on the Rock, Gold Mine, Go-Goat, Dragon and the Stonemason.
+- **Biome**: Forest, Mountain, Sky. Forest is on the Forest environment, Bosquet, Ent, Blowgunner, White Stag and the Forest Cabin. Mountain is on the Rock, Gold Mine, Go-Goat, Dragon and the Stonemason.
 - **Species** (units): Kinfolk, Animal, Monster.
 
 ## Factions
@@ -165,6 +165,7 @@ Units are bought like pieces and placed into barracks. Health is how long they s
 | Ent | Epic | 15 | 30 | 0.13 | 3 | 1.5 | 5 s | Forest, Kinfolk | Needs Elf science. Gains 3 max health per Forest piece (trees included) of its army, added to its base max health so percent bonuses scale with it. Every 6 s throws roots that slow a building's cast speed by 60% for 3 s; a building already rooted is skipped for the next one in range, and the cast waits if none is free. |
 | Brewmaster | Epic | 15 | 40 | 0.22 | 3.5 | 5 | 4 s | Kinfolk | Regenerates 15% of its life every 2 s. Very hungry. |
 | Frog | Epic | 15 | 25 | 0.08 | 2 | 0.5 | 3.8 s | Animal, Magic | Needs Witchcraft science. Very slow, and it hops: it moves in half-second hops (speed a half sine, peaking at about 3.1x) separated by half-second rests, so its average speed is still the 0.08 shown. On death: the army gains 1 vitality stack (💖) and a random living enemy unit is poisoned for 2 s (the Witch House's poison: 6 damage/s, +20% per Cauldron). Its 2 s are added to the time the poison has left, where a puddle only refreshes it up to 70 ticks. |
+| Blowgunner | Epic | 20 | 20 | 0.2 | 1.8 | 3 | 2 s | Forest, Kinfolk | Every 2.2 s blows a poison dart straight down the board, like the Elf's arrow: the first enemy unit it touches takes 2 damage and is poisoned for 1 s (the Witch House's poison: 6 damage/s, +20% per Cauldron), refreshed up to 1 s by the next dart. |
 | Dragon | Legendary | 15 | 18 | 0.25 | 3 | 1.6 | 2.2 s | Evil, Mountain, Monster | +1 max health per 5 gold the player owns. |
 
 ### Totems (economy, buffs, tricks)
