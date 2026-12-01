@@ -14,6 +14,20 @@ export class UnitResources {
 	};
 	static elfSheet = SpriteSheet.fromJson("/resources/units/elf/elf.sheet.png", "/resources/units/elf/elf.sheet.json");
 
+	// A little masked tribesman with a blowgun cane, 80x80 pixels, drawn at the elf's 30 pixels per unit.
+	static blowgunner: ShapedResource = {
+		size: {
+			width: 2.67,
+			height: 2.67,
+		},
+		shape: "ellipse",
+		image: createImage("/resources/units/blowgunner/blowgunner.png"),
+	};
+	static blowgunnerSheet = SpriteSheet.fromJson(
+		"/resources/units/blowgunner/blowgunner.sheet.png",
+		"/resources/units/blowgunner/blowgunner.sheet.json",
+	);
+
 	static choupisson: ShapedResource = {
 		size: {
 			width: 3,

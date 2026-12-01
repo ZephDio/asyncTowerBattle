@@ -31,6 +31,7 @@ export type SerializedTotemType =
 	| "windmill";
 export type SerializedBarrackType = "basic" | "rush" | "veterant" | "wave" | "hunters-academy";
 export type SerializedUnitType =
+	| "blowgunner"
 	| "brewmaster"
 	| "choupisson"
 	| "dragon"

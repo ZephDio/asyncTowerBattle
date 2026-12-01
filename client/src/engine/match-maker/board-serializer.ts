@@ -51,6 +51,7 @@ import { Choupisson } from "../units/recruit/implementation/choupisson";
 import { Dragon } from "../units/recruit/implementation/dragon";
 import { Ent } from "../units/recruit/implementation/ent";
 import { Frog } from "../units/recruit/implementation/frog";
+import { Blowgunner } from "../units/recruit/implementation/blowgunner";
 import { Fox } from "../units/recruit/implementation/fox";
 import { GoGoat } from "../units/recruit/implementation/go-goat";
 import { ParadiseBird } from "../units/recruit/implementation/paradise-bird";
@@ -111,6 +112,7 @@ const barracks: Record<SerializedBarrackType, Constructor<AnyBarrack>> = {
 };
 
 const units: Record<SerializedUnitType, Constructor<AnyUnit>> = {
+	blowgunner: Blowgunner,
 	brewmaster: Brewmaster,
 	choupisson: Choupisson,
 	dragon: Dragon,

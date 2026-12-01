@@ -2,6 +2,16 @@ import { createImage } from "../../shared/image";
 import { ShapedResource } from "./tower.resources";
 
 export class ProjectileResources {
+	// The Blowgunner's dart, 54x15 pixels.
+	static poisonDart: ShapedResource = {
+		image: createImage("/resources/projectiles/poison-dart.png"),
+		shape: "rectangle",
+		size: {
+			width: 1.8,
+			height: 0.5,
+		},
+	};
+
 	static arrow: ShapedResource = {
 		image: createImage("/resources/projectiles/arrow.png"),
 		shape: "rectangle",
