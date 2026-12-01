@@ -14,6 +14,7 @@ import { HuntersAcademy } from "../constructs/barrack/recruit/implementation/hun
 import { AnvilTotem } from "../constructs/totem/recruit/implementation/anvil";
 import { Bakery } from "../constructs/totem/recruit/implementation/backery";
 import { Bosquet } from "../constructs/totem/recruit/implementation/bosquet";
+import { Fletchery } from "../constructs/totem/recruit/implementation/fletchery";
 import { Brewery } from "../constructs/totem/recruit/implementation/brewery";
 import { CropsField } from "../constructs/totem/recruit/implementation/crops-field";
 import { GobelinPortal } from "../constructs/totem/recruit/implementation/gobelin-portal";
@@ -90,6 +91,7 @@ const totems: Record<SerializedTotemType, Constructor<AnyTotem>> = {
 	anvil: AnvilTotem,
 	bakery: Bakery,
 	bosquet: Bosquet,
+	fletchery: Fletchery,
 	cauldron: Cauldron,
 	stonemason: Stonemason,
 	butchery: Butchery,

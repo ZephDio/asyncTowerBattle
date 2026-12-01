@@ -17,6 +17,7 @@ import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { BattleStartTrigger } from "../../../shared/traits/engine/battle-start";
 import { TokenUnit } from "../../../shared/traits/engine/token-unit";
 import { Furry } from "./furry";
+import type { Stats } from "../../stats/stats";
 import { AnyBattleCastle } from "../../castle/battle";
 import { SpawnQueue } from "./spawn-queue";
 import { Tag, hasTag } from "../../../shared/traits/engine/tags/tagged";
@@ -56,6 +57,11 @@ export type BattleArmyHooks = {
 	gridHooks: GridHooks;
 	alliedEconomyHooks: EconomyHooks;
 	enemyEconomyHooks: EconomyHooks;
+};
+
+// The flat projectile damage the army gives its units goes only to the ones that fire projectiles.
+const giveProjectileDamage = (piece: { stats: Stats }, amount: number) => {
+	if (amount !== 0 && piece.stats.hasProjectileDamage()) piece.stats.addFlat("projectileDamage", amount);
 };
 
 export class BattleArmy {
@@ -112,6 +118,12 @@ export class BattleArmy {
 		this.alliedArmyBuffHooks.addTowerBuff = (buff, amount) => {
 			this.addTowerBuffs(buff, amount);
 			defaultTowerHook(buff, amount);
+		};
+
+		const defaultUnitProjectileHook = this.alliedArmyBuffHooks.addUnitProjectileDamage;
+		this.alliedArmyBuffHooks.addUnitProjectileDamage = (amount) => {
+			for (const unit of this.units.keys()) giveProjectileDamage(unit, amount);
+			defaultUnitProjectileHook(amount);
 		};
 	}
 
@@ -184,6 +196,7 @@ export class BattleArmy {
 
 	addUnit(entityRecruit: AnyBattleUnit, source: any) {
 		entityRecruit.initArmyBuffs(this.armyBuff.getUnitArmyBuffs());
+		giveProjectileDamage(entityRecruit, this.armyBuff.unitProjectileDamage);
 		this.addFurryBuff(entityRecruit);
 		this.units.set(entityRecruit, source);
 		this.record("unitSpawn");

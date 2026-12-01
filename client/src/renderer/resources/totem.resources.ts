@@ -130,4 +130,13 @@ export class TotemResources {
 		image: createImage("/resources/totem/bosquet.png"),
 		shape: "rectangle",
 	};
+
+	static fletchery: ShapedResource = {
+		size: {
+			width: 4.9,
+			height: 4.276,
+		},
+		image: createImage("/resources/totem/fletchery.png"),
+		shape: "rectangle",
+	};
 }
