@@ -11,6 +11,7 @@ export type SerializedTowerType =
 	| "forest-cabin"
 	| "frost"
 	| "lighthouse"
+	| "stone-hammer"
 	| "windmill-turret"
 	| "witch-house"
 	| "zapping";

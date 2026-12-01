@@ -1,0 +1,61 @@
+{
+  "frames": [
+    {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 294,
+        "h": 196
+      },
+      "duration": 450
+    },
+    {
+      "frame": {
+        "x": 294,
+        "y": 0,
+        "w": 294,
+        "h": 196
+      },
+      "duration": 60
+    },
+    {
+      "frame": {
+        "x": 588,
+        "y": 0,
+        "w": 294,
+        "h": 196
+      },
+      "duration": 130
+    },
+    {
+      "frame": {
+        "x": 882,
+        "y": 0,
+        "w": 294,
+        "h": 196
+      },
+      "duration": 100
+    }
+  ],
+  "meta": {
+    "image": "stone-hammer.sheet.png",
+    "size": {
+      "w": 1176,
+      "h": 196
+    },
+    "frameTags": [
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 0,
+        "direction": "forward"
+      },
+      {
+        "name": "slam",
+        "from": 1,
+        "to": 3,
+        "direction": "forward"
+      }
+    ]
+  }
+}

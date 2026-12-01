@@ -16,6 +16,8 @@ import { LighthouseBlueprint } from "../blueprint/implementation/lighthouse-blue
 import { Lighthouse } from "./implementation/lighthouse";
 import { ForestCabinBlueprint } from "../blueprint/implementation/forest-cabin-blueprint";
 import { ForestCabin } from "./implementation/forest-cabin";
+import { StoneHammerBlueprint } from "../blueprint/implementation/stone-hammer-blueprint";
+import { StoneHammer } from "./implementation/stone-hammer";
 
 export class TowerBuilder {
 	cell: Cell;
@@ -43,6 +45,9 @@ export class TowerBuilder {
 	}
 	buildLighthouse(tower?: LighthouseBlueprint) {
 		return new Lighthouse(this.cell, tower);
+	}
+	buildStoneHammer(tower?: StoneHammerBlueprint) {
+		return new StoneHammer(this.cell, tower);
 	}
 	buildForestCabin(tower?: ForestCabinBlueprint) {
 		return new ForestCabin(this.cell, tower);

@@ -32,6 +32,7 @@ import { DrillTower } from "../constructs/tower/recruit/implementation/drill-tow
 import { Lighthouse } from "../constructs/tower/recruit/implementation/lighthouse";
 import { FrostTower } from "../constructs/tower/recruit/implementation/frost-tower";
 import { ForestCabin } from "../constructs/tower/recruit/implementation/forest-cabin";
+import { StoneHammer } from "../constructs/tower/recruit/implementation/stone-hammer";
 import { WindmillTurret } from "../constructs/tower/recruit/implementation/windmill-turret";
 import { WitchHouse } from "../constructs/tower/recruit/implementation/witch-house";
 import { ZappingTower } from "../constructs/tower/recruit/implementation/zapping-tower";
@@ -82,6 +83,7 @@ const towers: Record<SerializedTowerType, Constructor<AnyTower>> = {
 	frost: FrostTower,
 	"forest-cabin": ForestCabin,
 	lighthouse: Lighthouse,
+	"stone-hammer": StoneHammer,
 	"windmill-turret": WindmillTurret,
 	"witch-house": WitchHouse,
 	zapping: ZappingTower,

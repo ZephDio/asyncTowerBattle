@@ -1,6 +1,6 @@
 ---
 name: building-design
-description: Read and write the ASCII notation for a building's footprint and star synergy cells (o, s, x grids such as "soos / xssx"), and turn it into GridShape and PatternEffect cells. Use when the user sketches a building's shape or synergy pattern in ASCII, asks to design, add or reshape a building (tower, totem, barrack...), or asks what shape an existing piece has.
+description: Read and write the ASCII notation for a building's footprint, star synergy cells and target cells (o, s, d/r, x grids such as "soos / xssx"), and turn it into GridShape and PatternEffect cells. Use when the user sketches a building's shape or synergy pattern in ASCII, asks to design, add or reshape a building (tower, totem, barrack...), or asks what shape an existing piece has.
 ---
 
 # Building design notation
@@ -11,6 +11,7 @@ The user draws a building's layout as a small ASCII grid. Each character is one 
 | --- | --- | --- |
 | `o` | An active cell of the building: part of its footprint | `GridShape` cells (the recruit's `gridShape`) |
 | `s` | A star synergy cell: a cell that the building's pattern checks | `PatternEffect` relative cells (the blueprint's `patternEffect`) |
+| `d` or `r` | A damage (reach) cell: a tower's target cell, not part of its footprint. It may sit between `o` cells, which then don't touch | `TargetZone` relative cells (the blueprint's `targetZone`) |
 | `x` | Nothing: filler that keeps the columns aligned | not in the code |
 
 Example, the cowboy brewery:
@@ -67,10 +68,28 @@ override gridShape = new GridShape([new Cell({ x: 0, y: 0 }), new Cell({ x: -1, 
 override patternEffect = new PatternEffect([new Cell({ x: -2, y: 0 })], this.patternCondition.bind(this));
 ```
 
+The Stone Hammer, two pillars that don't touch with the cell they slam between them, anchored on the left pillar:
+
+```
+sodos
+```
+
+```ts
+override gridShape = new GridShape([new Cell({ x: 0, y: 0 }), new Cell({ x: 2, y: 0 })]);
+
+override patternEffect = new PatternEffect([new Cell({ x: -1, y: 0 }), new Cell({ x: 3, y: 0 })], this.patternCondition.bind(this));
+
+override targetZone = new TargetZone([new Cell({ x: 1, y: 0 })]);
+```
+
+A footprint may have cells that don't touch: the cells between them stay free for other pieces or a path. A drawing
+without a `d` cell keeps the tower's default target zone (the 8 cells around it).
+
 ## Writing a drawing
 
 To show an existing piece in this notation, read its recruit's `gridShape` and its blueprint's `patternEffect`.
-Take the bounding box of all the cells, put the highest y on the top row, and fill `o`, `s` and `x`.
+Take the bounding box of all the cells, put the highest y on the top row, and fill `o`, `s`, `d` (a tower's target
+cells, when they fit in a small drawing) and `x`.
 Always draw the drawing back from the code after an implementation and show it to the user to confirm.
 Also check it in the game with the game-testing skill:
 1. `give` the piece and read `ascii army`: the occupied cells must match the `o` cells.

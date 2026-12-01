@@ -1,5 +1,6 @@
 import { createImage } from "../../shared/image";
 import { Size } from "../../shared/size";
+import { SpriteSheet } from "../../shared/sprite-sheet";
 
 export type ShapedResource = {
 	size: Size;
@@ -66,6 +67,19 @@ export class TowerResources {
 		image: createImage("/resources/towers/drill-tower.png"),
 		shape: "rectangle",
 	};
+
+	// Two dwarf pillars raising their hammers over the free middle cell (sodos, 3 cells wide), 294x196, from
+	// scripts/generate-stone-hammer.py
+	static stoneHammer: ShapedResource = {
+		size: { width: 3 * 4.9, height: 2 * 4.9 },
+		image: createImage("/resources/towers/stone-hammer.png"),
+		shape: "rectangle",
+	};
+	// The still pose then the 3 frames of the slam, played when its cast resolves
+	static stoneHammerSheet = SpriteSheet.fromJson(
+		"/resources/towers/stone-hammer.sheet.png",
+		"/resources/towers/stone-hammer.sheet.json",
+	);
 
 	// A one cell tree house, 106x133, its wide crown spanning the cell
 	static forestCabin: ShapedResource = {

@@ -49,6 +49,7 @@ export type BattleArmyHooks = {
 	triggerFurry: () => void;
 	onEnemyCastleHit: (listener: () => void) => void;
 	onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => void;
+	onAlliedStoneShieldBlock: (listener: () => void) => void;
 	notifyEnemyCastleHit: () => void;
 	alliedArmyBuffHooks: ArmyBuffHooks;
 	enemyArmyBuffHooks: ArmyBuffHooks;
@@ -79,6 +80,7 @@ export class BattleArmy {
 	furry: Furry;
 	private enemyCastleHitListeners: Array<() => void> = [];
 	private unitAddedListeners: Array<(unit: AnyBattleUnit) => void> = [];
+	private stoneShieldBlockListeners: Array<() => void> = [];
 	private spawnQueue = new SpawnQueue(this.addUnit.bind(this));
 
 	constructor(
@@ -165,6 +167,15 @@ export class BattleArmy {
 		this.unitAddedListeners.push(listener);
 	}
 
+	// Called each time a stone shield blocks a hit to one of this army's units.
+	onStoneShieldBlock(listener: () => void) {
+		this.stoneShieldBlockListeners.push(listener);
+	}
+
+	notifyStoneShieldBlock() {
+		for (const listener of [...this.stoneShieldBlockListeners]) listener();
+	}
+
 	notifyEnemyCastleHit() {
 		for (const listener of [...this.enemyCastleHitListeners]) listener();
 	}
@@ -199,6 +210,7 @@ export class BattleArmy {
 		giveProjectileDamage(entityRecruit, this.armyBuff.unitProjectileDamage);
 		this.addFurryBuff(entityRecruit);
 		this.units.set(entityRecruit, source);
+		entityRecruit.onStoneShieldBlock(() => this.notifyStoneShieldBlock());
 		this.record("unitSpawn");
 		for (const listener of [...this.unitAddedListeners]) listener(entityRecruit);
 	}
@@ -271,6 +283,7 @@ export class BattleArmy {
 			triggerFurry: () => this.furry.increaseFurry(),
 			onEnemyCastleHit: this.onEnemyCastleHit.bind(this),
 			onUnitAdded: this.onUnitAdded.bind(this),
+			onAlliedStoneShieldBlock: this.onStoneShieldBlock.bind(this),
 			notifyEnemyCastleHit: this.notifyEnemyCastleHit.bind(this),
 			alliedArmyBuffHooks: this.alliedArmyBuffHooks,
 			enemyArmyBuffHooks: this.enemyArmyBuffHooks,
