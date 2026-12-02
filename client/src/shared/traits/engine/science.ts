@@ -19,18 +19,26 @@ export const TGrantsScience = (...sciences: Science[]) =>
 		return IGrantsScience;
 	});
 
-// The science an army must hold before the shop offers this blueprint.
-export const TRequiresScience = (science: Science) =>
+// The science an army must hold before the shop offers this blueprint. With several, the blueprint is a crossed
+// science piece: the army must hold all of them, and each science's scroll lists it (see SciencePanel).
+export const TRequiresScience = (science: Science, ...crossed: Science[]) =>
 	Trait((base) => {
 		abstract class IRequiresScience extends base {
 			requiredScience: Science = science;
+			requiredSciences: readonly Science[] = [science, ...crossed];
 		}
 		return IRequiresScience;
 	});
 
-// Both traits are factories, so implementsTrait can't detect them: read the field instead.
+// Both traits are factories, so implementsTrait can't detect them: read the field instead. This is the first science
+// required: for a crossed piece, which needs several, use requiredSciencesOf.
 export function requiredScienceOf(element: object): Science | undefined {
 	return "requiredScience" in element ? (element.requiredScience as Science) : undefined;
+}
+
+// Every science the blueprint needs, none for a piece with no requirement.
+export function requiredSciencesOf(element: object): readonly Science[] {
+	return "requiredSciences" in element ? (element.requiredSciences as readonly Science[]) : [];
 }
 
 // An element that has no sciences of its own but is described as another one (a battle tower as its recruit) grants

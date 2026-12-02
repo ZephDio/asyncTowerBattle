@@ -38,6 +38,7 @@ import { AnvilTotemBlueprint } from "../../constructs/totem/blueprint/implementa
 import { GobelinPortalBlueprint } from "../../constructs/totem/blueprint/implementation/gobelin-portal-blueprint";
 import { CropsFieldBlueprint } from "../../constructs/totem/blueprint/implementation/crops-field-blueprint";
 import { StunTrapBlueprint } from "../../trap/blueprint/implementation/stun-trap-blueprint";
+import { CrowCageBlueprint } from "../../trap/blueprint/implementation/crow-cage-blueprint";
 import { AnyTrapBlueprint } from "../../trap/blueprint/trap-blueprint";
 import { FrogBlueprint } from "../../units/blueprint/implementation/frog-blueprint";
 import { BlowgunnerBlueprint } from "../../units/blueprint/implementation/blowgunner-blueprint";
@@ -52,7 +53,7 @@ import { RedObeliskBlueprint } from "../../constructs/totem/blueprint/implementa
 import { EntBlueprint } from "../../units/blueprint/implementation/ent-blueprint";
 import { BrewmasterBlueprint } from "../../units/blueprint/implementation/brewmaster-blueprint";
 import { Rarity, rarityOf } from "../../../shared/traits/engine/rarity";
-import { requiredScienceOf, Science } from "../../../shared/traits/engine/science";
+import { requiredSciencesOf, Science } from "../../../shared/traits/engine/science";
 import { rarityOdds } from "./rarity-odds";
 
 export type Constructor<C> = { new (...args: any[]): C };
@@ -111,7 +112,7 @@ const pool: { value: Constructor<AnyBlueprint>[]; share: number }[] = [
 		share: 60,
 	},
 	{
-		value: [BasicTileBlueprint, SlowingTrapBlueprint, StunTrapBlueprint],
+		value: [BasicTileBlueprint, SlowingTrapBlueprint, StunTrapBlueprint, CrowCageBlueprint],
 		share: 35,
 	},
 	{
@@ -134,11 +135,24 @@ const pool: { value: Constructor<AnyBlueprint>[]; share: number }[] = [
 // Everything the shop sells, so the tests can check each piece survives a trip through the opponent server.
 export const shopBlueprints = () => pool.flatMap(({ value }) => value);
 
-// The shop's pieces a science unlocks.
+// The shop's pieces a science unlocks on its own: the ones that need it and nothing else.
 export const blueprintsRequiring = (science: Science) =>
 	shopBlueprints()
 		.map((blueprint) => new blueprint({}))
-		.filter((blueprint) => requiredScienceOf(blueprint) === science);
+		.filter((blueprint) => {
+			const required = requiredSciencesOf(blueprint);
+			return required.length === 1 && required[0] === science;
+		});
+
+// The crossed science pieces a science takes part in, each with the other sciences it needs: they are unlocked
+// only once the army holds all of them.
+export const crossedBlueprintsRequiring = (science: Science) =>
+	shopBlueprints()
+		.map((blueprint) => new blueprint({}))
+		.filter((blueprint) => {
+			const required = requiredSciencesOf(blueprint);
+			return required.length > 1 && required.includes(science);
+		});
 
 type Candidate = { blueprint: AnyBlueprint; rarity: Rarity; share: number };
 
@@ -186,8 +200,7 @@ export class RetailFiller {
 			const blueprints = category.value
 				.map((blueprint) => new blueprint({}))
 				.filter((blueprint) => {
-					const required = requiredScienceOf(blueprint);
-					return !required || sciences.has(required);
+					return requiredSciencesOf(blueprint).every((required) => sciences.has(required));
 				});
 			if (blueprints.length === 0) return [];
 			const categoryShares = blueprints.reduce((sum, blueprint) => sum + blueprint.probabilityShare, 0);
