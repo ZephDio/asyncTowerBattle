@@ -11,6 +11,7 @@ export class IconResources {
 		[Science.Dwarf]: { image: createImage("/resources/icons/science-dwarf.png") },
 		[Science.Witchcraft]: { image: createImage("/resources/icons/science-witchcraft.png") },
 		[Science.Trap]: { image: createImage("/resources/icons/science-trap.png") },
+		[Science.Plague]: { image: createImage("/resources/icons/science-plague.png") },
 	};
 	static food: IconResource = {
 		image: createImage("/resources/icons/corn.png"),

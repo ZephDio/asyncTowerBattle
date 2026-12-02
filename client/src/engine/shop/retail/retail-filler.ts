@@ -33,6 +33,7 @@ import { RushBarrackBlueprint } from "../../constructs/barrack/blueprint/impleme
 import { AnyTotemBlueprint } from "../../constructs/totem/blueprint/totem-blueprint";
 import { BosquetBlueprint } from "../../constructs/totem/blueprint/implementation/bosquet-blueprint";
 import { FletcheryBlueprint } from "../../constructs/totem/blueprint/implementation/fletchery-blueprint";
+import { RatNestBlueprint } from "../../constructs/totem/blueprint/implementation/rat-nest-blueprint";
 import { AnvilTotemBlueprint } from "../../constructs/totem/blueprint/implementation/anvil-blueprint";
 import { GobelinPortalBlueprint } from "../../constructs/totem/blueprint/implementation/gobelin-portal-blueprint";
 import { CropsFieldBlueprint } from "../../constructs/totem/blueprint/implementation/crops-field-blueprint";
@@ -78,6 +79,7 @@ const pool: { value: Constructor<AnyBlueprint>[]; share: number }[] = [
 			RedObeliskBlueprint,
 			BosquetBlueprint,
 			FletcheryBlueprint,
+			RatNestBlueprint,
 			StonemasonBlueprint,
 			ButcheryBlueprint,
 			CauldronBlueprint,
