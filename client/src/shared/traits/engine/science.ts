@@ -7,6 +7,7 @@ export enum Science {
 	Dwarf = "dwarf",
 	Witchcraft = "witchcraft",
 	Trap = "trap",
+	Plague = "plague",
 }
 
 // The sciences a piece grants to the army that owns it.

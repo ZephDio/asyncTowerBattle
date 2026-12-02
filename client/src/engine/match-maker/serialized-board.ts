@@ -20,6 +20,7 @@ export type SerializedTotemType =
 	| "bakery"
 	| "bosquet"
 	| "fletchery"
+	| "rat-nest"
 	| "brewery"
 	| "cauldron"
 	| "corn-field"

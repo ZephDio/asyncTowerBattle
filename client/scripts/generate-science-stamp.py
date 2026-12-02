@@ -9,6 +9,7 @@ Outputs, in public/resources/icons/:
 - science-dwarf.png: the same stamp in copper with a minimalist helmeted, bearded dwarf head pressed in its face.
 - science-witchcraft.png: the same stamp in purple with a minimalist witch hat pressed in its face.
 - science-trap.png: the same stamp in crimson with a minimalist open bear trap pressed in its face.
+- science-plague.png: the same stamp in sickly olive green with a minimalist rat seen from the side pressed in its face.
 
 A science is a token an army holds (see docs/game-design.md), drawn as a wax seal. This is the seal with no emblem:
 a raised cyan rim, two pixels wide, around a recessed, empty face. A science icon is this stamp with a small emblem
@@ -77,6 +78,18 @@ RED = {
     "s": (100, 28, 44, 255),
     "w": (240, 140, 124, 255),
     "E": (255, 226, 214, 255),
+}
+
+PLAGUE = {
+    **CYAN,
+    "W": (232, 240, 176, 255),
+    "C": (154, 170, 72, 255),
+    "c": (100, 116, 46, 255),
+    "d": (62, 74, 36, 255),
+    "F": (64, 76, 38, 255),
+    "s": (62, 74, 36, 255),
+    "w": (192, 206, 112, 255),
+    "E": (236, 240, 196, 255),
 }
 
 # The rim is two pixels wide all around, lit on the top left and shaded on the bottom right. The first and last rows and
@@ -162,6 +175,17 @@ BEAR_TRAP = [
 ]
 BEAR_TRAP_AT = (3, 5)
 
+# A minimalist rat seen from the side, facing right: a round ear, an arched back, an eye (F) and a pointed snout, its
+# tail curling up behind it and two feet under it.
+RAT = [
+    "....EE.E..",
+    "...EEEEEE.",
+    "E.EEEEEFEE",
+    "EEEEEEEEE.",
+    "...E...E..",
+]
+RAT_AT = (3, 6)
+
 
 def pressed(emblem: list[str], at: tuple[int, int]) -> list[str]:
     """The stamp with an emblem drawn over its face: "." in the emblem leaves the face as it is."""
@@ -182,6 +206,7 @@ def main() -> None:
         "science-dwarf.png": (pressed(DWARF_HEAD, DWARF_HEAD_AT), DWARF),
         "science-witchcraft.png": (pressed(WITCH_HAT, WITCH_HAT_AT), PURPLE),
         "science-trap.png": (pressed(BEAR_TRAP, BEAR_TRAP_AT), RED),
+        "science-plague.png": (pressed(RAT, RAT_AT), PLAGUE),
     }
     for name, (sprite, palette) in outputs.items():
         write_png(OUTPUT_DIR / name, to_pixels(outline(sprite, "K"), palette, scale=SCALE))

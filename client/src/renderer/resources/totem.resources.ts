@@ -139,4 +139,13 @@ export class TotemResources {
 		image: createImage("/resources/totem/fletchery.png"),
 		shape: "rectangle",
 	};
+
+	static ratNest: ShapedResource = {
+		size: {
+			width: 4.9,
+			height: 4.492,
+		},
+		image: createImage("/resources/totem/rat-nest.png"),
+		shape: "rectangle",
+	};
 }
