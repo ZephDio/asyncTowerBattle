@@ -13,7 +13,7 @@ import { Science, TRequiresScience } from "../../../../shared/traits/engine/scie
 import { TrapTag } from "../../../../shared/traits/engine/tags/building/building-tags";
 
 // The first crossed science piece: the shop offers it only to an army that holds both the Plague and the Trap
-// sciences, and both scrolls list it. It cages the first enemy unit that steps on it.
+// sciences, and both scrolls list it. It cages the first enemy unit it finds under it.
 const CROW_CAGE_PRIORITY = DrawPriority.NormalGridElement + 0.1;
 
 export class CrowCageBlueprint extends Derive(

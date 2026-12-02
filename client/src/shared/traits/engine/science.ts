@@ -30,7 +30,8 @@ export const TRequiresScience = (science: Science, ...crossed: Science[]) =>
 		return IRequiresScience;
 	});
 
-// Both traits are factories, so implementsTrait can't detect them: read the field instead.
+// Both traits are factories, so implementsTrait can't detect them: read the field instead. This is the first science
+// required: for a crossed piece, which needs several, use requiredSciencesOf.
 export function requiredScienceOf(element: object): Science | undefined {
 	return "requiredScience" in element ? (element.requiredScience as Science) : undefined;
 }
