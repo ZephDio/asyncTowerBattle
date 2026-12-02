@@ -1,5 +1,5 @@
 import { authenticatedFetch } from "../../auth/authenticated-fetch";
-import { DEV_START } from "../../shared/dev-start";
+import { DEV_SCIENCES, DEV_START } from "../../shared/dev-start";
 import { SERVER_URL } from "../../shared/server-url";
 import { Army } from "../army/army";
 import { deserializeBoard, serializeBoard } from "./board-serializer";
@@ -18,6 +18,8 @@ export class RemoteMatchMaker extends MatchMaker {
 		// Test requests get an opponent without publishing the player's board or consuming the opponent's, even for a
 		// logged-in player. Games in dev mode (`?dev`) send them.
 		private test = DEV_START,
+		// Dev science mode (`?devs`) fights a clone of the player's own board, to try building on the enemy side.
+		private selfMatch = DEV_SCIENCES,
 	) {
 		super();
 	}
@@ -25,6 +27,7 @@ export class RemoteMatchMaker extends MatchMaker {
 	async getOpponent(round: number, army: Army, performance: GamePerformance, boardSeed: number): Promise<Opponent> {
 		try {
 			const board = serializeBoard(army, round, boardSeed);
+			if (this.selfMatch) return { ...deserializeBoard(board), playerName: "Clone" };
 			const response = await authenticatedFetch(
 				`${this.serverUrl}/opponents/${round}${this.test ? "?test=true" : ""}`,
 				{
