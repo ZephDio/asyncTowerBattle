@@ -98,6 +98,8 @@ export class HudElementResources {
 		segment: { image: createImage("/resources/hud/science-ribbon/segment.png") },
 		tail: { image: createImage("/resources/hud/science-ribbon/tail.png") },
 		halo: { image: createImage("/resources/hud/science-ribbon/halo.png") },
+		haloHeld: { image: createImage("/resources/hud/science-ribbon/halo-held.png") },
+		haloMissing: { image: createImage("/resources/hud/science-ribbon/halo-missing.png") },
 	};
 
 	// The nine pieces of the wooden plank panel of the shop, drawn by scripts/generate-wood-panel.py.

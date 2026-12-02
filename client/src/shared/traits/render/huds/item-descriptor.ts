@@ -156,6 +156,11 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 			offsets.push((row + 0.8) * LINE_HEIGHT);
 			row++;
 		});
+		// The "Gain" line of the sciences the piece grants, last.
+		if (grantedSciencesOf(this.item).length > 0) {
+			offsets.push((row + SECTION_GAP + 0.8) * LINE_HEIGHT);
+			row += 1 + SECTION_GAP;
+		}
 		return { offsets, rows: row };
 	}
 
@@ -243,15 +248,27 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		const tagsCenter = { x: left + (columns * p) / 2, y: rollTop + (rollInner / 2) * p };
 		drawTagBadgeRows(context, this.tagBadges, tagsCenter, TAG_SIZE * q, (columns - 2 * ROLL_END - 4) * p, TAGS_PER_ROW);
 		context.restore();
-		// Sciences granted: the first stamp at the bottom right of the sheet, the next ones towards the left
-		context.save();
-		context.imageSmoothingEnabled = false;
-		const stampsTop = top + (rowsAbove(shape) - SHADE - STAMP_SIZE - BODY_PADDING) * p;
-		grantedSciencesOf(this.item).forEach((science, index) => {
-			const x = left + (columns - TEXT_LEFT - (index + 1) * STAMP_SIZE) * p;
-			context.drawImage(IconResources.scienceStamps[science].image, x, stampsTop, STAMP_SIZE * p, STAMP_SIZE * p);
-		});
-		context.restore();
+		// Sciences granted: a last line, "Gain" then the stamp of each science
+		const granted = grantedSciencesOf(this.item);
+		if (granted.length > 0) {
+			context.save();
+			context.fillStyle = INK;
+			context.font = `${LINE_SIZE * q}px text`;
+			context.textAlign = "left";
+			context.textBaseline = "alphabetic";
+			context.imageSmoothingEnabled = false;
+			const y = bodyTop + (shape.lines.offsets[lines.length + description.length] ?? 0) * q;
+			const label = "Gain";
+			context.fillText(label, textLeft, y);
+			const stamp = STAMP_SIZE * 0.85 * q;
+			let x = textLeft + context.measureText(label).width + 0.5 * LINE_SIZE * q;
+			for (const science of granted) {
+				const stampTop = Math.round(y - LINE_SIZE * q * 0.35 - stamp / 2);
+				context.drawImage(IconResources.scienceStamps[science].image, Math.round(x), stampTop, stamp, stamp);
+				x += stamp * 1.1;
+			}
+			context.restore();
+		}
 	}
 }
 

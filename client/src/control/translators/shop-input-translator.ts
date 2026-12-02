@@ -268,6 +268,7 @@ export class ShopInputToIntentTranslator {
 		const element = panel.elementAt(screenPosition);
 		if (!element) {
 			panel.clearHover();
+			panel.hoverSeal(screenPosition);
 			shop.setDescriptionHud(null);
 			return;
 		}

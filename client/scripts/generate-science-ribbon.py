@@ -8,6 +8,8 @@ Outputs, in public/resources/hud/science-ribbon/:
 - segment.png: a length of plain ribbon, one per science held, its seal drawn over it by the game.
 - tail.png: the swallowtail end of the ribbon.
 - halo.png: a thin yellow ring drawn behind the seal whose scroll is pinned open.
+- halo-held.png and halo-missing.png: the same ring in green and red, drawn behind the seals of the other sciences a
+  crossed piece needs on a science's scroll (src/shared/hud-element/science-panel.ts), green when the army holds them.
 
 The ribbon is an undyed linen strip hanging right of the reserve, the seals of the army's sciences pressed on it like
 wax seals on a charter. It mirrors the army banners (see generate-army-banners.py): the same pixel density (5 image
@@ -92,8 +94,8 @@ def tail():
     return cloth(height, bottom=lambda c: height - 1 - round(5 * (1 - abs(c - middle) / middle)), open_bottom=False)
 
 
-def halo():
-    """A 2 pixel yellow ring hugging the 16 pixel stamp, the gold of the gold coin icon."""
+def halo(color=(254, 231, 97, 255)):
+    """A 2 pixel ring hugging the 16 pixel stamp, yellow (the gold of the gold coin icon) by default."""
     size = 20
     middle = (size - 1) / 2
     image = [[CLEAR] * size for _ in range(size)]
@@ -101,13 +103,20 @@ def halo():
         for x in range(size):
             d = ((x - middle) ** 2 + (y - middle) ** 2) ** 0.5
             if 7.6 <= d < 9.8:
-                image[y][x] = (254, 231, 97, 255)
+                image[y][x] = color
     return image
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, image in (("top", top()), ("segment", cloth(22)), ("tail", tail()), ("halo", halo())):
+    for name, image in (
+        ("top", top()),
+        ("segment", cloth(22)),
+        ("tail", tail()),
+        ("halo", halo()),
+        ("halo-held", halo((97, 220, 104, 255))),
+        ("halo-missing", halo((232, 70, 62, 255))),
+    ):
         write_png(OUT / f"{name}.png", image)
         print(f"wrote {(OUT / f'{name}.png').relative_to(OUT.parents[2])}")
 
