@@ -1,13 +1,13 @@
-import { Derive, ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
+import { Derive, ImplementsTrait } from "@ddd-ts/traits";
 import { Army } from "../../engine/army/army";
 import { ScienceGrid } from "../../engine/grid/science-grid";
 import { blueprintsRequiring, crossedBlueprintsRequiring } from "../../engine/shop/retail/retail-filler";
 import { Cell, GridPosition, ScreenPosition } from "../position";
-import { Science, grantedSciencesOf, requiredSciencesOf } from "../traits/engine/science";
+import { Science, requiredSciencesOf } from "../traits/engine/science";
 import { TDrawable } from "../traits/render/drawable";
 import { DrawPriority } from "../traits/render/image-drawable";
 import { TRenderable } from "../traits/render/renderable";
-import { TDescriptor } from "../traits/render/huds/item-descriptor";
+import { HudElementResources } from "../../renderer/resources/hud-element.resources";
 import { IconResources } from "../../renderer/resources/icons.resources";
 import { HudTooltip } from "./battle/army-resume/hud-tooltip";
 
@@ -37,17 +37,17 @@ const CROSSED_STEP = 3;
 const FRAME_PAD = 1.1;
 const FRAME_GAP = 3 - 2 * FRAME_PAD + 0.6;
 const SEAL_SIZE = 3.4;
+// The big badge left of the title, and the gap between them, in screen units.
+const BADGE_SIZE = 5.25;
+const BADGE_GAP = 1.2;
 // Screen units the grid rises when the scroll has a crossed area.
 const BOTTOM_MARGIN = 2.5;
 const FRAME_BROWN = "#7a4a24";
 const FRAME_LIGHT = "#c28a4a";
 const FRAME_STUD = "#e8c25a";
 
-const nameOf = (element: object) =>
-	implementsTrait(element, TDescriptor) ? element.description.name : element.constructor.name;
-
-// A science's scroll, opened from its seal on the ribbon: what grants it in the army, and every piece it unlocks in
-// the shop, laid on an invisible grid where hovering a piece describes it and shows its pattern and target cells.
+// A science's scroll, opened from its seal on the ribbon: every piece it unlocks in the shop,
+// laid on an invisible grid where hovering a piece describes it and shows its pattern and target cells.
 // A frame around a crossed group, in screen units: its center and half sizes, and the seals on its top left corner.
 type CrossedFrame = { center: ScreenPosition; halfWidth: number; halfHeight: number; seals: Science[] };
 
@@ -57,6 +57,7 @@ export class SciencePanel extends Derive(TRenderable, TDrawable) {
 	readonly grid: ScienceGrid;
 	// The seals of the other sciences each crossed group needs, with the screen position to draw them at.
 	private crossedFrames: CrossedFrame[] = [];
+	private sealHover: { science: Science; center: ScreenPosition } | null = null;
 
 	constructor(
 		readonly science: Science,
@@ -113,11 +114,6 @@ export class SciencePanel extends Derive(TRenderable, TDrawable) {
 		}
 	}
 
-	// Read each frame: the pieces that grant the science change as they are placed or sold.
-	private granters() {
-		return this.army.scienceGranters.filter((element) => grantedSciencesOf(element).includes(this.science)).map(nameOf);
-	}
-
 	contains(point: ScreenPosition) {
 		return Math.abs(point.x - CENTER.x) <= SIZE.width / 2 && Math.abs(point.y - CENTER.y) <= SIZE.height / 2;
 	}
@@ -128,7 +124,35 @@ export class SciencePanel extends Derive(TRenderable, TDrawable) {
 		return cell ? this.grid.getElement(cell) : undefined;
 	}
 
+	// The center, in screen units, of the seal at `index` on a frame's top left corner, as drawn.
+	private sealCenter(frame: CrossedFrame, index: number) {
+		return new ScreenPosition({
+			x: frame.center.x - frame.halfWidth - SEAL_SIZE * 0.35 + index * SEAL_SIZE * 0.8 + SEAL_SIZE / 2,
+			y: frame.center.y + frame.halfHeight + SEAL_SIZE * 0.35 - SEAL_SIZE / 2,
+		});
+	}
+
+	// Points at the seal of another science under `point`, if any: its name then shows in a small tooltip.
+	hoverSeal(point: ScreenPosition) {
+		this.sealHover = null;
+		for (const frame of this.crossedFrames) {
+			frame.seals.forEach((science, index) => {
+				const center = this.sealCenter(frame, index);
+				if (Math.abs(point.x - center.x) <= SEAL_SIZE / 2 && Math.abs(point.y - center.y) <= SEAL_SIZE / 2) {
+					this.sealHover = { science, center };
+				}
+			});
+		}
+	}
+
+	get tooltip(): HudTooltip | null {
+		if (!this.sealHover) return null;
+		const { science, center } = this.sealHover;
+		return new HudTooltip(center, SEAL_SIZE / 2, "right", () => [`${SCIENCE_NAMES[science]} science`]);
+	}
+
 	clearHover() {
+		this.sealHover = null;
 		this.grid.clearSynergiesTiles();
 		this.grid.setOveredTile(null);
 	}
@@ -148,9 +172,21 @@ export class SciencePanel extends Derive(TRenderable, TDrawable) {
 		context.textAlign = "center";
 		context.textBaseline = "middle";
 		context.font = `${3 * unit}px title`;
-		context.fillText(`${SCIENCE_NAMES[this.science]} science`, center.x, top + 6 * unit);
+		const title = `${SCIENCE_NAMES[this.science]} science`;
+		context.fillText(title, center.x, top + 6 * unit);
+		// The science's badge, big, on the title's left.
+		const badge = BADGE_SIZE * unit;
+		const titleLeft = center.x - context.measureText(title).width / 2;
+		context.imageSmoothingEnabled = false;
+		context.drawImage(
+			IconResources.scienceStamps[this.science].image,
+			Math.round(titleLeft - BADGE_GAP * unit - badge),
+			Math.round(top + 6 * unit - badge / 2),
+			badge,
+			badge,
+		);
 		context.font = `${1.6 * unit}px text`;
-		context.fillText(`Granted by ${this.granters().join(", ")}`, center.x, top + 9.5 * unit);
+		context.fillText("You now have access via the shop to:", center.x, top + 9.5 * unit);
 		if (this.grid.getElements().length === 0) {
 			context.fillText("It unlocks nothing yet", center.x, center.y + 2 * unit);
 		}
@@ -201,15 +237,20 @@ export class SciencePanel extends Derive(TRenderable, TDrawable) {
 			context.fillStyle = FRAME_STUD;
 		}
 		const seal = SEAL_SIZE * unit;
-		frame.seals.forEach((science, index) =>
-			context.drawImage(
-				IconResources.scienceStamps[science].image,
-				Math.round(left - seal * 0.35 + index * seal * 0.8),
-				Math.round(top - seal * 0.35),
-				seal,
-				seal,
-			),
-		);
+		// A green halo behind the seals of the sciences the army holds, a red one behind those it lacks.
+		const held = this.army.sciences;
+		frame.seals.forEach((science, index) => {
+			const x = Math.round(left - seal * 0.35 + index * seal * 0.8);
+			const y = Math.round(top - seal * 0.35);
+			// The pixel ring of the ribbon's pinned seal, 20 art pixels around the 16 pixel stamp.
+			const ring = seal * (20 / 16);
+			const { haloHeld, haloMissing } = HudElementResources.scienceRibbon;
+			const halo = held.has(science) ? haloHeld : haloMissing;
+			const ringLeft = Math.round(x + seal / 2 - ring / 2);
+			const ringTop = Math.round(y + seal / 2 - ring / 2);
+			context.drawImage(halo.image, ringLeft, ringTop, ring, ring);
+			context.drawImage(IconResources.scienceStamps[science].image, x, y, seal, seal);
+		});
 	}
 
 	// The pieces and their hover effects, ordered as the renderer orders a grid's drawables.

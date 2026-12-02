@@ -11,6 +11,8 @@ import { Science } from "../traits/engine/science";
 import { TDrawable } from "../traits/render/drawable";
 import { DrawPriority } from "../traits/render/image-drawable";
 import { TRenderable } from "../traits/render/renderable";
+import { HudTooltip } from "./battle/army-resume/hud-tooltip";
+import { SCIENCE_NAMES } from "./science-panel";
 
 // Sizes in screen units, from the ribbon's images at the army banner's density (5 image pixels per unit, see
 // scripts/generate-science-ribbon.py).
@@ -94,6 +96,15 @@ export class ScienceHud extends Derive(
 			if (!nearest || distance < nearest.distance) nearest = { science, distance };
 		});
 		return nearest ? (nearest as { science: Science }).science : null;
+	}
+
+	// The tooltip naming the seal under `point`, opening toward the board like the banner buffs' ones.
+	tooltipAt(point: ScreenPosition): HudTooltip | null {
+		const science = this.scienceAt(point);
+		if (!science) return null;
+		const center = this.sealCenter(this.sciences.indexOf(science));
+		const side = this.position.x < 50 ? "right" : "left";
+		return new HudTooltip(center, STAMP / 2, side, () => [`${SCIENCE_NAMES[science]} science`]);
 	}
 
 	draw(context: CanvasRenderingContext2D) {

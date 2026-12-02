@@ -150,14 +150,19 @@ export class Battle {
 		this.onBattleOver(battleVerdict, this);
 	}
 
-	// Whether the point is over a banner buff or Fury. The banners only take hovers once their intro slide is over.
+	// Whether the point is over a banner buff, Fury or science seal. The banners only take hovers once their intro slide
+	// is over.
 	hoverBanners(point: ScreenPosition) {
 		this.hoverPoint = this.started && this.tooltipAt(point) ? point : null;
 		return this.hoverPoint !== null;
 	}
 
 	tooltipAt(point: ScreenPosition): HudTooltip | null {
-		return this.alliedArmyResume.tooltipAt(point) ?? this.enemyArmyResume.tooltipAt(point);
+		return (
+			this.alliedArmyResume.tooltipAt(point) ??
+			this.enemyArmyResume.tooltipAt(point) ??
+			this.scienceRibbons().reduce<HudTooltip | null>((found, ribbon) => found ?? ribbon.tooltipAt(point), null)
+		);
 	}
 
 	changeSpeed(speed: number) {

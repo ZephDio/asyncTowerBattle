@@ -159,6 +159,7 @@ export class ShopPhase {
 				this.getArmyHud(),
 				this.getScienceHud(),
 				...(this.sciencePanel ? [this.sciencePanel] : []),
+				...(this.sciencePanel?.tooltip ? [this.sciencePanel.tooltip] : []),
 				...(network.complete ? [] : [new PathInvalidHud()]),
 				...(this.holderControl.hold ? [this.holderControl.hold] : []),
 			],
@@ -180,9 +181,10 @@ export class ShopPhase {
 		return new ScienceHud(this.army, besideReserve(this.army.inventory), this.pinnedScience);
 	}
 
-	// The scroll shown: the hovered science's, else the pinned one's.
+	// The scroll shown: the pinned science's, else the hovered one's. Hovering another seal never replaces a pinned
+	// scroll.
 	get sciencePanel(): SciencePanel | null {
-		const science = this.hoveredScience ?? this.pinnedScience;
+		const science = this.pinnedScience ?? this.hoveredScience;
 		if (!science) return null;
 		let panel = this.sciencePanels.get(science);
 		if (!panel) {
