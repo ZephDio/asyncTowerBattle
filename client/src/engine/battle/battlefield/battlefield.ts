@@ -193,7 +193,7 @@ export class Battlefield {
 	searchEnemiesInArea(areaPosition: GridPosition, hitbox: HitBox): AnyBattleUnit[] {
 		const found: AnyBattleUnit[] = [];
 		for (const enemyUnit of this.enemyArmy.units.keys()) {
-			if (enemyUnit.intersects(areaPosition, hitbox)) {
+			if (!enemyUnit.stats.isCaged && enemyUnit.intersects(areaPosition, hitbox)) {
 				found.push(enemyUnit);
 			}
 		}
@@ -203,7 +203,7 @@ export class Battlefield {
 	searchAlliesInArea(areaPosition: GridPosition, hitbox: HitBox): AnyBattleUnit[] {
 		const found: AnyBattleUnit[] = [];
 		for (const alliedUnit of this.alliedArmy.units.keys()) {
-			if (alliedUnit.intersects(areaPosition, hitbox)) {
+			if (!alliedUnit.stats.isCaged && alliedUnit.intersects(areaPosition, hitbox)) {
 				found.push(alliedUnit);
 			}
 		}
@@ -248,6 +248,7 @@ export class Battlefield {
 	) {
 		let bestTarget: [AnyBattleUnit | null, number] = [null, Infinity];
 		for (const enemyUnit of [...this.enemyArmy.units.keys()]) {
+			if (enemyUnit.stats.isCaged) continue;
 			const distanceSqrd = Physic.getDistanceSqrd(position, enemyUnit.position);
 			if (criteria(enemyUnit, distanceSqrd)) {
 				if (distanceSqrd < bestTarget[1]) {
@@ -261,6 +262,7 @@ export class Battlefield {
 	searchEnemyUnitTarget(position: GridPosition, criteria: (enemyUnit: AnyBattleUnit, distanceSqrd: number) => boolean) {
 		let bestTarget: [AnyBattleUnit | null, number] = [null, Infinity];
 		for (const enemyUnit of [...this.alliedArmy.units.keys()]) {
+			if (enemyUnit.stats.isCaged) continue;
 			const distanceSqrd = Physic.getDistanceSqrd(position, enemyUnit.position);
 			if (criteria(enemyUnit, distanceSqrd)) {
 				if (distanceSqrd < bestTarget[1]) {

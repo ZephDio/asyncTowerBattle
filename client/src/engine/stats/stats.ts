@@ -267,7 +267,18 @@ export class Stats {
 		this._health += this.maxHealth - before;
 	}
 
+	// A caged unit is immune to every damage but its hunger (see takeHungerDamage).
+	get isCaged() {
+		return this.conditions.has("caged");
+	}
+
 	takeDamage(damage: number) {
+		if (this.isCaged) return;
+		this.takeHungerDamage(damage);
+	}
+
+	// Damage nothing protects from: what a unit takes when the army can't feed it, caged or not.
+	takeHungerDamage(damage: number) {
 		this._health -= damage;
 		if (this._health <= 0) {
 			this.onDeath();
@@ -299,7 +310,7 @@ export class Stats {
 	}
 
 	canMove() {
-		return !this.conditions.has("stunned");
+		return !this.conditions.has("stunned") && !this.isCaged;
 	}
 
 	removeCondition(condition: ImplementsTrait<typeof Status>) {

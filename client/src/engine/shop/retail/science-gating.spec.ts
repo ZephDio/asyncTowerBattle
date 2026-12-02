@@ -14,7 +14,8 @@ import { WitchHouse } from "../../constructs/tower/recruit/implementation/witch-
 import { HuntersAcademy } from "../../constructs/barrack/recruit/implementation/hunters-academy";
 import { SlowingTrapBlueprint } from "../../trap/blueprint/implementation/slowing-trap-blueprint";
 import { StunTrapBlueprint } from "../../trap/blueprint/implementation/stun-trap-blueprint";
-import { RetailFiller } from "./retail-filler";
+import { CrowCageBlueprint } from "../../trap/blueprint/implementation/crow-cage-blueprint";
+import { RetailFiller, blueprintsRequiring, crossedBlueprintsRequiring } from "./retail-filler";
 
 const offeredCabin = (sciences: ReadonlySet<Science>) =>
 	new RetailFiller(1, Math.random, sciences)
@@ -125,5 +126,27 @@ describe("sciences", () => {
 
 		army.grid.deleteElement(house);
 		expect([...army.sciences]).toEqual([Science.Elf]);
+	});
+
+	describe("crossed sciences", () => {
+		const offeredCage = (sciences: Science[]) =>
+			new RetailFiller(1, Math.random, new Set(sciences))
+				.candidates()
+				.some(({ blueprint }) => blueprint instanceof CrowCageBlueprint);
+
+		it("offers the Crow Cage only once the army holds both the Plague and the Trap sciences", () => {
+			expect(offeredCage([])).toBe(false);
+			expect(offeredCage([Science.Plague])).toBe(false);
+			expect(offeredCage([Science.Trap])).toBe(false);
+			expect(offeredCage([Science.Plague, Science.Trap])).toBe(true);
+		});
+
+		it("lists the Crow Cage in the crossed area of both scrolls, and in neither one's own pieces", () => {
+			for (const science of [Science.Plague, Science.Trap]) {
+				expect(crossedBlueprintsRequiring(science).some((b) => b instanceof CrowCageBlueprint)).toBe(true);
+				expect(blueprintsRequiring(science).some((b) => b instanceof CrowCageBlueprint)).toBe(false);
+			}
+			expect(crossedBlueprintsRequiring(Science.Elf)).toHaveLength(0);
+		});
 	});
 });

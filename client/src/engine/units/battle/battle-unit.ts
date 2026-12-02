@@ -120,13 +120,19 @@ export const TBattleUnit = Subtrait(
 
 			consumeFood() {
 				if (!(this.clock % 64 === 0)) return;
+				// A caged unit can't eat: it starves, with the food it would have eaten left to the army.
+				if (this.stats.isCaged) {
+					this.hunger += 2;
+					this.stats.takeHungerDamage(this.hunger);
+					return;
+				}
 				const succes = this.hooks.alliedFoodHooks.consumeFood(this.stats.foodCost);
 				if (succes) {
 					this.stats.heal(1);
 					return;
 				}
 				this.hunger += 2;
-				this.stats.takeDamage(this.hunger);
+				this.stats.takeHungerDamage(this.hunger);
 			}
 		}
 		return IBattleUnit;

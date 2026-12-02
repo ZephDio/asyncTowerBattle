@@ -45,6 +45,7 @@ import { Inventory } from "../grid/inventory/unit-inventory";
 import { BasicPathTile } from "../tile/recruit/implementation/basic-tile";
 import { AnyPathTile } from "../tile/recruit/tile";
 import { SlowingTrap } from "../trap/recruit/implementation/slowing-trap";
+import { CrowCage } from "../trap/recruit/implementation/crow-cage";
 import { StunTrap } from "../trap/recruit/implementation/stun-trap";
 import { AnyTrap } from "../trap/recruit/trap";
 import { DwarfBlueprint } from "../units/blueprint/implementation/dwarf-blueprint";
@@ -133,6 +134,7 @@ const units: Record<SerializedUnitType, Constructor<AnyUnit>> = {
 const traps: Record<SerializedTrapType, Constructor<AnyTrap>> = {
 	slowing: SlowingTrap,
 	stun: StunTrap,
+	crowCage: CrowCage,
 };
 
 const environment: Record<SerializedEnvironmentType, Constructor<Rock | Forest>> = {
