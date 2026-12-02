@@ -15,7 +15,8 @@ import { TokenUnit } from "../../shared/traits/engine/token-unit";
 import { PathTile } from "../tile/recruit/tile";
 import { DEFAULT_PATH_CONNECTIONS } from "../tile/path-shape";
 import { AnyTrap, Trap } from "../trap/recruit/trap";
-import { grantedSciencesOf, sciencesGrantedBy } from "../../shared/traits/engine/science";
+import { DEV_SCIENCES } from "../../shared/dev-start";
+import { grantedSciencesOf, Science, sciencesGrantedBy } from "../../shared/traits/engine/science";
 import { Barrack } from "../constructs/barrack/recruit/barrack";
 
 export type ArmyHooks = {
@@ -96,6 +97,7 @@ export class Army {
 	}
 	// Derived from the owned pieces, so nothing is stored: the castle and any grid piece that grants one.
 	get sciences() {
+		if (DEV_SCIENCES) return new Set(Object.values(Science));
 		return sciencesGrantedBy(this.scienceGranters);
 	}
 	get scienceGranters() {
