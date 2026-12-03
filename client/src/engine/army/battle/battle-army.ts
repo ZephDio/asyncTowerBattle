@@ -171,12 +171,12 @@ export class BattleArmy {
 		this.unitAddedListeners.push(listener);
 	}
 
-	// Called each time a stone shield blocks a hit to one of this army's units.
 	// Called for each of this army's units that dies, not for the ones that leave by reaching the castle.
 	onUnitDeath(listener: (unit: AnyBattleUnit) => void) {
 		this.unitDeathListeners.push(listener);
 	}
 
+	// Called each time a stone shield blocks a hit to one of this army's units.
 	onStoneShieldBlock(listener: () => void) {
 		this.stoneShieldBlockListeners.push(listener);
 	}
