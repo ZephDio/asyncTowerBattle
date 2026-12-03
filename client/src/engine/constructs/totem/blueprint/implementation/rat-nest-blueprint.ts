@@ -75,10 +75,10 @@ export class RatNestBlueprint extends Derive(
 		"Rat Nest",
 		[
 			`Every ${CAST_TIME} seconds :`,
-			`remove ${this.removedFood} 🌽 from the enemy`,
-			"",
-			`▣ Food monument:`,
-			`+${this.removedFoodPerFoodMonument} 🌽 removed`,
+			`remove ${this.removedFood} 🌽 from`,
+			"the enemy,",
+			`+${this.removedFoodPerFoodMonument} 🌽 per ▣ food`,
+			"constructs",
 		],
 		this,
 	);

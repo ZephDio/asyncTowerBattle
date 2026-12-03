@@ -1,4 +1,5 @@
 // Loaded first: the piece modules run into the engine's grid <-> render traits import cycle otherwise.
+import { ArmyBuff } from "../../army/battle/army-buff";
 import "../../match-maker/board-serializer";
 import { GridPosition } from "../../../shared/position";
 import { BattleFoodEconomy } from "../../food/battle-food-economy";
@@ -13,6 +14,7 @@ const summon = () => {
 	const hooks = {
 		alliedEconomyHooks: { getEconomy: () => ({ amount: 0 }) },
 		alliedFoodHooks: food.getHooks(),
+		alliedArmyBuffHooks: new ArmyBuff().getHooks(),
 		removeUnit: () => {},
 	} as unknown as BattleArmyHooks;
 	const unit = UnitRecruitFixture.dragon.toBattle(

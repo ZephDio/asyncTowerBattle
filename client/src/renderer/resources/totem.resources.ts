@@ -148,4 +148,14 @@ export class TotemResources {
 		image: createImage("/resources/totem/rat-nest.png"),
 		shape: "rectangle",
 	};
+
+	// Three cells wide (scripts/generate-reserve-granary.py, 344x144)
+	static reserveGranary: ShapedResource = {
+		size: {
+			width: 14.7,
+			height: 6.153,
+		},
+		image: createImage("/resources/totem/reserve-granary.png"),
+		shape: "rectangle",
+	};
 }

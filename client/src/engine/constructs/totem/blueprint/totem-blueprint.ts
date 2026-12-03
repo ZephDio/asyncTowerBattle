@@ -2,6 +2,7 @@ import { BakeryBlueprint } from "./implementation/bakery-blueprint";
 import { BosquetBlueprint } from "./implementation/bosquet-blueprint";
 import { FletcheryBlueprint } from "./implementation/fletchery-blueprint";
 import { RatNestBlueprint } from "./implementation/rat-nest-blueprint";
+import { ReserveGranaryBlueprint } from "./implementation/reserve-granary-blueprint";
 import { BreweryBlueprint } from "./implementation/brewery-blueprint";
 import { CropsFieldBlueprint } from "./implementation/crops-field-blueprint";
 import { CornFieldBlueprint } from "./implementation/corn-field-blueprint";
@@ -29,6 +30,7 @@ export type AnyTotemBlueprint =
 	| BosquetBlueprint
 	| FletcheryBlueprint
 	| RatNestBlueprint
+	| ReserveGranaryBlueprint
 	| StonemasonBlueprint
 	| ButcheryBlueprint
 	| CauldronBlueprint;

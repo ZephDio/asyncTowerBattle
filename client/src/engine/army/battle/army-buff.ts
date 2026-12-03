@@ -7,6 +7,8 @@ export type ArmyBuffHooks = {
 	getTowerBuffs: ArmyBuff["getTowerArmyBuffs"];
 	addPoisonDamagePercent: ArmyBuff["addPoisonDamagePercent"];
 	getPoisonDamagePercent: () => number;
+	addHungerDamagePercent: ArmyBuff["addHungerDamagePercent"];
+	getHungerDamagePercent: () => number;
 	addUnitProjectileDamage: ArmyBuff["addUnitProjectileDamage"];
 	getUnitProjectileDamage: () => number;
 };
@@ -30,12 +32,20 @@ export class ArmyBuff {
 	// Percent added to the damage of the army's poison effects (the Cauldron).
 	poisonDamagePercent = 0;
 
+	// Percent added to the hunger damage the army's units take when it can't feed them. The enemy's Reserve Granary
+	// raises it, so it is read by the army's own units.
+	hungerDamagePercent = 0;
+
 	// Flat damage added to the projectiles the army's units fire (the Fletchery); towers don't get it.
 	// BattleArmy gives it to the units that fire projectiles, including the ones that join later.
 	unitProjectileDamage = 0;
 
 	addPoisonDamagePercent(percent: number) {
 		this.poisonDamagePercent += percent;
+	}
+
+	addHungerDamagePercent(percent: number) {
+		this.hungerDamagePercent += percent;
 	}
 
 	addUnitProjectileDamage(amount: number) {
@@ -68,6 +78,8 @@ export class ArmyBuff {
 			getTowerBuffs: this.towerArmyBuff.getBuffs.bind(this),
 			addPoisonDamagePercent: this.addPoisonDamagePercent.bind(this),
 			getPoisonDamagePercent: () => this.poisonDamagePercent,
+			addHungerDamagePercent: this.addHungerDamagePercent.bind(this),
+			getHungerDamagePercent: () => this.hungerDamagePercent,
 			addUnitProjectileDamage: this.addUnitProjectileDamage.bind(this),
 			getUnitProjectileDamage: () => this.unitProjectileDamage,
 		};

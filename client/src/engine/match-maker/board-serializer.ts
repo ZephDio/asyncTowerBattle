@@ -15,6 +15,7 @@ import { AnvilTotem } from "../constructs/totem/recruit/implementation/anvil";
 import { Bakery } from "../constructs/totem/recruit/implementation/backery";
 import { Bosquet } from "../constructs/totem/recruit/implementation/bosquet";
 import { Fletchery } from "../constructs/totem/recruit/implementation/fletchery";
+import { ReserveGranary } from "../constructs/totem/recruit/implementation/reserve-granary";
 import { RatNest } from "../constructs/totem/recruit/implementation/rat-nest";
 import { Brewery } from "../constructs/totem/recruit/implementation/brewery";
 import { CropsField } from "../constructs/totem/recruit/implementation/crops-field";
@@ -97,6 +98,7 @@ const totems: Record<SerializedTotemType, Constructor<AnyTotem>> = {
 	bosquet: Bosquet,
 	fletchery: Fletchery,
 	"rat-nest": RatNest,
+	"reserve-granary": ReserveGranary,
 	cauldron: Cauldron,
 	stonemason: Stonemason,
 	butchery: Butchery,

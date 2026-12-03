@@ -106,3 +106,21 @@ describe("BattleArmy stone shield block listeners", () => {
 		expect(blocks).toBe(2);
 	});
 });
+
+describe("BattleArmy unit death listeners", () => {
+	it("tells about each unit that dies, once, and not about the ones reaching the castle", () => {
+		const battleArmy = army();
+		const dead: AnyBattleUnit[] = [];
+		battleArmy.onUnitDeath((unit) => dead.push(unit));
+		const dying = unit();
+		const arriving = unit();
+		battleArmy.addUnit(dying, undefined);
+		battleArmy.addUnit(arriving, undefined);
+
+		battleArmy.removeUnit(dying);
+		battleArmy.removeUnit(dying);
+		battleArmy.removeUnit(arriving, "castle");
+
+		expect(dead).toEqual([dying]);
+	});
+});

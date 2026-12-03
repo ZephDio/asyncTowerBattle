@@ -122,8 +122,7 @@ export const TBattleUnit = Subtrait(
 				if (!(this.clock % 64 === 0)) return;
 				// A caged unit can't eat: it starves, with the food it would have eaten left to the army.
 				if (this.stats.isCaged) {
-					this.hunger += 2;
-					this.stats.takeHungerDamage(this.hunger);
+					this.starve();
 					return;
 				}
 				const succes = this.hooks.alliedFoodHooks.consumeFood(this.stats.foodCost);
@@ -131,8 +130,14 @@ export const TBattleUnit = Subtrait(
 					this.stats.heal(1);
 					return;
 				}
+				this.starve();
+			}
+
+			// Hunger grows by 2 each time the unit can't eat; the enemy's Reserve Granary raises the damage it deals.
+			starve() {
 				this.hunger += 2;
-				this.stats.takeHungerDamage(this.hunger);
+				const percent = this.hooks.alliedArmyBuffHooks.getHungerDamagePercent();
+				this.stats.takeHungerDamage(this.hunger * (1 + percent / 100));
 			}
 		}
 		return IBattleUnit;
