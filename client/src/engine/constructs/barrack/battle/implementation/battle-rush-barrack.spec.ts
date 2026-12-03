@@ -1,4 +1,5 @@
 // Loaded first: the piece modules run into the engine's grid <-> render traits import cycle otherwise.
+import { ArmyBuff } from "../../../../army/battle/army-buff";
 import "../../../../match-maker/board-serializer";
 import { Cell, GridPosition } from "../../../../../shared/position";
 import { BattleFoodEconomy } from "../../../../food/battle-food-economy";
@@ -21,6 +22,7 @@ const setup = (options: { food?: number; barrack?: AnyBarrack } = {}) => {
 		getAlliedCastle: () => ({ spawnPosition: new GridPosition({ x: 0, y: 0 }) }),
 		getDefaultUnit: () => UnitRecruitFixture.dragon,
 		alliedFoodHooks: food.getHooks(),
+		alliedArmyBuffHooks: new ArmyBuff().getHooks(),
 		alliedEconomyHooks: { getEconomy: () => ({ amount: 0 }) },
 		addUnits: (unit: AnyBattleUnit) => {
 			spawned.push(unit);

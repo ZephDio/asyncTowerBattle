@@ -49,6 +49,7 @@ export type BattleArmyHooks = {
 	triggerFurry: () => void;
 	onEnemyCastleHit: (listener: () => void) => void;
 	onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => void;
+	onEnemyUnitDeath: (listener: (unit: AnyBattleUnit) => void) => void;
 	onAlliedStoneShieldBlock: (listener: () => void) => void;
 	notifyEnemyCastleHit: () => void;
 	alliedArmyBuffHooks: ArmyBuffHooks;
@@ -80,6 +81,7 @@ export class BattleArmy {
 	furry: Furry;
 	private enemyCastleHitListeners: Array<() => void> = [];
 	private unitAddedListeners: Array<(unit: AnyBattleUnit) => void> = [];
+	private unitDeathListeners: Array<(unit: AnyBattleUnit) => void> = [];
 	private stoneShieldBlockListeners: Array<() => void> = [];
 	private spawnQueue = new SpawnQueue(this.addUnit.bind(this));
 
@@ -104,6 +106,8 @@ export class BattleArmy {
 		public enemyGoldEconomyHooks: EconomyHooks,
 		public getEnemyUnits: () => AnyBattleUnit[] = () => [],
 		public log: ArmyBattleLog = new ArmyBattleLog(),
+		// Subscribes to the deaths of the other army's units (its `onUnitDeath`), set by the Battlefield.
+		public onEnemyUnitDeath: (listener: (unit: AnyBattleUnit) => void) => void = () => {},
 	) {
 		this.surchargeBuffHooks();
 		this.furry = new Furry(0, 0, this.getTimer);
@@ -167,6 +171,11 @@ export class BattleArmy {
 		this.unitAddedListeners.push(listener);
 	}
 
+	// Called for each of this army's units that dies, not for the ones that leave by reaching the castle.
+	onUnitDeath(listener: (unit: AnyBattleUnit) => void) {
+		this.unitDeathListeners.push(listener);
+	}
+
 	// Called each time a stone shield blocks a hit to one of this army's units.
 	onStoneShieldBlock(listener: () => void) {
 		this.stoneShieldBlockListeners.push(listener);
@@ -217,7 +226,9 @@ export class BattleArmy {
 
 	// A unit that reaches the castle leaves with `reason` "castle": it did not die.
 	removeUnit(entityRecruit: AnyBattleUnit, reason: "death" | "castle" = "death") {
-		if (this.units.delete(entityRecruit) && reason === "death") this.record("unitDie");
+		if (!this.units.delete(entityRecruit) || reason !== "death") return;
+		this.record("unitDie");
+		for (const listener of [...this.unitDeathListeners]) listener(entityRecruit);
 	}
 
 	// Adds to this army's battle log, at the current battle tick.
@@ -283,6 +294,7 @@ export class BattleArmy {
 			triggerFurry: () => this.furry.increaseFurry(),
 			onEnemyCastleHit: this.onEnemyCastleHit.bind(this),
 			onUnitAdded: this.onUnitAdded.bind(this),
+			onEnemyUnitDeath: (listener) => this.onEnemyUnitDeath(listener),
 			onAlliedStoneShieldBlock: this.onStoneShieldBlock.bind(this),
 			notifyEnemyCastleHit: this.notifyEnemyCastleHit.bind(this),
 			alliedArmyBuffHooks: this.alliedArmyBuffHooks,

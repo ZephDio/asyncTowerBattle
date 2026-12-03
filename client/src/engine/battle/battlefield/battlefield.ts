@@ -87,6 +87,7 @@ export class Battlefield {
 			enemyArmy.getEconomyHooks(),
 			(): AnyBattleUnit[] => [...enemyBattleArmy.units.keys()],
 			this.log.allied,
+			(listener) => enemyBattleArmy.onUnitDeath(listener),
 		);
 		const enemyBattleArmy = new BattleArmy(
 			enemyFoodEconomy,
@@ -107,6 +108,7 @@ export class Battlefield {
 			alliedArmy.getEconomyHooks(),
 			(): AnyBattleUnit[] => [...alliedBattleArmy.units.keys()],
 			this.log.enemy,
+			(listener) => alliedBattleArmy.onUnitDeath(listener),
 		);
 		alliedArmy.refreshPathConnections();
 		enemyArmy.refreshPathConnections();
