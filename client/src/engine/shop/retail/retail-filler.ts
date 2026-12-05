@@ -52,6 +52,7 @@ import { CornFieldBlueprint } from "../../constructs/totem/blueprint/implementat
 import { PowderMagazineBlueprint } from "../../constructs/totem/blueprint/implementation/powder-magazine-blueprint";
 import { RedObeliskBlueprint } from "../../constructs/totem/blueprint/implementation/red-obelisk";
 import { EntBlueprint } from "../../units/blueprint/implementation/ent-blueprint";
+import { PlagueDoctorBlueprint } from "../../units/blueprint/implementation/plague-doctor-blueprint";
 import { BrewmasterBlueprint } from "../../units/blueprint/implementation/brewmaster-blueprint";
 import { Rarity, rarityOf } from "../../../shared/traits/engine/rarity";
 import { requiredSciencesOf, Science } from "../../../shared/traits/engine/science";
@@ -125,6 +126,7 @@ const pool: { value: Constructor<AnyBlueprint>[]; share: number }[] = [
 			FoxBlueprint,
 			EntBlueprint,
 			BrewmasterBlueprint,
+			PlagueDoctorBlueprint,
 			GoGoatBlueprint,
 			ParadiseBirdBlueprint,
 			FrogBlueprint,

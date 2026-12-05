@@ -44,6 +44,7 @@ export type SerializedUnitType =
 	| "frog"
 	| "go-goat"
 	| "paradise-bird"
+	| "plague-doctor"
 	| "white-stag";
 export type SerializedTrapType = "slowing" | "stun" | "crowCage";
 export type SerializedEnvironmentType = "forest" | "rock";
