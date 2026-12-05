@@ -124,3 +124,79 @@ describe("BattleArmy unit death listeners", () => {
 		expect(dead).toEqual([dying]);
 	});
 });
+
+describe("BattleArmy buff removal", () => {
+	const recording = () => {
+		const calls: string[] = [];
+		const battleUnit = {
+			...unit(),
+			applyBuff: (buff: string, amount: number) => calls.push(`+${amount} ${buff}`),
+			removeBuff: (buff: string, amount: number) => calls.push(`-${amount} ${buff}`),
+		} as unknown as AnyBattleUnit;
+		return { calls, battleUnit };
+	};
+
+	it("takes the stacks off the counter and off the units already on the board", () => {
+		const battleArmy = army();
+		const { calls, battleUnit } = recording();
+		battleArmy.addUnit(battleUnit, undefined);
+		battleArmy.alliedArmyBuffHooks.addUnitBuff("vitality", 3);
+
+		const removed = battleArmy.alliedArmyBuffHooks.removeUnitBuff("vitality", 2);
+
+		expect(removed).toBe(2);
+		expect(battleArmy.alliedArmyBuffHooks.getUnitBuff("vitality")).toBe(1);
+		expect(calls).toEqual(["+3 vitality", "-2 vitality"]);
+	});
+
+	it("never removes more than the army holds, from the units either", () => {
+		const battleArmy = army();
+		const { calls, battleUnit } = recording();
+		battleArmy.addUnit(battleUnit, undefined);
+		battleArmy.alliedArmyBuffHooks.addUnitBuff("movement-speed", 1);
+
+		const removed = battleArmy.alliedArmyBuffHooks.removeUnitBuff("movement-speed", 5);
+
+		expect(removed).toBe(1);
+		expect(battleArmy.alliedArmyBuffHooks.getUnitBuff("movement-speed")).toBe(0);
+		expect(calls).toEqual(["+1 movement-speed", "-1 movement-speed"]);
+	});
+
+	it("touches no unit when there is nothing to remove", () => {
+		const battleArmy = army();
+		const { calls, battleUnit } = recording();
+		battleArmy.addUnit(battleUnit, undefined);
+
+		expect(battleArmy.alliedArmyBuffHooks.removeUnitBuff("vitality", 2)).toBe(0);
+
+		expect(calls).toEqual([]);
+	});
+
+	it("starts the units that join afterwards with the stacks left", () => {
+		const battleArmy = army();
+		battleArmy.alliedArmyBuffHooks.addUnitBuff("vitality", 3);
+		battleArmy.alliedArmyBuffHooks.removeUnitBuff("vitality", 1);
+		const initialised: unknown[] = [];
+
+		battleArmy.addUnit({ ...unit(), initArmyBuffs: (buffs: unknown) => initialised.push(buffs) } as never, undefined);
+
+		expect(initialised).toEqual([[["vitality", 2]]]);
+	});
+
+	it("removes tower stacks from the counter and from the towers on the board", () => {
+		const battleArmy = army();
+		const calls: string[] = [];
+		battleArmy.towers = [
+			{
+				applyBuff: (buff: string, amount: number) => calls.push(`+${amount} ${buff}`),
+				removeBuff: (buff: string, amount: number) => calls.push(`-${amount} ${buff}`),
+			},
+		] as never;
+		battleArmy.alliedArmyBuffHooks.addTowerBuff("projectile-damage", 3);
+
+		expect(battleArmy.alliedArmyBuffHooks.removeTowerBuff("projectile-damage", 2)).toBe(2);
+
+		expect(battleArmy.alliedArmyBuffHooks.getTowerBuff("projectile-damage")).toBe(1);
+		expect(calls).toEqual(["+3 projectile-damage", "-2 projectile-damage"]);
+	});
+});

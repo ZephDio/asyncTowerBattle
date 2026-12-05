@@ -2,7 +2,9 @@ export type ArmyBuffHooks = {
 	addUnitBuff: ArmyBuff["addUnitBuff"];
 	getUnitBuff: UnitArmyBuff["getBuff"];
 	getUnitBuffs: ArmyBuff["getUnitArmyBuffs"];
+	removeUnitBuff: ArmyBuff["removeUnitBuff"];
 	addTowerBuff: ArmyBuff["addTowerBuff"];
+	removeTowerBuff: ArmyBuff["removeTowerBuff"];
 	getTowerBuff: TowerArmyBuff["getBuff"];
 	getTowerBuffs: ArmyBuff["getTowerArmyBuffs"];
 	addPoisonDamagePercent: ArmyBuff["addPoisonDamagePercent"];
@@ -60,6 +62,15 @@ export class ArmyBuff {
 		this.towerArmyBuff.addBuff(buff, amount);
 	}
 
+	// Removes up to `amount` stacks (never more than the army holds) and returns how many it removed.
+	removeUnitBuff(buff: UnitBuff, amount = 1) {
+		return this.unitArmyBuff.removeBuff(buff, amount);
+	}
+
+	removeTowerBuff(buff: TowerBuff, amount = 1) {
+		return this.towerArmyBuff.removeBuff(buff, amount);
+	}
+
 	getUnitArmyBuffs() {
 		return this.unitArmyBuff.getBuffs();
 	}
@@ -73,7 +84,9 @@ export class ArmyBuff {
 			addUnitBuff: this.addUnitBuff.bind(this),
 			getUnitBuff: (ub: UnitBuff) => this.unitArmyBuff.getBuff(ub),
 			getUnitBuffs: this.unitArmyBuff.getBuffs.bind(this),
+			removeUnitBuff: this.removeUnitBuff.bind(this),
 			addTowerBuff: this.addTowerBuff.bind(this),
+			removeTowerBuff: this.removeTowerBuff.bind(this),
 			getTowerBuff: (tb: TowerBuff) => this.towerArmyBuff.getBuff(tb),
 			getTowerBuffs: this.towerArmyBuff.getBuffs.bind(this),
 			addPoisonDamagePercent: this.addPoisonDamagePercent.bind(this),
@@ -93,6 +106,16 @@ export class UnitArmyBuff {
 		this.buffs.set(buff, (this.buffs.get(buff) ?? 0) + amount);
 	}
 
+	// Removes up to `amount` stacks, never below 0, and returns the number actually removed.
+	removeBuff(buff: UnitBuff, amount = 1) {
+		const removed = Math.min(Math.max(amount, 0), this.getBuff(buff));
+		if (removed === 0) return 0;
+		const left = this.getBuff(buff) - removed;
+		if (left > 0) this.buffs.set(buff, left);
+		else this.buffs.delete(buff);
+		return removed;
+	}
+
 	getBuffs(): [UnitBuff, number][] {
 		return [...this.buffs.entries()];
 	}
@@ -106,6 +129,16 @@ export class TowerArmyBuff {
 
 	addBuff(buff: TowerBuff, amount = 1) {
 		this.buffs.set(buff, (this.buffs.get(buff) ?? 0) + amount);
+	}
+
+	// Removes up to `amount` stacks, never below 0, and returns the number actually removed.
+	removeBuff(buff: TowerBuff, amount = 1) {
+		const removed = Math.min(Math.max(amount, 0), this.getBuff(buff));
+		if (removed === 0) return 0;
+		const left = this.getBuff(buff) - removed;
+		if (left > 0) this.buffs.set(buff, left);
+		else this.buffs.delete(buff);
+		return removed;
 	}
 
 	getBuffs(): [TowerBuff, number][] {

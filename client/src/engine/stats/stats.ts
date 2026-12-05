@@ -22,6 +22,10 @@ export const HaveStats = Trait((base) => {
 			this.stats.applyArmyBuffs([[buff, amount]]);
 		}
 
+		removeBuff(buff: Buff, amount: number) {
+			this.stats.removeArmyBuffs([[buff, amount]]);
+		}
+
 		removeCondition(condition: ImplementsTrait<typeof Status>) {
 			this.stats.removeCondition(condition);
 		}
@@ -162,23 +166,33 @@ export class Stats {
 	}
 
 	applyArmyBuffs(buffs: [Buff, number][]) {
-		buffs.forEach(([buff, stacks]) => {
-			const amount = stacks * ArmyBuffPercent[buff];
-			switch (buff) {
-				case "movement-speed":
-					this.basePercentStat.movementSpeed += amount;
-					break;
-				case "cast-speed":
-					this.basePercentStat.castSpeed += amount;
-					break;
-				case "vitality":
-					this.addMaxHealth(amount, true);
-					break;
-				case "projectile-damage":
-					this.basePercentStat.projectileDamage += amount;
-					break;
-			}
-		});
+		buffs.forEach(([buff, stacks]) => this.shiftArmyBuff(buff, stacks * ArmyBuffPercent[buff]));
+	}
+
+	// The reverse of applyArmyBuffs for the same stacks. The army only removes stacks it gave, so every other source
+	// (flat bonuses, furry, modifiers) is left as it is: each stat is recomputed from its parts.
+	removeArmyBuffs(buffs: [Buff, number][]) {
+		buffs.forEach(([buff, stacks]) => this.shiftArmyBuff(buff, -stacks * ArmyBuffPercent[buff]));
+	}
+
+	// Moves the percent a buff adds to its stat. A positive percent in max health comes with as much health (see
+	// addPercentMaxHealth); a negative one keeps the current health, capped to the new max health.
+	private shiftArmyBuff(buff: Buff, percent: number) {
+		switch (buff) {
+			case "movement-speed":
+				this.basePercentStat.movementSpeed += percent;
+				break;
+			case "cast-speed":
+				this.basePercentStat.castSpeed += percent;
+				break;
+			case "vitality":
+				if (percent >= 0) this.addMaxHealth(percent, true);
+				else this.removePercentMaxHealth(-percent);
+				break;
+			case "projectile-damage":
+				this.basePercentStat.projectileDamage += percent;
+				break;
+		}
 	}
 
 	hasProjectileDamage() {
@@ -298,6 +312,12 @@ export class Stats {
 	private addPercentMaxHealth(amount: number) {
 		this.basePercentStat.maxHealth += amount;
 		this._health += amount * (this.flatValue("maxHealth") / 100);
+	}
+
+	// Takes a percent off the max health: the current health stays unless it is above the new max health.
+	private removePercentMaxHealth(amount: number) {
+		this.basePercentStat.maxHealth -= amount;
+		this._health = Math.min(this._health, this.maxHealth);
 	}
 
 	heal(amount: number) {

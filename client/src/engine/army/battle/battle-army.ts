@@ -120,10 +120,24 @@ export class BattleArmy {
 			defaultUnitHook(buff, amount);
 		};
 
+		const defaultRemoveUnitHook = this.alliedArmyBuffHooks.removeUnitBuff;
+		this.alliedArmyBuffHooks.removeUnitBuff = (buff, amount) => {
+			const removed = defaultRemoveUnitHook(buff, amount);
+			this.removeUnitBuffs(buff, removed);
+			return removed;
+		};
+
 		const defaultTowerHook = this.alliedArmyBuffHooks.addTowerBuff;
 		this.alliedArmyBuffHooks.addTowerBuff = (buff, amount) => {
 			this.addTowerBuffs(buff, amount);
 			defaultTowerHook(buff, amount);
+		};
+
+		const defaultRemoveTowerHook = this.alliedArmyBuffHooks.removeTowerBuff;
+		this.alliedArmyBuffHooks.removeTowerBuff = (buff, amount) => {
+			const removed = defaultRemoveTowerHook(buff, amount);
+			this.removeTowerBuffs(buff, removed);
+			return removed;
 		};
 
 		const defaultUnitProjectileHook = this.alliedArmyBuffHooks.addUnitProjectileDamage;
@@ -202,6 +216,21 @@ export class BattleArmy {
 	addTowerBuffs(buffs: Buff, amount: number = 1) {
 		this.towers.forEach((tower) => {
 			tower.applyBuff(buffs, amount);
+		});
+	}
+
+	// `amount` is what the army's counter really lost, so the units never lose more than they were given.
+	removeUnitBuffs(buffs: Buff, amount: number) {
+		if (amount <= 0) return;
+		[...this.units.keys()].forEach((unit: AnyBattleUnit) => {
+			unit.removeBuff(buffs, amount);
+		});
+	}
+
+	removeTowerBuffs(buffs: Buff, amount: number) {
+		if (amount <= 0) return;
+		this.towers.forEach((tower) => {
+			tower.removeBuff(buffs, amount);
 		});
 	}
 
