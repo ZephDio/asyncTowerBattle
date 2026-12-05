@@ -12,6 +12,7 @@ import { CauldronBlueprint } from "../../constructs/totem/blueprint/implementati
 import { ButcheryBlueprint } from "../../constructs/totem/blueprint/implementation/butchery-blueprint";
 import { StonemasonBlueprint } from "../../constructs/totem/blueprint/implementation/stonemason-blueprint";
 import { ForestCabinBlueprint } from "../../constructs/tower/blueprint/implementation/forest-cabin-blueprint";
+import { MortarBlueprint } from "../../constructs/tower/blueprint/implementation/mortar-blueprint";
 import { StoneHammerBlueprint } from "../../constructs/tower/blueprint/implementation/stone-hammer-blueprint";
 import { WindmillTurretBlueprint } from "../../constructs/tower/blueprint/implementation/windmill-turret-blueprint";
 import { WitchHouseBlueprint } from "../../constructs/tower/blueprint/implementation/witch-house-blueprint";
@@ -101,6 +102,7 @@ const pool: { value: Constructor<AnyBlueprint>[]; share: number }[] = [
 			LighthouseBlueprint,
 			ForestCabinBlueprint,
 			StoneHammerBlueprint,
+			MortarBlueprint,
 		],
 		share: 100,
 	},

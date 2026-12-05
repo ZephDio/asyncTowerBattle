@@ -5,13 +5,19 @@ import { MouseEventType } from "../mouse-event-handler";
 import { DescriptionHud, TDescriptor } from "../../shared/traits/render/huds/item-descriptor";
 import { BattleState } from "../../shared/gamestate";
 import { SliderBattleSpeed } from "../../shared/hud-element/battle/slider-speed";
+import { showBattleHover } from "../../engine/grid/battle-synergy";
 
 export class BattleInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, battle: Battle) {
 		const state = battle.getState();
 		const focus = this.determinateFocus(screenPosition, state);
 		this.dragSpeedCursor(screenPosition, eventType, battle);
+		// The stars of the piece under the mouse follow it, and go when it leaves.
+		if (eventType === "move") {
+			showBattleHover(state.grid, focus instanceof SliderBattleSpeed ? undefined : focus);
+		}
 		if (eventType === "move" && battle.hoverBanners(screenPosition)) {
+			state.grid.clearSynergiesTiles();
 			battle.setDescriptionHud(null);
 			return;
 		}

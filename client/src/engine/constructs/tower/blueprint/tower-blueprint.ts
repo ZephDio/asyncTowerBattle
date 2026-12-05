@@ -3,6 +3,7 @@ import { DrillTowerBlueprint } from "./implementation/drill-tower-blueprint";
 import { LighthouseBlueprint } from "./implementation/lighthouse-blueprint";
 import { ForestCabinBlueprint } from "./implementation/forest-cabin-blueprint";
 import { FrostTowerBlueprint } from "./implementation/frost-tower-blueprint";
+import { MortarBlueprint } from "./implementation/mortar-blueprint";
 import { StoneHammerBlueprint } from "./implementation/stone-hammer-blueprint";
 import { WindmillTurretBlueprint } from "./implementation/windmill-turret-blueprint";
 import { WitchHouseBlueprint } from "./implementation/witch-house-blueprint";
@@ -17,4 +18,5 @@ export type AnyTowerBlueprint =
 	| DrillTowerBlueprint
 	| LighthouseBlueprint
 	| ForestCabinBlueprint
-	| StoneHammerBlueprint;
+	| StoneHammerBlueprint
+	| MortarBlueprint;

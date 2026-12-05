@@ -98,3 +98,86 @@ describe("Stats.addFlat", () => {
 		expect(elf.health).toBe(10);
 	});
 });
+
+describe("Stats.removeArmyBuffs", () => {
+	it("takes a vitality stack back off the max health", () => {
+		const unit = stats(100);
+		unit.applyArmyBuffs([["vitality", 2]]);
+		expect(unit.maxHealth).toBeCloseTo(106);
+
+		unit.removeArmyBuffs([["vitality", 1]]);
+
+		expect(unit.maxHealth).toBeCloseTo(103);
+	});
+
+	it("keeps the current health when it is still under the new max health", () => {
+		const unit = stats(100);
+		unit.applyArmyBuffs([["vitality", 2]]);
+		unit.takeDamage(40);
+		expect(unit.health).toBeCloseTo(66);
+
+		unit.removeArmyBuffs([["vitality", 2]]);
+
+		expect(unit.maxHealth).toBeCloseTo(100);
+		expect(unit.health).toBeCloseTo(66);
+	});
+
+	it("caps the current health to the new max health", () => {
+		const unit = stats(100);
+		unit.applyArmyBuffs([["vitality", 10]]);
+		expect(unit.health).toBeCloseTo(130);
+
+		unit.removeArmyBuffs([["vitality", 4]]);
+
+		expect(unit.maxHealth).toBeCloseTo(118);
+		expect(unit.health).toBeCloseTo(118);
+	});
+
+	it("leaves the flat and the other percent bonuses of the max health in place", () => {
+		const unit = stats(100);
+		unit.addMaxHealth(20);
+		unit.addMaxHealth(10, true);
+		unit.applyArmyBuffs([["vitality", 5]]);
+		// (100 + 20) * (100 + 10 + 15)%
+		expect(unit.maxHealth).toBeCloseTo(150);
+
+		unit.removeArmyBuffs([["vitality", 5]]);
+
+		// (100 + 20) * (100 + 10)%
+		expect(unit.maxHealth).toBeCloseTo(132);
+		expect(unit.health).toBeCloseTo(132);
+	});
+
+	it("gives the health back with a stack added again", () => {
+		const unit = stats(100);
+		unit.applyArmyBuffs([["vitality", 2]]);
+		unit.takeDamage(40);
+		unit.removeArmyBuffs([["vitality", 2]]);
+
+		unit.applyArmyBuffs([["vitality", 2]]);
+
+		expect(unit.maxHealth).toBeCloseTo(106);
+		expect(unit.health).toBeCloseTo(72);
+	});
+
+	it("takes the other buffs off their own stat, next to the other sources", () => {
+		const unit = new Stats(10, 0, 5, 4, 2, 0, 0, () => {});
+		unit.applyArmyBuffs([
+			["movement-speed", 5],
+			["cast-speed", 5],
+			["projectile-damage", 5],
+		]);
+		unit.setModifier("movementSpeed", "slow", -50);
+		expect(unit.movementSpeed).toBeCloseTo(4 * 1.1 * 0.5);
+
+		unit.removeArmyBuffs([
+			["movement-speed", 2],
+			["cast-speed", 5],
+			["projectile-damage", 1],
+		]);
+
+		expect(unit.movementSpeed).toBeCloseTo(4 * 1.06 * 0.5);
+		expect(unit.castSpeed).toBeCloseTo(2);
+		expect(unit.projectileDamage).toBeCloseTo(5 * 1.16);
+	});
+});

@@ -18,6 +18,8 @@ import { ForestCabinBlueprint } from "../blueprint/implementation/forest-cabin-b
 import { ForestCabin } from "./implementation/forest-cabin";
 import { StoneHammerBlueprint } from "../blueprint/implementation/stone-hammer-blueprint";
 import { StoneHammer } from "./implementation/stone-hammer";
+import { MortarBlueprint } from "../blueprint/implementation/mortar-blueprint";
+import { Mortar } from "./implementation/mortar";
 
 export class TowerBuilder {
 	cell: Cell;
@@ -51,6 +53,9 @@ export class TowerBuilder {
 	}
 	buildForestCabin(tower?: ForestCabinBlueprint) {
 		return new ForestCabin(this.cell, tower);
+	}
+	buildMortar(tower?: MortarBlueprint) {
+		return new Mortar(this.cell, tower);
 	}
 }
 

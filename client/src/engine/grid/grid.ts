@@ -163,6 +163,7 @@ export class ArmyGrid extends Derive(TRenderable, TGrid, TGridDrawable) {
 		cell: Cell,
 		relativeCellsSynergies: Cell[],
 		isActivated: (gridElement: ImplementsTrait<typeof GridElement> | undefined) => boolean,
+		onEmptyCells = false,
 	) {
 		this.clearSynergiesTiles();
 		// An element spanning several pattern cells only lights up the first one, like the synergy only counts it once.
@@ -173,8 +174,12 @@ export class ArmyGrid extends Derive(TRenderable, TGrid, TGridDrawable) {
 				y: cell.y + relativeCell.y,
 			});
 			const element = this.tiles.get(ArmyGrid.posToString(synergyCell));
-			const activated = element !== undefined && !counted.has(element) && isActivated(element);
-			if (activated) counted.add(element);
+			const inGrid =
+				synergyCell.x >= 0 && synergyCell.x < this.width && synergyCell.y >= 0 && synergyCell.y < this.height;
+			const activated = element
+				? !counted.has(element) && isActivated(element)
+				: onEmptyCells && inGrid && isActivated(undefined);
+			if (element && activated) counted.add(element);
 			this.synergiesEffects.push(new SynergyEffectHud(synergyCell, this, activated));
 		}
 	}

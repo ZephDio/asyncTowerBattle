@@ -1,7 +1,6 @@
 import { Derive } from "@ddd-ts/traits";
 import { Cell, ScreenPosition } from "../../../shared/position";
 
-import { ArmyGrid } from "../grid";
 import { TDrawable } from "../../../shared/traits/render/drawable";
 import { TRenderable } from "../../../shared/traits/render/renderable";
 import { DrawPriority } from "../../../shared/traits/render/image-drawable";
@@ -26,7 +25,7 @@ export class SynergyEffectHud extends Derive(TDrawable, TRenderable) {
 	size: number;
 	constructor(
 		public cell: Cell,
-		public grid: ArmyGrid,
+		public grid: { cellSize: number },
 		public isActivated: boolean,
 		public icons: CellEffectIcons = SYNERGY_ICONS,
 	) {

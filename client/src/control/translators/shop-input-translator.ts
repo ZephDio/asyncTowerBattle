@@ -126,6 +126,7 @@ export class ShopInputToIntentTranslator {
 						projectionCells[0],
 						patternEffect.getRelativeCells(BoardOrientation.Normal),
 						patternEffect.patternCondition,
+						patternEffect.onEmptyCells,
 					);
 				}
 				const targetZone = shop.holderControl.hold.getTargetZone();
@@ -145,6 +146,7 @@ export class ShopInputToIntentTranslator {
 						focus.element.cell,
 						patternEffect.getRelativeCells(focus.element.orientation),
 						condition,
+						patternEffect.onEmptyCells,
 					);
 				}
 				if (implementsTrait(focus.element, TTargeting)) {
@@ -280,6 +282,7 @@ export class ShopInputToIntentTranslator {
 				element.cell,
 				patternEffect.getRelativeCells(element.orientation),
 				patternEffect.patternCondition,
+				patternEffect.onEmptyCells,
 			);
 		}
 		if (implementsTrait(element, TTargeting)) {

@@ -9,6 +9,7 @@ import { TDrawable } from "../../../shared/traits/render/drawable";
 import { TRenderable } from "../../../shared/traits/render/renderable";
 import { THitbox } from "../../../shared/traits/engine/core/THitbox";
 import { DrawPriority } from "../../../shared/traits/render/image-drawable";
+import type { AnyBattleUnit } from "../../units/battle/battle-unit";
 
 export class Explosion extends Derive(
 	TCollider,
@@ -23,6 +24,8 @@ export class Explosion extends Derive(
 		public position: GridPosition,
 		public damage: number,
 		public hooks: BattleArmyHooks,
+		// Told once, when it goes off, which enemy units it hit.
+		public onExplode?: (hit: AnyBattleUnit[]) => void,
 	) {
 		super({});
 	}
@@ -36,6 +39,7 @@ export class Explosion extends Derive(
 			for (const enemy of enemies) {
 				enemy.takeHit(this.damage);
 			}
+			this.onExplode?.(enemies);
 			this.hooks.removeAreaEffect(this);
 		}
 	}

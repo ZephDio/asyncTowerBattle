@@ -20,6 +20,8 @@ export class BattleRocket extends Derive(HTHitbox, HTImageDrawable, TRenderable,
 		public hooks: BattleArmyHooks,
 		public target: AnyBattleUnit,
 		public damage: number,
+		// Told which enemy units the explosion hit.
+		public onExplode?: (hit: AnyBattleUnit[]) => void,
 	) {
 		super({ hitboxHolder: projectile, imageDrawable: projectile });
 		this.pathFinder = new PathFinder([new GridPosition({ x: this.target.position.x, y: this.target.position.y })]);
@@ -63,6 +65,7 @@ export class BattleRocket extends Derive(HTHitbox, HTImageDrawable, TRenderable,
 				new GridPosition({ x: this.position.x, y: this.position.y }),
 				this.damage,
 				this.hooks,
+				this.onExplode,
 			),
 			this,
 		);
