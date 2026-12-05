@@ -2,6 +2,7 @@ import { BlacksmithTowerBlueprint } from "./implementation/blacksmith-tower-blue
 import { DrillTowerBlueprint } from "./implementation/drill-tower-blueprint";
 import { ForestCabinBlueprint } from "./implementation/forest-cabin-blueprint";
 import { LighthouseBlueprint } from "./implementation/lighthouse-blueprint";
+import { MortarBlueprint } from "./implementation/mortar-blueprint";
 import { StoneHammerBlueprint } from "./implementation/stone-hammer-blueprint";
 import { WindmillTurretBlueprint } from "./implementation/windmill-turret-blueprint";
 import { WitchHouseBlueprint } from "./implementation/witch-house-blueprint";
@@ -32,6 +33,9 @@ export class TowerBlueprintBuilder {
 	buildForestCabin() {
 		return new ForestCabinBlueprint({});
 	}
+	buildMortar() {
+		return new MortarBlueprint({});
+	}
 }
 
 export class TowerBlueprintFixtures {
@@ -59,5 +63,8 @@ export class TowerBlueprintFixtures {
 	}
 	static get forestCabin() {
 		return new TowerBlueprintBuilder().buildForestCabin();
+	}
+	static get mortar() {
+		return new TowerBlueprintBuilder().buildMortar();
 	}
 }

@@ -69,6 +69,13 @@ export class TowerResources {
 	};
 
 	// Two dwarf pillars raising their hammers over the free middle cell (sodos, 3 cells wide), 294x196, from
+	// A placeholder: a pink square in each of the Mortar's two cells, scripts/generate-mortar.py
+	static mortar: ShapedResource = {
+		size: { width: 2 * 4.9, height: 4.9 },
+		image: createImage("/resources/towers/mortar.png"),
+		shape: "rectangle",
+	};
+
 	// scripts/generate-stone-hammer.py
 	static stoneHammer: ShapedResource = {
 		size: { width: 3 * 4.9, height: 2 * 4.9 },

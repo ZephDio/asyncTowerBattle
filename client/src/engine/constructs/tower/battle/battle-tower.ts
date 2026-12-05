@@ -1,4 +1,4 @@
-import { ImplementsTrait, Subtrait } from "@ddd-ts/traits";
+import { ImplementsTrait, Subtrait, implementsTrait } from "@ddd-ts/traits";
 import { HTHitbox } from "../../../../shared/traits/engine/core/THitbox";
 import { TCasterHudRenderable } from "../../../../shared/traits/render/huds/caster-camembert-renderable";
 import { Cast, Caster } from "../../../../shared/traits/engine/cast";
@@ -22,6 +22,7 @@ import { BoardOrientation } from "../../../../shared/traits/engine/core/board-or
 import { TargetZone } from "../../../target-zone/target-zone";
 import { Cell } from "../../../../shared/position";
 import { BattleArmyHooks } from "../../../army/battle/battle-army";
+import { TSynergy } from "../../../../shared/traits/engine/synergy";
 
 export type AnyBattleTower = ImplementsTrait<typeof BattleTower>;
 
@@ -43,6 +44,8 @@ export const BattleTower = Subtrait(
 		abstract class BattleTower extends base {
 			targetZone: TargetZone;
 			readonly hooks: BattleArmyHooks;
+			// The recruit's synergy, if it has one: where the battle tower's stars come from, to show them on hover.
+			readonly recruitSynergy: ImplementsTrait<typeof TSynergy> | undefined;
 			constructor(
 				props: {
 					orientation: BoardOrientation;
@@ -52,6 +55,7 @@ export const BattleTower = Subtrait(
 			) {
 				super(props);
 				this.hooks = props.hooks;
+				this.recruitSynergy = implementsTrait(props.recruit, TSynergy) ? props.recruit : undefined;
 				this.orientation = props.orientation;
 				this.gridShape = props.recruit.gridShape;
 				this.targetZone = props.recruit.targetZone;
