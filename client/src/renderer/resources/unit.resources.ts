@@ -170,6 +170,20 @@ export class UnitResources {
 		"/resources/units/paradise-bird/paradise-bird.sheet.json",
 	);
 
+	// A beaked plague doctor seen three quarters, 80x80 pixels, drawn at about the frog's pixel size.
+	static plagueDoctor: ShapedResource = {
+		size: {
+			width: 3,
+			height: 3,
+		},
+		image: createImage("/resources/units/plague-doctor/plague-doctor.png"),
+		shape: "ellipse",
+	};
+	static plagueDoctorSheet = SpriteSheet.fromJson(
+		"/resources/units/plague-doctor/plague-doctor.sheet.png",
+		"/resources/units/plague-doctor/plague-doctor.sheet.json",
+	);
+
 	static brewmaster: ShapedResource = {
 		size: {
 			width: 3,

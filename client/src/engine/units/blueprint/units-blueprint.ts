@@ -1,3 +1,4 @@
+import { PlagueDoctorBlueprint } from "./implementation/plague-doctor-blueprint";
 import { BrewmasterBlueprint } from "./implementation/brewmaster-blueprint";
 import { ChoupissonBlueprint } from "./implementation/choupisson-blueprint";
 import { DragonBlueprint } from "./implementation/dragon-blueprint";
@@ -16,6 +17,7 @@ export type AnyUnitBlueprint =
 	| ChoupissonBlueprint
 	| EntBlueprint
 	| BrewmasterBlueprint
+	| PlagueDoctorBlueprint
 	| GoGoatBlueprint
 	| ParadiseBirdBlueprint
 	| FrogBlueprint

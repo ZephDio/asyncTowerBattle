@@ -5,6 +5,8 @@ export type FoodHooks = {
 	addFood: (amount: number) => void;
 	consumeFood: (amount: number) => boolean;
 	hasHitFamine: () => boolean;
+	// Called once, the first time the army hits a famine.
+	onFamine: (listener: () => void) => void;
 	removeFood: (amount: number) => void;
 	addMaxFood: (amount: number) => void;
 };
@@ -18,6 +20,7 @@ export class BattleFoodEconomy {
 	private famineEnd = -Infinity;
 	// True from the first famine to the end of the battle, even once the alert is over (the Bakery Wryy reads it).
 	private famineHit = false;
+	private famineListeners: Array<() => void> = [];
 
 	constructor(
 		public maxFood: number,
@@ -50,7 +53,10 @@ export class BattleFoodEconomy {
 		}
 		if (this.food < amount) {
 			this.famineEnd = this.getTimer().clock + FAMINE_DURATION;
-			this.famineHit = true;
+			if (!this.famineHit) {
+				this.famineHit = true;
+				for (const listener of [...this.famineListeners]) listener();
+			}
 			return false;
 		}
 		this.food -= amount;
@@ -59,6 +65,10 @@ export class BattleFoodEconomy {
 
 	hasHitFamine() {
 		return this.famineHit;
+	}
+
+	onFamine(listener: () => void) {
+		this.famineListeners.push(listener);
 	}
 
 	addMaxFood(amount: number) {
@@ -77,6 +87,7 @@ export class BattleFoodEconomy {
 			addFood: this.addFood.bind(this),
 			consumeFood: this.consumeFood.bind(this),
 			hasHitFamine: this.hasHitFamine.bind(this),
+			onFamine: this.onFamine.bind(this),
 			removeFood: this.removeFood.bind(this),
 			addMaxFood: this.addMaxFood.bind(this),
 		};

@@ -30,7 +30,7 @@ export class CrowCageBlueprint extends Derive(
 	description = new Description("Crow Cage", [
 		"Place it on a path tile.",
 		"Cages the first enemy in:",
-		"it can't move or eat,",
+		"it can't move, eat or cast,",
 		"only hunger hurts it",
 		"Re-arms 1s after it dies",
 	]);

@@ -62,6 +62,8 @@ export const Caster = Subtrait([HaveStats], (base, _props) => {
 		}
 
 		tickCast() {
+			// A caged unit can't cast: its cast in progress is frozen where it was, and none starts.
+			if (this.stats.isCaged) return;
 			if (this.castInProgress) {
 				return this.castInProgress.tick();
 			}

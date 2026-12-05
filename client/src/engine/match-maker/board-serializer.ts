@@ -53,6 +53,7 @@ import { DwarfBlueprint } from "../units/blueprint/implementation/dwarf-blueprin
 import { ElfBlueprint } from "../units/blueprint/implementation/elf-blueprint";
 import { Brewmaster } from "../units/recruit/implementation/brewmaster";
 import { Choupisson } from "../units/recruit/implementation/choupisson";
+import { PlagueDoctor } from "../units/recruit/implementation/plague-doctor";
 import { Dragon } from "../units/recruit/implementation/dragon";
 import { Ent } from "../units/recruit/implementation/ent";
 import { Frog } from "../units/recruit/implementation/frog";
@@ -125,6 +126,7 @@ const units: Record<SerializedUnitType, Constructor<AnyUnit>> = {
 	brewmaster: Brewmaster,
 	choupisson: Choupisson,
 	dragon: Dragon,
+	"plague-doctor": PlagueDoctor,
 	ent: Ent,
 	fox: Fox,
 	frog: Frog,
