@@ -10,7 +10,7 @@ export class BattleClockHud extends Derive(TRenderable, TDrawable) {
 	size = { width: 5, height: 3 };
 	constructor(
 		public timer: { clock: number },
-		public position = PercentToReal({ x: 6, y: 87 }),
+		public position = PercentToReal({ x: 6, y: 85.5 }),
 	) {
 		super({});
 	}

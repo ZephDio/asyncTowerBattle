@@ -25,6 +25,6 @@ export const roundGrowth = (round: number): RoundGrowth => {
 export const armyGridSize = (round: number): GridSize => roundGrowth(round).size;
 
 // On-screen height of an army grid. The cell size shrinks as the grid grows so the board keeps the same footprint.
-export const ARMY_GRID_SCREEN_HEIGHT = 30;
+export const ARMY_GRID_SCREEN_HEIGHT = 27.5;
 
 export const fitCellSize = (height: number) => ARMY_GRID_SCREEN_HEIGHT / height;

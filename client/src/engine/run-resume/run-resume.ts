@@ -7,8 +7,8 @@ import { ContinueHud } from "./continue-hud";
 import { RunResumeScroll, RunResult } from "./run-resume-scroll";
 
 // Where the army grid rests on the scroll, and the continue button at its lower right.
-const GRID_CENTER = new ScreenPosition({ x: 47, y: 21 });
-const CONTINUE_POSITION = new ScreenPosition({ x: 81, y: 9.5 });
+const GRID_CENTER = new ScreenPosition({ x: 47, y: 19 });
+const CONTINUE_POSITION = new ScreenPosition({ x: 81, y: 8 });
 
 // The last phase of a run: the player sees their board one last time. Nothing can be moved, only described.
 export class RunResume {

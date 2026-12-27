@@ -62,12 +62,12 @@ export class Battle {
 		this.speedCursor = new SliderBattleSpeed(PercentToReal({ x: 10, y: 96 }), this.changeSpeed.bind(this));
 		this.alliedArmyResume = new ArmyResume(
 			this.battlefield.alliedArmy,
-			PercentToReal({ x: 11, y: 32 }),
+			PercentToReal({ x: 11, y: 34.8 }),
 			playerNames.allied,
 		);
 		this.enemyArmyResume = new ArmyResume(
 			this.battlefield.enemyArmy,
-			PercentToReal({ x: 89, y: 32 }),
+			PercentToReal({ x: 89, y: 34.8 }),
 			playerNames.enemy,
 		);
 	}
@@ -89,13 +89,13 @@ export class Battle {
 			20,
 			this.alliedArmyResume.position,
 			this.alliedArmyResume.position.clone(),
-			PercentToReal({ x: -20, y: 32 }),
+			PercentToReal({ x: -20, y: 34.8 }),
 		);
 		const enemyArmyResumeAnimation = new TranslateAnimation(
 			20,
 			this.enemyArmyResume.position,
 			this.enemyArmyResume.position.clone(),
-			PercentToReal({ x: 120, y: 32 }),
+			PercentToReal({ x: 120, y: 34.8 }),
 			this.start.bind(this),
 		);
 		armyGridAnimation.startAnimation();

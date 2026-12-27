@@ -12,6 +12,7 @@ import { TagBadge } from "../traits/render/huds/tag-badge";
 import { drawOutlinedText, FamineColor } from "./battle/army-resume/pixel-meter";
 
 const INK = "#000000";
+const FIT = 0.94;
 const ALLIED = "#1d5fd1";
 const ENEMY = "#c62828";
 
@@ -66,7 +67,7 @@ const buffLegend: Legend[] = [
 export class TutorialPanelHud extends Derive(TDrawable, TRenderable) {
 	drawPriority = DrawPriority.Menu + 3;
 	position = PercentToReal({ x: 50, y: 50 });
-	// Almost the whole canvas, which is 100 x 61.25 screen units.
+	// Laid out on 96 x 58 units and drawn at FIT of that, so it fits the 100 x 56.25 units of the canvas.
 	width = 96;
 	height = 58;
 	title = "Build defense and offense, to protect your castle and destroy your opponent !";
@@ -75,7 +76,7 @@ export class TutorialPanelHud extends Derive(TDrawable, TRenderable) {
 	private unit = 1;
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number) {
-		this.unit = this.getCanvasSize(context, 1, 0, scale).width;
+		this.unit = this.getCanvasSize(context, 1, 0, scale).width * FIT;
 		const u = this.unit;
 		const center = this.getCanvasPosition(context, position);
 		// The scroll is drawn on a grid of art pixels, like the other scrolls: columns x rows of p canvas pixels.

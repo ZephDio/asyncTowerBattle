@@ -12,17 +12,17 @@ import { HudElementResources } from "../../../renderer/resources/hud-element.res
 
 export class HideHud extends Derive(
 	TCollider,
-	THitbox(new HitBox([[new Rectangle({ width: 18, height: 11 }), new GridPosition({ x: 0, y: 0 })]])),
+	THitbox(new HitBox([[new Rectangle({ width: 15.5, height: 9.5 }), new GridPosition({ x: 0, y: 0 })]])),
 	TDrawable,
 	TRenderable,
 ) {
 	constructor(
 		public hiddenState: { hidden: boolean },
-		public position: ScreenPosition = PercentToReal({ x: 10, y: 74 }),
+		public position: ScreenPosition = PercentToReal({ x: 10, y: 78.2 }),
 	) {
 		super({});
 	}
-	size = { width: 18, height: 11 };
+	size = { width: 15.5, height: 9.5 };
 	drawPriority = DrawPriority.HUD;
 	background = HudElementResources.startGame.image;
 

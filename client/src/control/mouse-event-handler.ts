@@ -88,7 +88,7 @@ export class MouseEventHandler {
 
 	pixelPositionToRelative(position: { x: number; y: number }) {
 		const origin = this.renderer.pageOrigin();
-		const { width, height } = this.renderer.canvas;
+		const { width, height } = this.renderer.pageSize();
 		const pixelPosition = {
 			x: position.x - origin.x,
 			y: position.y - origin.y,

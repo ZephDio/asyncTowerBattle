@@ -76,7 +76,7 @@ export class DebugBridge {
 	// Inverse of MouseEventHandler.pixelPositionToRelative: a game screen position to a page pixel.
 	screenToPage(position: { x: number; y: number }) {
 		const origin = this.renderer.pageOrigin();
-		const { width, height } = this.renderer.canvas;
+		const { width, height } = this.renderer.pageSize();
 		return {
 			x: round(origin.x + (position.x * width) / 100, 1),
 			y: round(origin.y + ((100 - position.y * proportion) * height) / 100, 1),
@@ -114,7 +114,7 @@ export class DebugBridge {
 
 	canvasRect(): Rect {
 		const origin = this.renderer.pageOrigin();
-		const { width, height } = this.renderer.canvas;
+		const { width, height } = this.renderer.pageSize();
 		return { x: origin.x, y: origin.y, width, height };
 	}
 

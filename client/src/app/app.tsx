@@ -9,6 +9,7 @@ import type { GameLink } from "../control/input-to-intent-translator";
 import { LoginScreen } from "./login-screen";
 import { playerSteps } from "./player-steps";
 import { MenuToggle, SideMenu } from "./side-menu";
+import { useFullscreen } from "./use-fullscreen";
 
 // "resuming" while the stored session is being checked, "choosing" while the login screen is up.
 export type Account =
@@ -24,6 +25,8 @@ const withoutSession: Account = DEBUG_BRIDGE ? { kind: "guest" } : { kind: "choo
 
 export function App() {
 	const [menuOpen, setMenuOpen] = useState(false);
+	// In fullscreen the game is the whole screen: the buttons and the menu over it are hidden.
+	const fullscreen = useFullscreen();
 	const closeMenu = useCallback(() => setMenuOpen(false), []);
 	const [account, setAccount] = useState<Account>(initialAccount);
 	const [game, setGame] = useState<GameLink | null>(null);
@@ -70,14 +73,15 @@ export function App() {
 
 	return (
 		<div className="h-screen w-screen overflow-hidden bg-black">
-			{/* The left padding keeps a strip for the menu toggle, so it never covers the canvas. */}
-			<div className="h-full py-[2vh] pr-[2vw] pl-20">
-				{/* Mounted from the start and never unmounted: the login screen covers it. */}
-				<GameCanvas onStart={setGame} />
-			</div>
-			<HelpButton game={game} />
-			<SideMenu open={menuOpen} onClose={closeMenu} account={account} onLogOut={logOut} />
-			<MenuToggle open={menuOpen} onToggle={() => setMenuOpen(!menuOpen)} />
+			{/* Mounted from the start and never unmounted: the login screen covers it. */}
+			<GameCanvas onStart={setGame} />
+			{!fullscreen && (
+				<>
+					<HelpButton game={game} />
+					<SideMenu open={menuOpen} onClose={closeMenu} account={account} onLogOut={logOut} />
+					<MenuToggle open={menuOpen} onToggle={() => setMenuOpen(!menuOpen)} />
+				</>
+			)}
 			{account.kind === "choosing" && (
 				<LoginScreen onSession={onSession} onGuest={() => setAccount({ kind: "guest" })} />
 			)}

@@ -23,7 +23,7 @@ import { TargetZone } from "../target-zone/target-zone";
 
 // The shop's army grid keeps its left edge where the first round's grid has it, so it grows to the right and up only.
 export const armyGridCenter = ({ width, height }: GridSize) => {
-	const anchor = PercentToReal({ x: 35, y: 28 });
+	const anchor = PercentToReal({ x: 35, y: 26.6 });
 	const first = armyGridSize(1);
 	const left = anchor.x - (first.width * fitCellSize(first.height)) / 2;
 	return new ScreenPosition({ x: left + (width * fitCellSize(height)) / 2, y: anchor.y });

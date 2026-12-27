@@ -9,8 +9,8 @@ import { MAX_LIVES, MAX_ROUNDS } from "../game-rules";
 export type RunResult = { life: number; wins: number; round: number };
 
 // Screen units. The scroll hangs behind the army grid, which is centered on it.
-export const SCROLL_CENTER = new ScreenPosition({ x: 50, y: 30.6 });
-const SCROLL = { width: 80, height: 57 };
+export const SCROLL_CENTER = new ScreenPosition({ x: 50, y: 28.1 });
+const SCROLL = { width: 80, height: 54.5 };
 const INK = "#161c2e";
 
 // The big parchment of the end of a run: lives, wins and round on top, with room under them for the army's board.

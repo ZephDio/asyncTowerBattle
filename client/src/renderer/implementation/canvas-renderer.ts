@@ -3,7 +3,11 @@ import { Cell, ScreenPosition } from "../../shared/position";
 import { Size } from "../../shared/size";
 import { Renderer } from "../renderer";
 
-export const proportion = 16 / 9.8;
+export const proportion = 16 / 9;
+
+// The canvas backing store is never wider than this, however large or dense the screen: past it the browser scales
+// the canvas up, as a 4K screen would otherwise redraw four times the pixels every frame.
+export const MAX_RENDER_WIDTH = 2560;
 
 export const PercentToReal = (position: { x: number; y: number }) => {
 	return new ScreenPosition({
@@ -75,8 +79,8 @@ export class CanvasRenderer implements Renderer {
 		const render = async () => {
 			if (this.stopped) return;
 			const before = new Date();
-			this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
 			this.sizeGame();
+			this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
 			await this.draw();
 			if (this.stopped) return;
 			const after = new Date();
@@ -95,14 +99,29 @@ export class CanvasRenderer implements Renderer {
 		return { x: left, y: top };
 	}
 
+	// The canvas's size in page (CSS) pixels, which is not its backing store's size on a dense or very large screen.
+	pageSize() {
+		const { width, height } = this.canvas.getBoundingClientRect();
+		return { width, height };
+	}
+
+	// The largest 16:9 canvas the container holds, centered by the container: the whole window when it is 16:9. Its
+	// backing store follows the screen's pixel density up to MAX_RENDER_WIDTH, and the context starts every frame from
+	// its default state, as resizing the canvas used to reset it.
 	sizeGame() {
-		const { width, height } = this.container.getBoundingClientRect();
-		if (width > height * proportion) {
-			this.canvas.height = height;
-			this.canvas.width = height * proportion;
-			return;
-		}
-		this.canvas.width = width;
-		this.canvas.height = width / proportion;
+		const box = this.container.getBoundingClientRect();
+		const pageWidth = Math.max(1, Math.floor(Math.min(box.width, box.height * proportion)));
+		const pageHeight = Math.max(1, Math.round(pageWidth / proportion));
+		const density = Math.min(window.devicePixelRatio || 1, MAX_RENDER_WIDTH / pageWidth);
+		const width = Math.max(1, Math.round(pageWidth * density));
+		const height = Math.max(1, Math.round(width / proportion));
+		const { style } = this.canvas;
+		const cssWidth = `${pageWidth}px`;
+		const cssHeight = `${pageHeight}px`;
+		if (style.width !== cssWidth) style.width = cssWidth;
+		if (style.height !== cssHeight) style.height = cssHeight;
+		if (this.canvas.width !== width) this.canvas.width = width;
+		if (this.canvas.height !== height) this.canvas.height = height;
+		this.context.reset();
 	}
 }

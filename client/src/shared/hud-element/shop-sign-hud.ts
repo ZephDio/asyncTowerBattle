@@ -7,7 +7,7 @@ import { drawWoodSign } from "../traits/render/wood-sign";
 
 export class ShopSignHud extends Derive(TDrawable, TRenderable) {
 	drawPriority = DrawPriority.HUD;
-	position = new ScreenPosition({ x: 10, y: 57.4 });
+	position = new ScreenPosition({ x: 10, y: 52.8 });
 
 	readonly size = { width: 9, height: 4.5 };
 
