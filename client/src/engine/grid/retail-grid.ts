@@ -17,16 +17,16 @@ const FIELD_TRIM = { left: 0.06, right: 0.06, top: -0.15, bottom: -0.3 };
 // The price sign of each offer, in cells around its slot's center (x right, y down): what a building site must not
 // spread over.
 const SIGN = { halfWidth: 0.55, top: 0.58, bottom: 1.15 };
-// Cells the top row of offers stands higher than its cells, so a two-cell-tall offer in the bottom row, the
-// Lighthouse's marker included, stays clear of the price signs above it, which stand in front of their sites.
-const TOP_ROW_LIFT = 0.35;
+// Cells each row of offers stands higher than the one below it, over its cell's place, so a tall offer clears the price
+// signs above it, which stand in front of their sites.
+const ROW_SPREAD = 0.5;
 // Art pixels per cell of the fence and the building sites, as on the grass.
 const ART_PIXELS_PER_CELL = 48;
 // The most room an offer takes around its slot's center, in cells, so it stays clear of the other slots, their price
 // signs and the fence. An offer whose footprint is bigger is drawn smaller, with its site, to fit SHRUNK_BOX: a little
 // less, so two shrunk neighbors keep some grass between them.
 const OFFER_BOX = { width: 2, height: 2 };
-const SHRUNK_BOX = { width: 1.8, height: 1.8 };
+const SHRUNK_BOX = { width: 2.4, height: 2.4 };
 
 // The bounding box of a footprint, in cells.
 function extent(cells: Cell[]) {
@@ -52,10 +52,10 @@ export class RetailGrid extends Derive(TRenderable, TGrid, TGridDrawable) {
 	constructor(
 		// The cells where the shop lays its offers: each one keeps its building site, even once sold.
 		public slots: Cell[],
-		screenPosition = new ScreenPosition({ x: 82.5, y: 22.5 }),
+		screenPosition = new ScreenPosition({ x: 84, y: 22.7 }),
 		width: number = 6,
-		height: number = 7,
-		cellSize: number = 5.3,
+		height: number = 8,
+		cellSize: number = 4.7,
 	) {
 		super({ width, height, cellSize, position: screenPosition });
 	}
@@ -64,10 +64,9 @@ export class RetailGrid extends Derive(TRenderable, TGrid, TGridDrawable) {
 	// next draw.
 	private sites = new Map<string, Site>();
 
-	// The top row stands TOP_ROW_LIFT higher: every offer, sign and site is placed from here.
+	// Each row stands ROW_SPREAD higher than the one below: every offer, sign and site is placed from here.
 	override cellToGrid(cell: Cell) {
-		const top = Math.max(...this.slots.map((slot) => slot.y));
-		const lift = cell.y >= top ? TOP_ROW_LIFT : 0;
+		const lift = ROW_SPREAD * new Set(this.slots.map((slot) => slot.y).filter((y) => y < cell.y)).size;
 		return new GridPosition({
 			x: (cell.x + 0.5) * STANDARD_CELL_SIZE,
 			y: (cell.y + 0.5 + lift) * STANDARD_CELL_SIZE,
