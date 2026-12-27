@@ -7,6 +7,7 @@ import { ScreenPosition } from "../position";
 import { TCollider } from "../traits/engine/core/TCollider";
 import { THitbox } from "../traits/engine/core/THitbox";
 import { Science } from "../traits/engine/science";
+import { DEV_SCIENCES } from "../dev-start";
 import { TDrawable } from "../traits/render/drawable";
 import { DrawPriority } from "../traits/render/image-drawable";
 import { TRenderable } from "../traits/render/renderable";
@@ -28,12 +29,17 @@ const FULL_LENGTH = 5;
 const ZIGZAG = 6 * PIXEL;
 
 // The seals of the sciences an army holds. In battle they hang on a ribbon beside each army's banner, top to bottom; in
-// the shop ("grid" layout) they sit in two columns on the army banner, under the gold purse. Hovering a seal opens its
+// the shop ("grid" layout) they stack on the army banner under the gold purse, up to 15, in quincunx: rows of three
+// seals and rows of two between them. Hovering a seal opens its
 // science's scroll (see SciencePanel), clicking it keeps the scroll open. Nothing is drawn when the army holds no
 // science.
-// Seals in two columns, in screen units: their size and the gap between them.
-const GRID_STAMP = 3;
-const GRID_GAP = 0.5;
+// Seals in quincunx, in screen units at the banner's full scale: their size, and the distance between two seals of a
+// row and between two rows.
+const GRID_STAMP = 2.3;
+const GRID_PITCH_X = 2.5;
+const GRID_PITCH_Y = 2.1;
+// Seals in a row of three, then in a row of two.
+const ROW_SIZES = [3, 2];
 
 export class ScienceHud extends Derive(
 	TCollider,
@@ -47,7 +53,8 @@ export class ScienceHud extends Derive(
 	private top: number;
 	private readonly grid: boolean;
 	private readonly stamp: number;
-	private readonly gap: number;
+	// Where each seal of the grid layout is, from the middle of the top of the grid.
+	private readonly slots: { x: number; y: number }[] = [];
 
 	// `anchor` is the middle of the top, where the ribbon hangs from or the grid of seals starts.
 	constructor(
@@ -60,12 +67,30 @@ export class ScienceHud extends Derive(
 	) {
 		super({});
 		this.grid = layout === "grid";
-		this.gap = GRID_GAP * scale;
 		this.stamp = this.grid ? GRID_STAMP * scale : STAMP;
 		this.sciences = Object.values(Science).filter((science) => army.sciences.has(science));
+		// TEMPORARY: `?devs` shows 15 seals, the real sciences repeated, to try the layout at its fullest.
+		if (this.grid && DEV_SCIENCES && this.sciences.length > 0) {
+			const real = this.sciences;
+			this.sciences = Array.from({ length: 15 }, (_, index) => real[index % real.length]!);
+		}
 		this.top = anchor.y;
+		let rows = 0;
+		for (let placed = 0; placed < this.seals; rows++) {
+			const inRow = Math.min(ROW_SIZES[rows % ROW_SIZES.length]!, this.seals - placed);
+			for (let column = 0; column < inRow; column++) {
+				this.slots.push({
+					x: (column - (inRow - 1) / 2) * GRID_PITCH_X * scale,
+					y: (rows * GRID_PITCH_Y + GRID_STAMP / 2) * scale,
+				});
+			}
+			placed += inRow;
+		}
 		const size = this.grid
-			? { width: 2 * this.stamp + this.gap, height: Math.ceil(this.seals / 2) * (this.stamp + this.gap) }
+			? {
+					width: (ROW_SIZES[0]! - 1) * GRID_PITCH_X * scale + this.stamp,
+					height: ((rows - 1) * GRID_PITCH_Y + GRID_STAMP) * scale,
+				}
 			: { width: WIDTH, height: TOP + this.segments * SEGMENT + TAIL };
 		this.position = new ScreenPosition({ x: anchor.x, y: this.top - size.height / 2 });
 		this.hitbox = new HitBox([[new Rectangle(size), new ScreenPosition({ x: 0, y: 0 })]]);
@@ -87,11 +112,8 @@ export class ScienceHud extends Derive(
 	// The center of the seal of the science at `index`.
 	private sealCenter(index: number) {
 		if (this.grid) {
-			const step = this.stamp + this.gap;
-			return new ScreenPosition({
-				x: this.position.x + ((index % 2) - 0.5) * step,
-				y: this.top - (Math.floor(index / 2) + 0.5) * step,
-			});
+			const slot = this.slots[index]!;
+			return new ScreenPosition({ x: this.position.x + slot.x, y: this.top - slot.y });
 		}
 		const zigzag = this.spacing < STAMP ? (index % 2 === 0 ? -ZIGZAG : ZIGZAG) : 0;
 		return new ScreenPosition({ x: this.position.x + zigzag, y: this.top - TOP - (index + 0.5) * this.spacing });
