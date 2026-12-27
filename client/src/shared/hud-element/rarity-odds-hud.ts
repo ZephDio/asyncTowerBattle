@@ -19,20 +19,26 @@ const OUTLINE = "#1d1d1c";
 const PANEL_FILL = "#3b2a22";
 const PANEL_RIM = "#c8955a";
 const TEXT = "#fff4dc";
+// The left edge of the shop panel (its fence), in screen units.
+const SHOP_PANEL_LEFT = 65.3;
 
 // The shop's chance, in percent, to offer each rarity this round: a badge per rarity on a rounded wooden panel,
-// beside the hovered shop sign. A rarity the shop can't offer yet is dimmed.
+// to the left of the shop panel, over everything else, when the shop sign is hovered. A rarity the shop can't offer
+// yet is dimmed.
 export class RarityOddsHud extends Derive(TDrawable, TRenderable) {
-	drawPriority = DrawPriority.HUD;
+	drawPriority = DrawPriority.HoverHUD;
 	position: ScreenPosition;
 	size = { width: 19, height: 7 };
 	badgeSize = 2.7;
 	badgeSpacing = 3.1;
 
-	constructor(public odds: RarityOdds, sign: ShopSignHud) {
+	constructor(
+		public odds: RarityOdds,
+		sign: ShopSignHud,
+	) {
 		super({});
 		this.position = new ScreenPosition({
-			x: sign.position.x + sign.size.width / 2 + 1.6 + this.size.width / 2,
+			x: SHOP_PANEL_LEFT - 1.2 - this.size.width / 2,
 			y: sign.position.y - 0.5,
 		});
 	}

@@ -2,7 +2,7 @@ import { GameWrapper } from "../../engine/wrap";
 import { Cell, ScreenPosition } from "../../shared/position";
 import { Size } from "../../shared/size";
 import { Renderer } from "../renderer";
-import { paintLandscape } from "./landscape";
+import { GROUND_EXTRA, LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, paintLandscape } from "./landscape";
 
 export const proportion = 16 / 9;
 // The screen's height in units (a hundredth of its width, y going up from the bottom).
@@ -11,6 +11,9 @@ export const SCREEN_HEIGHT = 100 / proportion;
 // The canvas backing store is never wider than this, however large or dense the screen: past it the browser scales
 // the canvas up, as a 4K screen would otherwise redraw four times the pixels every frame.
 export const MAX_RENDER_WIDTH = 2560;
+
+// How long the backdrop takes to scroll between the shop's view and the battle's.
+const BACKDROP_SCROLL_MS = 700;
 
 export const PercentToReal = (position: { x: number; y: number }) => {
 	return new ScreenPosition({
@@ -74,10 +77,40 @@ export class CanvasRenderer implements Renderer {
 	// The landscape, painted once in a small canvas and scaled up with hard pixels.
 	private landscape: HTMLCanvasElement | null = null;
 
+	// The landscape row at the top of the screen: 0 in the shop, GROUND_EXTRA in battle, eased between the two.
+	private scroll = { from: 0, to: 0, start: 0 };
+
+	private landscapeTop(now: number) {
+		const scene = this.gameWrap.backdropScene();
+		const target = scene === "battle" ? GROUND_EXTRA : 0;
+		if (target !== this.scroll.to) {
+			this.scroll = { from: this.landscapeTopAt(now), to: target, start: now };
+		}
+		return Math.round(this.landscapeTopAt(now));
+	}
+
+	private landscapeTopAt(now: number) {
+		const { from, to, start } = this.scroll;
+		const progress = Math.min(1, Math.max(0, (now - start) / BACKDROP_SCROLL_MS));
+		const eased = progress * progress * (3 - 2 * progress);
+		return from + (to - from) * eased;
+	}
+
 	drawBackGround() {
 		this.landscape ??= paintLandscape();
 		this.context.imageSmoothingEnabled = false;
-		this.context.drawImage(this.landscape, 0, 0, this.canvas.width, this.canvas.height);
+		const top = this.landscapeTop(performance.now());
+		this.context.drawImage(
+			this.landscape,
+			0,
+			top,
+			LANDSCAPE_WIDTH,
+			LANDSCAPE_HEIGHT,
+			0,
+			0,
+			this.canvas.width,
+			this.canvas.height,
+		);
 	}
 
 	// Ends the draw loop; a frame already waiting does not draw again.
