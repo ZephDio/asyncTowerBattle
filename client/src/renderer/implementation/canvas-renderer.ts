@@ -2,6 +2,7 @@ import { GameWrapper } from "../../engine/wrap";
 import { Cell, ScreenPosition } from "../../shared/position";
 import { Size } from "../../shared/size";
 import { Renderer } from "../renderer";
+import { paintLandscape } from "./landscape";
 
 export const proportion = 16 / 9;
 // The screen's height in units (a hundredth of its width, y going up from the bottom).
@@ -70,9 +71,13 @@ export class CanvasRenderer implements Renderer {
 			.map((drawable) => drawable.render(this.context));
 	}
 
+	// The landscape, painted once in a small canvas and scaled up with hard pixels.
+	private landscape: HTMLCanvasElement | null = null;
+
 	drawBackGround() {
-		this.context.fillStyle = "#A65";
-		this.context.fillRect(0, 0, this.canvas.width, this.canvas.height);
+		this.landscape ??= paintLandscape();
+		this.context.imageSmoothingEnabled = false;
+		this.context.drawImage(this.landscape, 0, 0, this.canvas.width, this.canvas.height);
 	}
 
 	// Ends the draw loop; a frame already waiting does not draw again.
