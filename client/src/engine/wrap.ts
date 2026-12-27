@@ -109,6 +109,12 @@ export class GameWrapper {
 		for (const listener of [...this.tutorialListeners]) listener(this.tutorial !== null);
 	}
 
+	// Which landscape view the screen wants behind it: the battle's tall grid asks for the horizon above the screen.
+	backdropScene(): "shop" | "battle" {
+		const game = this.state === "game" ? this.game : null;
+		return game && (game.battle || game.battleSummary) ? "battle" : "shop";
+	}
+
 	getRenderState() {
 		const state = this.phaseRenderState();
 		if (!this.tutorial) return state;

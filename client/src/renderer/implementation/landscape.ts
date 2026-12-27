@@ -1,9 +1,16 @@
 // The backdrop of every screen: a pixel art landscape, a sky over a horizon with far mountains, a castle, a forest and
 // a river, over a meadow. It is drawn once, in a small canvas, and scaled up without smoothing so its pixels stay hard.
 // The same seed always gives the same landscape.
+//
+// The canvas is taller than one screen: GROUND_EXTRA more rows of meadow sit under the first screen. The shop shows
+// the landscape from its first row (a high horizon over the meadow where its grids stand); the battle's tall grid
+// is a view from above that starts at the top of the screen, so it shows the landscape GROUND_EXTRA rows lower, the
+// horizon above the screen and the grid entirely on the meadow. The renderer scrolls between the two.
 
 export const LANDSCAPE_WIDTH = 400;
 export const LANDSCAPE_HEIGHT = 225;
+export const GROUND_EXTRA = 56;
+export const LANDSCAPE_FULL_HEIGHT = LANDSCAPE_HEIGHT + GROUND_EXTRA;
 // The horizon, from the top.
 const HORIZON = 50;
 
@@ -172,7 +179,7 @@ function smallTower(pixels: Pixels, x: number, ground: number) {
 	pixels.rect(x, ground - 14, 6, 14, STONE.body);
 	pixels.rect(x, ground - 14, 1, 14, STONE.light);
 	pixels.rect(x + 5, ground - 14, 1, 14, STONE.shade);
-	for (let r = 0; r < 4; r++) pixels.rect(x - 1 + r, ground - 18 + r, 8 - 2 * r, 1, STONE.roof);
+	for (let r = 0; r < 4; r++) pixels.rect(x - 1 + r, ground - 15 - r, 8 - 2 * r, 1, STONE.roof);
 	pixels.rect(x + 2, ground - 9, 1, 2, STONE.window);
 }
 
@@ -198,8 +205,9 @@ function windmill(pixels: Pixels, x: number, ground: number) {
 }
 
 function meadow(pixels: Pixels, random: () => number) {
-	const { width, height } = pixels;
-	for (let y = HORIZON; y < height; y++) {
+	const { width } = pixels;
+	const height = LANDSCAPE_HEIGHT;
+	for (let y = HORIZON; y < pixels.height; y++) {
 		const depth = (y - HORIZON) / (height - HORIZON);
 		for (let x = 0; x < width; x++) {
 			// Far rows are paler; broad bands of a darker green, and a light dither between them.
@@ -246,7 +254,8 @@ function meadow(pixels: Pixels, random: () => number) {
 
 // Bushes and stones dotted over the meadow, a little bigger toward the viewer.
 function props(pixels: Pixels, random: () => number) {
-	const { width, height } = pixels;
+	const { width } = pixels;
+	const height = LANDSCAPE_HEIGHT;
 	for (let i = 0; i < 26; i++) {
 		const y = HORIZON + 8 + Math.floor(random() * (height - HORIZON - 12));
 		const x = Math.floor(random() * width);
@@ -288,7 +297,10 @@ const RIVER_COURSE: [number, number, number][] = [
 	[32, 194, 14],
 	[60, 219, 18],
 	[86, 237, 24],
-	[100, 245, 28],
+	[84, 247, 24],
+	[66, 262, 22],
+	[44, 277, 22],
+	[22, 294, 24],
 ];
 
 // A Catmull-Rom curve through the course, sampled finely.
@@ -310,7 +322,7 @@ function riverSamples() {
 	return samples;
 }
 
-function river(pixels: Pixels, random: () => number) {
+function river(pixels: Pixels, first: () => number) {
 	const { width, height } = pixels;
 	const water = new Uint8Array(width * height);
 	for (const { x, y, half } of riverSamples()) {
@@ -323,7 +335,10 @@ function river(pixels: Pixels, random: () => number) {
 		}
 	}
 	const isWater = (x: number, y: number) => x >= 0 && x < width && y >= 0 && y < height && water[y * width + x] === 1;
+	// The rows under the first screen draw from their own random, so the first screen is the same with or without them.
+	const lower = seeded(5);
 	for (let y = HORIZON; y < height; y++) {
+		const random = y < LANDSCAPE_HEIGHT ? first : lower;
 		for (let x = 0; x < width; x++) {
 			if (!isWater(x, y)) continue;
 			const edgeLeft = !isWater(x - 1, y);
@@ -376,7 +391,7 @@ function lily(pixels: Pixels, x: number, y: number, flower: boolean) {
 
 // Stones, reeds and lily pads along the river: the banks are read from its course.
 function riverside(pixels: Pixels, random: () => number) {
-	const samples = riverSamples().filter((sample) => sample.y > HORIZON + 6 && sample.y < pixels.height - 3);
+	const samples = riverSamples().filter((sample) => sample.y > HORIZON + 6 && sample.y < LANDSCAPE_HEIGHT - 3);
 	samples.forEach((sample, index) => {
 		if (index % 11 === 0 && random() < 0.8) {
 			const side = random() < 0.5 ? -1 : 1;
@@ -437,6 +452,62 @@ function dock(pixels: Pixels, random: () => number, y: number) {
 	stone(pixels, bank + 8, y + 1, 3);
 }
 
+// The meadow under the first screen, seen only in battle: the same patches, tufts, flowers, bushes and stones, drawn
+// from their own random, with the river running on.
+function lowerMeadow(pixels: Pixels) {
+	const random = seeded(11);
+	const { width, height } = pixels;
+	const rows = height - LANDSCAPE_HEIGHT;
+	for (let patch = 0; patch < 24; patch++) {
+		const cx = Math.floor(random() * width);
+		const cy = LANDSCAPE_HEIGHT + Math.floor(random() * rows);
+		const radius = 3 + Math.floor(random() * 6);
+		const color = random() < 0.5 ? GRASS.light : GRASS.dark;
+		for (let j = -radius / 2; j <= radius / 2; j++) {
+			for (let i = -radius; i <= radius; i++) {
+				if ((i * i) / (radius * radius) + (j * j) / ((radius * radius) / 4) <= 1 && (i + j) % 4 !== 0) {
+					pixels.set(cx + i, cy + j, color);
+				}
+			}
+		}
+	}
+	for (let i = 0; i < 52; i++) {
+		const y = LANDSCAPE_HEIGHT + Math.floor(random() * rows);
+		const x = Math.floor(random() * width);
+		for (let k = 0; k <= 4; k++) {
+			pixels.set(x - k, y - k, GRASS.tuft);
+			pixels.set(x + k, y - k, GRASS.tuft);
+		}
+		pixels.set(x, y, GRASS.tuft);
+	}
+	const petals = ["#fff4dc", "#ffd23f", "#f08ab4", "#b79cf0"];
+	for (let i = 0; i < 20; i++) {
+		pixels.set(
+			Math.floor(random() * width),
+			LANDSCAPE_HEIGHT + Math.floor(random() * rows),
+			petals[Math.floor(random() * petals.length)]!,
+		);
+	}
+	for (let i = 0; i < 9; i++) {
+		const y = LANDSCAPE_HEIGHT + 6 + Math.floor(random() * (rows - 8));
+		const x = Math.floor(random() * width);
+		for (let k = -5; k <= 5; k++) pixels.set(x + k, y + 1, GRASS.dark);
+		for (let j = -4; j <= 0; j++) {
+			for (let k = -4; k <= 4; k++) {
+				if (k * k + j * j > 16) continue;
+				pixels.set(x + k, y + j, j < -2 && k < 1 ? FOREST[2]! : k + j > 2 ? FOREST[1]! : FOREST[0]!);
+			}
+		}
+	}
+	for (let i = 0; i < 5; i++) {
+		const y = LANDSCAPE_HEIGHT + 6 + Math.floor(random() * (rows - 8));
+		const x = Math.floor(random() * width);
+		pixels.rect(x, y, 4, 2, "#9aa5b8");
+		pixels.rect(x, y, 3, 1, "#c4ccd8");
+		pixels.rect(x + 1, y + 2, 4, 1, GRASS.dark);
+	}
+}
+
 function bird(pixels: Pixels, x: number, y: number) {
 	pixels.set(x, y, "#2b3d63");
 	pixels.set(x + 1, y + 1, "#2b3d63");
@@ -447,7 +518,7 @@ function bird(pixels: Pixels, x: number, y: number) {
 
 export function paintLandscape(seed = 7): HTMLCanvasElement {
 	const random = seeded(seed);
-	const pixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT);
+	const pixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_FULL_HEIGHT);
 	drawSky(pixels);
 	cloud(pixels, 40, 10, 22);
 	cloud(pixels, 150, 24, 14);
@@ -489,6 +560,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 	smallTower(pixels, 56, HORIZON - 1);
 	windmill(pixels, 372, HORIZON - 1);
 	props(pixels, random);
+	lowerMeadow(pixels);
 	river(pixels, random);
 	riverside(pixels, random);
 	dock(pixels, random, 213);
