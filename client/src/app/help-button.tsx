@@ -7,6 +7,8 @@ import type { GameLink } from "../control/input-to-intent-translator";
 export function HelpButton({ game }: { game: GameLink | null }) {
 	const [pinned, setPinned] = useState(false);
 	useEffect(() => game?.onTutorialChange((open) => open || setPinned(false)), [game]);
+	// Hidden while the page is fullscreen: the tutorial the hovered or pinned button opened closes with it.
+	useEffect(() => () => game?.send({ intent: "close-tutorial" }), [game]);
 	const send = (open: boolean) => game?.send({ intent: open ? "open-tutorial" : "close-tutorial" });
 	return (
 		<button

@@ -37,6 +37,7 @@ import { ReservedSignHud } from "../../shared/hud-element/entity-hud/reserved-si
 // How far the reserve's wood frame stands from its grid's top (with the sign) and sides, in screen units.
 const RESERVE_FRAME_TOP = 4.8;
 const RESERVE_OPEN_MS = 180;
+const RESERVE_USABLE_UNROLL = 0.85;
 // The path tiles a growth gives are shown this big (sprite scale) and this long before they go to the reserve.
 const GRANTED_SCALE = 3.4;
 const GRANTED_HOLD_MS = 650;
@@ -195,12 +196,11 @@ export class ShopPhase {
 
 	// Called with every mouse event: the reserve opens over its tab and stays open over its panel.
 	updateReserve(position: ScreenPosition, eventType: MouseEventType) {
+		if (eventType === "up") this.reserveShown = false;
 		this.reserveOpen =
 			this.reserveShown || this.reserveTab.contains(position) || (this.reserveOpen && this.overReservePanel(position));
-		if (eventType === "up") this.reserveShown = false;
 	}
 
-	// Pieces a drop sends to the reserve fly to its tab one after the other, and the tab shakes as each lands.
 	// Where each piece stands now, to read before it is moved.
 	private captureTosses(elements: AnyRecruit[], grid: ImplementsTrait<typeof TGrid>) {
 		return elements.filter(canToss).map((piece) => ({
@@ -210,6 +210,7 @@ export class ShopPhase {
 		}));
 	}
 
+	// Pieces a drop sends to the reserve fly to its tab one after the other, and the tab shakes as each lands.
 	private startTosses(captured: ReturnType<ShopPhase["captureTosses"]>) {
 		const now = performance.now();
 		captured.forEach(({ piece, position, scale }, index) => {
@@ -258,10 +259,18 @@ export class ShopPhase {
 	showReserve() {
 		this.reserveShown = true;
 		this.reserveOpen = true;
+		this.reserveUnroll = 1;
 	}
 
+	// The open reserve covers what is under it, frame included: a point over its panel is its cell or nothing. It only
+	// takes input once it has mostly unrolled, so it is hit where it is drawn.
 	determineGrid(position: ScreenPosition) {
-		const grids = [...(this.reserveOpen ? [this.army.inventory] : []), this.army.grid, this.retail.grid];
+		if (this.reserveOpen && this.overReservePanel(position)) {
+			const inventory = this.army.inventory;
+			const usable = this.reserveUnroll >= RESERVE_USABLE_UNROLL;
+			return usable && inventory.gridPositionToCell(inventory.screenToGridPosition(position)) ? inventory : undefined;
+		}
+		const grids = [this.army.grid, this.retail.grid];
 		for (const grid of grids) {
 			const gridPosition = grid.screenToGridPosition(position);
 			const cell = grid.gridPositionToCell(gridPosition);

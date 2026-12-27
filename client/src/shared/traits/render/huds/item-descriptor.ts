@@ -110,7 +110,7 @@ const STAMP_SIZE = 19;
 // stands in the top right corner, over the shop, for what the player has (army, reserve, castle, battle), and left
 // of the shop, between the army grid and the shop sign, for an offer of the shop.
 const SCROLL_WIDTH = 25;
-const SCROLL_HEIGHT = 28;
+const SCROLL_HEIGHT = 31.2;
 const SCROLL_RIGHT = 98.5;
 export const SHOP_OFFER_SCROLL_RIGHT = 64.5;
 const SCROLL_TOP = 3.5;

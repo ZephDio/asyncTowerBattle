@@ -3,6 +3,8 @@ import { ArmyGrid } from "./grid";
 // A new row or column pops in this long, and the next one starts this long after it.
 const POP_MS = 340;
 const STAGGER_MS = 80;
+// A growth whose slide never reached its end (so never started) gives up after this long, so the shop is not blocked.
+const GIVE_UP_MS = 4000;
 
 export type GridShape = { width: number; height: number; cellSize: number };
 
@@ -20,6 +22,7 @@ type Pass = (context: CanvasRenderingContext2D) => void;
 // or column once it has started.
 export class GridGrowth {
 	private startedAt: number | null = null;
+	private readonly createdAt = performance.now();
 	private slide = 0;
 
 	constructor(
@@ -38,7 +41,7 @@ export class GridGrowth {
 		this.startedAt = now;
 	}
 
-	// New columns from left to right, then the new rows from the top.
+	// New columns from left to right, then the new rows from the top of the new rows down.
 	private get strips() {
 		const { before, grid } = this;
 		const columns = Array.from({ length: Math.max(0, grid.width - before.width) }, (_, i) => ({
@@ -53,7 +56,7 @@ export class GridGrowth {
 	}
 
 	isOver(now = performance.now()) {
-		if (this.startedAt === null) return false;
+		if (this.startedAt === null) return now - this.createdAt >= GIVE_UP_MS;
 		return now - this.startedAt >= Math.max(0, this.strips.length - 1) * STAGGER_MS + POP_MS;
 	}
 
