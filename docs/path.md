@@ -27,6 +27,10 @@ The path starts on the door tile, entering from above. From each tile it leaves 
 
 Units only walk complete paths. `Army.path` throws on an incomplete one and `Army.isPathValid()` returns `null`.
 
+## Start of a run
+
+A run does not start on the same path: `startPathTiles(runSeed)` (`engine/path/army/start-path.ts`) draws a random walk from the door to the castle end on the 8x6 starting grid, seeded with `runRandom(runSeed, "start-path")`, so a resumed or reproduced run has the same one. It always has exactly 18 tiles (as the fixed `PathFactory.default`), never uses a cell twice and never touches itself, so each tile keeps two neighbors. The round 1 trees and rocks are drawn after it, on the cells it leaves free. Offline opponents (`local-match-maker.ts`) keep their fixed paths, and `ArmyFactory.default(faction)` without a seed keeps `PathFactory.default` for tests.
+
 ## Right-click in the shop
 
 Right-click on a path tile in the army grid. While holding a piece, right-click still rotates it instead.

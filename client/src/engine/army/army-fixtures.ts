@@ -6,6 +6,7 @@ import { armyGridSize } from "../grid/grid-sizes";
 import { Inventory } from "../grid/inventory/unit-inventory";
 import { Faction } from "../menu/main-menu";
 import { PathFactory, PathFixture } from "../path/army/path-fixtures";
+import { startPathTiles } from "../path/army/start-path";
 import { TotemBuilder } from "../constructs/totem/recruit/totem-fixtures";
 import { TowerBlueprintFixtures } from "../constructs/tower/blueprint/tower-fixtures";
 import { AnyTower } from "../constructs/tower/recruit/tower";
@@ -62,11 +63,12 @@ export class ArmyFixture {
 }
 
 export class ArmyFactory {
-	static default(classe: Faction) {
+	// With a run seed the path is drawn from it (`startPathTiles`), otherwise it is the fixed one.
+	static default(classe: Faction, runSeed?: number) {
 		if (classe === Faction.Dwarf) {
 			const grid = ArmyGrid.sized(armyGridSize(1));
 			const castle = CastleFactory.defaultDwarf;
-			const tiles = PathFactory.default;
+			const tiles = runSeed === undefined ? PathFactory.default : startPathTiles(runSeed);
 			const unitInventory = new Inventory();
 			[castle, ...tiles].map((e) => grid.setElement(e));
 			return new Army(grid, unitInventory, new DwarfBlueprint({}));
@@ -74,7 +76,7 @@ export class ArmyFactory {
 		if (classe === Faction.Elf) {
 			const grid = ArmyGrid.sized(armyGridSize(1));
 			const castle = CastleFactory.defaultElf;
-			const tiles = PathFactory.default;
+			const tiles = runSeed === undefined ? PathFactory.default : startPathTiles(runSeed);
 			const unitInventory = new Inventory();
 			[castle, ...tiles].map((e) => grid.setElement(e));
 			return new Army(grid, unitInventory, new ElfBlueprint({}));
