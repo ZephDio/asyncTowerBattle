@@ -26,6 +26,9 @@ import { RestoredGame, SavedGame, restoreGame, serializeGame } from "./saved-gam
 import { RunResume } from "./run-resume/run-resume";
 import { STARTING_LIVES, isRunOver } from "./game-rules";
 
+// How many ticks (31 ms each) the grid takes to slide back to its place after a battle.
+const SLIDE_TICKS = 20;
+
 export class Game {
 	army: Army;
 	battle = null as null | Battle;
@@ -140,7 +143,7 @@ export class Game {
 			this.shop?.growGrid(growth);
 		}
 		const animation = new TranslateAnimation(
-			20,
+			SLIDE_TICKS,
 			grid.centerPosition,
 			armyGridCenter(grid),
 			from,
@@ -148,7 +151,10 @@ export class Game {
 				grid.updateCornerPosition();
 				growth?.start();
 			},
-			() => grid.updateCornerPosition(),
+			(_, time) => {
+				grid.updateCornerPosition();
+				growth?.setSlide(time / SLIDE_TICKS);
+			},
 		);
 		animation.startAnimation();
 	}

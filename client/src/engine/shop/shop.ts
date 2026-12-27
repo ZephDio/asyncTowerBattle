@@ -98,6 +98,13 @@ export class ShopPhase {
 		return this.growth !== null && !this.growth.isOver();
 	}
 
+	// The army grid, drawn once, or in several passes while it grows.
+	private armyGridPasses(network = this.army.pathNetwork) {
+		const entry = { grid: this.army.grid, drawables: [this.getPathPreview(network)] };
+		if (!this.growth) return [entry];
+		return this.growth.passes().map((transform) => ({ ...entry, transform }));
+	}
+
 	// How far the reserve panel has unrolled from its tab, 0 (closed) to 1 (open), following `reserveOpen`.
 	private reserveUnroll = 0;
 	private reserveUnrollAt = performance.now();
@@ -251,11 +258,7 @@ export class ShopPhase {
 		return {
 			backdrops: [],
 			grids: [
-				{
-					grid: this.army.grid,
-					drawables: [this.getPathPreview(network)],
-					transform: this.growth?.transform(),
-				},
+				...this.armyGridPasses(network),
 				{
 					grid: this.retail.grid,
 					drawables: [
