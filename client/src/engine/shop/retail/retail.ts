@@ -19,11 +19,11 @@ export class Retail extends Derive(
 ) {
 	slots: Cell[] = [
 		new Cell({ x: 1, y: 5 }),
-		new Cell({ x: 4, y: 5 }),
+		new Cell({ x: 5, y: 5 }),
 		new Cell({ x: 1, y: 3 }),
-		new Cell({ x: 4, y: 3 }),
+		new Cell({ x: 5, y: 3 }),
 		new Cell({ x: 1, y: 1 }),
-		new Cell({ x: 4, y: 1 }),
+		new Cell({ x: 5, y: 1 }),
 	];
 	grid: RetailGrid;
 	// How many times the offers were drawn, so each draw of a round has its own stream.
