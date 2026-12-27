@@ -12,7 +12,8 @@ import { drawWoodSign } from "../traits/render/wood-sign";
 const FRAME = 1;
 const TEXT_SCALE = 0.8;
 export class ReserveSignHud extends Derive(TDrawable, TRenderable) {
-	drawPriority = DrawPriority.HUD;
+	// Under the piece in the player's hand, so a piece dragged over the reserve is not drawn under its frame.
+	drawPriority = DrawPriority.CarpetStyleGridElement;
 	position: ScreenPosition;
 	readonly size: { width: number; height: number };
 	private readonly grid: { center: { x: number; y: number }; width: number; height: number };

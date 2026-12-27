@@ -7,7 +7,8 @@ import { drawWoodSign } from "../traits/render/wood-sign";
 
 // The sign under the army grid that opens the reserve while the mouse is over it (see ShopPhase.updateReserve).
 export class ReserveTabHud extends Derive(TDrawable, TRenderable) {
-	drawPriority = DrawPriority.HUD;
+	// Under the piece in the player's hand, so a piece dragged over the reserve is not drawn under its frame.
+	drawPriority = DrawPriority.CarpetStyleGridElement;
 	position = new ScreenPosition({ x: 58.5, y: 4.8 });
 	readonly size = { width: 11, height: 4.4 };
 
