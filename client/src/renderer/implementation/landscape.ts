@@ -401,63 +401,40 @@ function riverside(pixels: Pixels, random: () => number) {
 	});
 }
 
-function fisherman(pixels: Pixels, x: number, y: number) {
-	// Sitting at the end of the dock, facing right, with a straw hat and a rod.
-	pixels.rect(x, y - 5, 3, 2, "#e8c76a");
-	pixels.rect(x - 1, y - 4, 5, 1, "#c9a449");
-	pixels.rect(x + 1, y - 3, 2, 2, "#f1c9a0");
-	pixels.rect(x, y - 1, 3, 3, "#c0463c");
-	pixels.rect(x, y + 2, 4, 1, "#3d4a78");
-	pixels.set(x + 3, y + 3, "#3d4a78");
-	// The rod and its line
-	for (let i = 0; i < 9; i++) pixels.set(x + 3 + i, y - 3 - Math.floor(i / 2), "#5a3d22");
-	for (let i = 0; i < 9; i++) pixels.set(x + 11, y - 7 + i, "#e9eef5");
-	pixels.set(x + 11, y + 2, "#e04b3c");
-	pixels.set(x + 11, y + 3, "#fff4dc");
+// A fisherman sitting at the end of the dock, with a straw hat, a rod and a line to a bobber on the water. `facing` is
+// -1 toward the left and 1 toward the right.
+function fisherman(pixels: Pixels, x: number, y: number, facing: -1 | 1) {
+	const at = (dx: number) => x + facing * dx;
+	pixels.rect(Math.min(at(0), at(2)), y - 5, 3, 2, "#e8c76a");
+	pixels.rect(Math.min(at(-1), at(3)), y - 4, 5, 1, "#c9a449");
+	pixels.rect(Math.min(at(1), at(2)), y - 3, 2, 2, "#f1c9a0");
+	pixels.rect(Math.min(at(0), at(2)), y - 1, 3, 3, "#c0463c");
+	pixels.rect(Math.min(at(0), at(3)), y + 2, 4, 1, "#3d4a78");
+	pixels.set(at(3), y + 3, "#3d4a78");
+	for (let i = 0; i < 9; i++) pixels.set(at(3 + i), y - 3 - Math.floor(i / 2), "#5a3d22");
+	for (let i = 0; i < 9; i++) pixels.set(at(11), y - 7 + i, "#e9eef5");
+	pixels.set(at(11), y + 2, "#e04b3c");
+	pixels.set(at(11), y + 3, "#fff4dc");
 }
 
-// A small pond with a wooden dock, and a fisherman at the end of it.
-function pond(pixels: Pixels, random: () => number, cx: number, cy: number) {
-	const rx = 17;
-	const ry = 6;
-	const inside = (x: number, y: number, grow = 0) =>
-		((x - cx) / (rx + grow)) ** 2 + ((y - cy) / (ry + grow * 0.6)) ** 2 <= 1;
-	for (let y = cy - ry - 3; y <= cy + ry + 3; y++) {
-		for (let x = cx - rx - 4; x <= cx + rx + 4; x++) {
-			if (inside(x, y)) {
-				const ripple = (x * 7 + y * 5 + Math.floor(random() * 2)) % 13 === 0;
-				const deep = !inside(x, y - 1) || !inside(x - 1, y);
-				pixels.set(x, y, ripple ? WATER.light : deep ? WATER.deep : WATER.body);
-			} else if (inside(x, y, 1.4)) {
-				pixels.set(x, y, (x + y) % 2 === 0 ? WATER.sand : WATER.bank);
-			} else if (inside(x, y, 2.6)) {
-				pixels.set(x, y, GRASS.dark);
-			}
-		}
+// A wooden dock jutting into the river from its right bank, with posts, a fisherman at its end and a few lily pads.
+function dock(pixels: Pixels, random: () => number, y: number) {
+	const sample = riverSamples().reduce((best, s) => (Math.abs(s.y - y) < Math.abs(best.y - y) ? s : best));
+	const bank = Math.round(sample.x + sample.half + 3);
+	const end = Math.round(sample.x + sample.half * 0.3);
+	for (let x = end; x <= bank; x++) {
+		pixels.rect(x, y - 2, 1, 3, x % 3 === 0 ? WOOD.shade : WOOD.body);
+		pixels.set(x, y - 2, WOOD.light);
 	}
-	// The dock: planks over the water from the left bank, with posts.
-	const left = cx - rx - 3;
-	for (let x = left; x < cx - 2; x++) {
-		pixels.rect(x, cy - 2, 1, 3, x % 3 === 0 ? WOOD.shade : WOOD.body);
-		pixels.set(x, cy - 2, WOOD.light);
+	for (const post of [end, Math.round((end + bank) / 2), bank]) {
+		pixels.rect(post, y + 1, 1, 4, WOOD.dark);
+		pixels.set(post, y + 1, WOOD.shade);
 	}
-	for (const post of [left + 2, cx - 5]) {
-		pixels.rect(post, cy + 1, 1, 4, WOOD.dark);
-		pixels.set(post, cy + 1, WOOD.shade);
-	}
-	fisherman(pixels, cx - 7, cy - 2);
-	for (const [dx, dy] of [
-		[5, -2],
-		[9, 2],
-		[2, 3],
-	] as const) {
-		lily(pixels, cx + dx, cy + dy, dx === 9);
-	}
-	reeds(pixels, cx + rx - 2, cy + ry, 3, random);
-	reeds(pixels, cx + 3, cy - ry - 1, 2, random);
-	stone(pixels, cx - rx - 6, cy + 5, 3);
-	stone(pixels, cx + rx + 3, cy + 2, 2);
-	stone(pixels, cx + 2, cy + ry + 4, 2);
+	fisherman(pixels, end + 2, y - 2, -1);
+	lily(pixels, end - 3, y + 3, true);
+	lily(pixels, end + 4, y + 5, false);
+	reeds(pixels, bank + 4, y + 3, 3, random);
+	stone(pixels, bank + 8, y + 1, 3);
 }
 
 function bird(pixels: Pixels, x: number, y: number) {
@@ -514,7 +491,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 	props(pixels, random);
 	river(pixels, random);
 	riverside(pixels, random);
-	pond(pixels, random, 177, 207);
+	dock(pixels, random, 213);
 	forest(pixels, random, HORIZON + 1);
 	const canvas = document.createElement("canvas");
 	canvas.width = pixels.width;
