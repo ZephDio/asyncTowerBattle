@@ -111,6 +111,7 @@ const STAMP_SIZE = 19;
 const SCROLL_WIDTH = 25;
 const SCROLL_HEIGHT = 28;
 const SCROLL_RIGHT = 65;
+export const RESERVE_SCROLL_RIGHT = 44;
 const SCROLL_TOP = SCREEN_HEIGHT - SCROLL_HEIGHT - 1.5;
 
 const INK = "rgb(22,28,46)";
@@ -123,6 +124,8 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 	constructor(
 		public item: ImplementsTrait<typeof TDescriptor>,
 		public position: ScreenPosition = PercentToReal({ x: 86, y: 73 }),
+		// The scroll's right edge: left of the shop by default, left of the reserve for what the reserve holds.
+		public right: number = SCROLL_RIGHT,
 	) {
 		super({});
 		this.tags = implementsTrait(this.item, Tagged) ? this.item.tags : [];
@@ -178,7 +181,7 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		// The handles stick out of the box's sides.
 		const columns = Math.floor((SCROLL_WIDTH * unit) / p) - 2 * (HANDLE_WIDTH - 1);
 		const shape = this.getShape(columns, Math.floor((SCROLL_HEIGHT * unit) / p));
-		const left = Math.round(SCROLL_RIGHT * unit - (HANDLE_WIDTH - 1) * p - columns * p);
+		const left = Math.round(this.right * unit - (HANDLE_WIDTH - 1) * p - columns * p);
 		const top = Math.round(SCROLL_TOP * unit);
 		if (!drawDescriptorScroll(context, HudElementResources.descriptorScroll[rarityOf(this.item)], left, top, shape, p))
 			return;

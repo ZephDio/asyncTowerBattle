@@ -4,6 +4,7 @@ import { RarityOddsHud } from "../../shared/hud-element/rarity-odds-hud";
 import { ReserveSignHud } from "../../shared/hud-element/reserve-sign-hud";
 import { ShopSignHud } from "../../shared/hud-element/shop-sign-hud";
 import { Cell, ScreenPosition } from "../../shared/position";
+import type { MouseEventType } from "../../control/mouse-event-handler";
 import { Army } from "../army/army";
 import { Game } from "../game";
 import { Retail } from "./retail/retail";
@@ -21,11 +22,16 @@ import { EconomyHooks } from "../gold/army-gold-economy";
 import { PathPreview } from "../path/army/path-preview";
 import { PathInvalidHud } from "../../shared/hud-element/path-invalid-hud";
 import { ArmyHud } from "../../shared/hud-element/army-hud";
+import { ReserveTabHud } from "../../shared/hud-element/reserve-tab-hud";
 import { ScienceHud, besideReserve } from "../../shared/hud-element/science-hud";
 import { SciencePanel } from "../../shared/hud-element/science-panel";
 import { Science } from "../../shared/traits/engine/science";
 import { OfferReservations } from "./retail/offer-reservations";
 import { ReservedSignHud } from "../../shared/hud-element/entity-hud/reserved-sign-hud";
+
+// How far the reserve's wood frame stands from its grid's top (with the sign) and sides, in screen units.
+const RESERVE_FRAME_TOP = 4.8;
+const RESERVE_FRAME_SIDE = 1.2;
 
 type ArmyHooks = {
 	isValidDestinationCell: (cell: Cell) => boolean;
@@ -67,6 +73,13 @@ export class ShopPhase {
 	pinnedScience: Science | null = null;
 	hoveredScience: Science | null = null;
 	private sciencePanels = new Map<Science, SciencePanel>();
+	// The science ribbon and its scrolls are not shown for now.
+	readonly showsSciences = false;
+	// The reserve grid opens while the mouse is over its tab or the open panel, and over a piece being dragged by the
+	// debug tools (`reserveShown`, closed again at the next release).
+	readonly reserveTab = new ReserveTabHud({});
+	reserveOpen = false;
+	reserveShown = false;
 	constructor(
 		public army: Army,
 		public onShopExit: Game["handleShopQuit"],
@@ -117,8 +130,32 @@ export class ShopPhase {
 		this.holderControl.setHoldFromArmyRecruit(recruit, this.army, position, this.getTokenHooks(), grid);
 	}
 
+	// The open reserve covers the army grid and the shop: its panel runs from the tab up past the grid's frame.
+	private overReservePanel(position: ScreenPosition) {
+		const { centerPosition, width, height, cellSize } = this.army.inventory;
+		const tabBottom = this.reserveTab.position.y - this.reserveTab.size.height / 2;
+		const top = centerPosition.y + (height * cellSize) / 2 + RESERVE_FRAME_TOP;
+		return (
+			Math.abs(position.x - centerPosition.x) <= (width * cellSize) / 2 + RESERVE_FRAME_SIDE &&
+			position.y >= tabBottom &&
+			position.y <= top
+		);
+	}
+
+	// Called with every mouse event: the reserve opens over its tab and stays open over its panel.
+	updateReserve(position: ScreenPosition, eventType: MouseEventType) {
+		this.reserveOpen =
+			this.reserveShown || this.reserveTab.contains(position) || (this.reserveOpen && this.overReservePanel(position));
+		if (eventType === "up") this.reserveShown = false;
+	}
+
+	showReserve() {
+		this.reserveShown = true;
+		this.reserveOpen = true;
+	}
+
 	determineGrid(position: ScreenPosition) {
-		const grids = [this.army.grid, this.army.inventory, this.retail.grid];
+		const grids = [...(this.reserveOpen ? [this.army.inventory] : []), this.army.grid, this.retail.grid];
 		for (const grid of grids) {
 			const gridPosition = grid.screenToGridPosition(position);
 			const cell = grid.gridPositionToCell(gridPosition);
@@ -132,15 +169,11 @@ export class ShopPhase {
 	getDrawables() {
 		const network = this.army.pathNetwork;
 		return {
-			backdrops: [this.getReserveSign()],
+			backdrops: [],
 			grids: [
 				{
 					grid: this.army.grid,
 					drawables: [this.getPathPreview(network)],
-				},
-				{
-					grid: this.army.inventory,
-					drawables: [],
 				},
 				{
 					grid: this.retail.grid,
@@ -150,6 +183,7 @@ export class ShopPhase {
 						...this.retail.soldOffers().map(({ cell, price }) => new OfferSlotSignHud(cell, undefined, price)),
 					],
 				},
+				...(this.reserveOpen ? [{ grid: this.army.inventory, drawables: [] }] : []),
 			],
 			renderables: [
 				new StartBattleButton({}),
@@ -157,7 +191,9 @@ export class ShopPhase {
 				...(this.signHovered ? [new RarityOddsHud(rarityOdds(this.round), this.sign)] : []),
 				new RefreshBellHud(this.bellPressedAt),
 				this.getArmyHud(),
-				this.getScienceHud(),
+				this.reserveTab,
+				...(this.reserveOpen ? [this.getReserveSign()] : []),
+				...(this.showsSciences ? [this.getScienceHud()] : []),
 				...(this.sciencePanel ? [this.sciencePanel] : []),
 				...(this.sciencePanel?.tooltip ? [this.sciencePanel.tooltip] : []),
 				...(network.complete ? [] : [new PathInvalidHud()]),
@@ -235,7 +271,12 @@ export class ShopPhase {
 			type: "shop",
 			retail: this.retail,
 			hold: this.holderControl.hold,
-			hudElements: [new StartBattleButton({}), new RefreshBellHud(), this.getArmyHud(), this.getScienceHud()],
+			hudElements: [
+				new StartBattleButton({}),
+				new RefreshBellHud(),
+				this.getArmyHud(),
+				...(this.showsSciences ? [this.getScienceHud()] : []),
+			],
 			towers: this.army.towers,
 			castle: this.army.castle,
 			grid: this.army.grid,

@@ -8,9 +8,8 @@ import { AnyRecruit } from "../../../shared/traits/engine/recruit";
 import { TRenderable } from "../../../shared/traits/render/renderable";
 import { ArmyGrid } from "../grid";
 
-// The reserve is not shown for now, and neither is the science ribbon that hangs beside it: it rests off the screen
-// until the new layout gives it a place.
-const RESERVE_POSITION = new ScreenPosition({ x: 200, y: 20 });
+// Where the reserve grid opens: over the right of the army grid and the left of the shop, above the reserve tab.
+export const RESERVE_POSITION = new ScreenPosition({ x: 58.5, y: 22.2 });
 
 export class Inventory extends Derive(TRenderable, TGrid, TGridDrawable) {
 	tiles: Map<string, AnyRecruit> = new Map();
@@ -21,7 +20,7 @@ export class Inventory extends Derive(TRenderable, TGrid, TGridDrawable) {
 		screenPosition: ScreenPosition = RESERVE_POSITION,
 		width: number = 5,
 		height: number = 6,
-		cellSize: number = 4.1,
+		cellSize: number = 4.3,
 	) {
 		super({ cellSize, height, width, position: screenPosition });
 	}

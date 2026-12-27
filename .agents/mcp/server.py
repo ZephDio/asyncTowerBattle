@@ -245,6 +245,10 @@ async def screenshot(region: str = "canvas", padding: int = 8) -> Image:
     # Two frames so the renderer has drawn the latest state.
     await page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     clip = None
+    if region == "inventory":
+        # The reserve only exists while hovered: open it for the picture.
+        await session.call("showReserve")
+        await page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
     if region != "full":
         regions = await session.call("regions")
         if region not in regions:

@@ -22,7 +22,11 @@ const openShop = async () => {
 	return shop;
 };
 
-const retailDrawables = (shop: ShopPhase) => shop.getDrawables().grids[2]!.drawables.map((d) => d.constructor.name);
+const retailDrawables = (shop: ShopPhase) =>
+	shop
+		.getDrawables()
+		.grids.find(({ grid }) => grid === shop.retail.grid)!
+		.drawables.map((d) => d.constructor.name);
 
 describe("shop slot signs", () => {
 	it("keeps the price and reserved signs of an offer while the player holds it", async () => {

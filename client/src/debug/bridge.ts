@@ -83,11 +83,23 @@ export class DebugBridge {
 		};
 	}
 
+	// The reserve is only there while hovered: asking for a point on it opens it until the next release.
+	private reveal(grid: AnyGrid) {
+		if (this.game?.army.inventory === grid) this.game.shop?.showReserve();
+	}
+
+	// Test only: opens the reserve, which stays open until the next mouse release.
+	showReserve() {
+		this.game?.shop?.showReserve();
+	}
+
 	cellCenterPage(grid: AnyGrid, cell: Cell) {
+		this.reveal(grid);
 		return this.screenToPage(grid.gridToScreenPosition(grid.cellToGrid(cell)));
 	}
 
 	gridPositionPage(grid: AnyGrid, position: GridPosition) {
+		this.reveal(grid);
 		return this.screenToPage(grid.gridToScreenPosition(position));
 	}
 

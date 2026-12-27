@@ -90,6 +90,7 @@ server unavailable" warning.
   - `step(ticks)` runs 32 ticks per second of game time, synchronously.
   - `run` fast-forwards to the end in well under a second.
   - `pause(false)` resumes real time, together with `wait(ms)`.
+- The reserve grid only exists while the mouse hovers its tab, so the tools open it for you: `drag`, `click_cell` and `hover_cell` on `inventory` and `screenshot(region="inventory")` show it until the next mouse release.
 - `screenshot(region)` takes `canvas` (default), `full`, or a grid of the phase: `army`, `inventory`, `retail` in
   the shop, `battle` in a battle or summary (the end-of-run `resume` screen has `army`). Crop to a grid whenever the rest of the screen doesn't matter.
 - `console` returns errors and warnings since the last call. Check it after anything that might throw.

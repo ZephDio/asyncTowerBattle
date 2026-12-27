@@ -8,7 +8,7 @@ import { ShopState } from "../../shared/gamestate";
 import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { TGrid } from "../../engine/grid/tgrid";
 import { TRecruit } from "../../shared/traits/engine/recruit";
-import { DescriptionHud, TDescriptor } from "../../shared/traits/render/huds/item-descriptor";
+import { DescriptionHud, RESERVE_SCROLL_RIGHT, TDescriptor } from "../../shared/traits/render/huds/item-descriptor";
 import { TSynergy } from "../../shared/traits/engine/synergy";
 import { TTargeting } from "../../shared/traits/engine/targeting";
 import { Inventory } from "../../engine/grid/inventory/unit-inventory";
@@ -26,6 +26,7 @@ import { TTrapHolder } from "../../shared/traits/engine/trap-holder";
 
 export class ShopInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
+		shop.updateReserve(screenPosition, eventType);
 		shop.signHovered = shop.sign.contains(screenPosition);
 		if (eventType === "move") shop.retail.grid.setHovered([]);
 		if (this.handleSciences(screenPosition, eventType, shop)) return;
@@ -174,7 +175,7 @@ export class ShopInputToIntentTranslator {
 				const described = this.trapOr(focus.element, focus.grid, screenPosition);
 				if (!shop.holderControl.hold) focus.grid.setHovered(this.hoverTargets(focus.element, described));
 				if (implementsTrait(described, TDescriptor)) {
-					shop.setDescriptionHud(new DescriptionHud(described));
+					shop.setDescriptionHud(new DescriptionHud(described, undefined, RESERVE_SCROLL_RIGHT));
 				}
 				return;
 			}
@@ -242,6 +243,7 @@ export class ShopInputToIntentTranslator {
 	// The science seals and the scroll they open come before the rest of the shop, which the scroll covers. Returns
 	// whether the event was theirs.
 	handleSciences(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
+		if (!shop.showsSciences) return false;
 		const holding = !!shop.holderControl.hold;
 		const science = holding ? null : shop.getScienceHud().scienceAt(screenPosition);
 		if (eventType === "move") {
