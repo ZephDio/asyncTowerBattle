@@ -29,8 +29,27 @@ export class ShopSignHud extends Derive(TDrawable, TRenderable) {
 		const center = this.getCanvasPosition(context, position);
 		const size = this.getCanvasSize(context, this.size.width, this.size.height);
 		const unit = this.getCanvasSize(context, 1, 1).width;
-		this.drawFeet(context, center, size, unit);
 		drawWoodSign(context, center, size, unit, "SHOP");
+	}
+}
+
+// The two posts under the sign, down to the shop's fence, as if the sign stood in the ground. They are drawn before the
+// grids, so the fence stands in front of them, and the sign covers their tops.
+export class ShopSignFeetHud extends Derive(TDrawable, TRenderable) {
+	drawPriority = DrawPriority.BackGroundScreen;
+
+	constructor(private sign: ShopSignHud) {
+		super({});
+	}
+
+	get position() {
+		return this.sign.position;
+	}
+
+	draw(context: CanvasRenderingContext2D, position: ScreenPosition): void {
+		const center = this.getCanvasPosition(context, position);
+		const size = this.getCanvasSize(context, this.sign.size.width, this.sign.size.height);
+		this.drawFeet(context, center, size, this.getCanvasSize(context, 1, 1).width);
 	}
 
 	// A plain stick: a lit left edge, a shaded right one and a few grain lines, in whole art pixels.
@@ -61,8 +80,6 @@ export class ShopSignHud extends Derive(TDrawable, TRenderable) {
 		context.restore();
 	}
 
-	// Two posts under the sign, down to the shop's fence, as if the sign stood in the ground: drawn first, so the sign
-	// covers their tops.
 	private drawFeet(
 		context: CanvasRenderingContext2D,
 		center: { x: number; y: number },

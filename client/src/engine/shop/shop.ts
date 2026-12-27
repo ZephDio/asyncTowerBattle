@@ -2,7 +2,7 @@ import { OfferSlotSignHud } from "../../shared/hud-element/entity-hud/offer-slot
 import { rarityOdds } from "./retail/rarity-odds";
 import { RarityOddsHud } from "../../shared/hud-element/rarity-odds-hud";
 import { ReserveSignHud } from "../../shared/hud-element/reserve-sign-hud";
-import { ShopSignHud } from "../../shared/hud-element/shop-sign-hud";
+import { ShopSignFeetHud, ShopSignHud } from "../../shared/hud-element/shop-sign-hud";
 import { Cell, ScreenPosition } from "../../shared/position";
 import { SCREEN_HEIGHT } from "../../renderer/implementation/canvas-renderer";
 import type { MouseEventType } from "../../control/mouse-event-handler";
@@ -74,6 +74,7 @@ export type ShopPhaseHooks = {
 
 export class ShopPhase {
 	readonly sign = new ShopSignHud({});
+	private readonly signFeet = new ShopSignFeetHud(this.sign);
 	signHovered = false;
 	public retail: Retail;
 	public holderControl = new Holder();
@@ -287,7 +288,7 @@ export class ShopPhase {
 			this.showGranted();
 		}
 		return {
-			backdrops: [],
+			backdrops: [this.signFeet],
 			grids: [
 				...this.armyGridPasses(network),
 				{
