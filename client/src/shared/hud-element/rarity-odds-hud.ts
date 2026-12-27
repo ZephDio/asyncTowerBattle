@@ -23,7 +23,8 @@ const TEXT = "#fff4dc";
 const SHOP_PANEL_LEFT = 65.3;
 
 // The shop's chance, in percent, to offer each rarity this round: a badge per rarity on a rounded wooden panel,
-// to the left of the shop panel, over everything else, when the shop sign is hovered. A rarity the shop can't offer yet is dimmed.
+// to the left of the shop panel, over everything else, when the shop sign is hovered. A rarity the shop can't offer
+// yet is dimmed.
 export class RarityOddsHud extends Derive(TDrawable, TRenderable) {
 	drawPriority = DrawPriority.HoverHUD;
 	position: ScreenPosition;
