@@ -42,6 +42,7 @@ export class ReserveTabHud extends Derive(TDrawable, TRenderable) {
 		const shake = this.shaking(performance.now());
 		const center = this.getCanvasPosition(context, position.add(new ScreenPosition({ x: shake.x, y: shake.y })));
 		const size = this.getCanvasSize(context, this.size.width, this.size.height, shake.boost);
-		drawWoodSign(context, center, size, this.getCanvasSize(context, 1, 1).width, "RESERVE");
+		const unit = this.getCanvasSize(context, 1, 1).width;
+		drawWoodSign(context, center, size, unit, "RESERVE", 0.58, size.width - 2.6 * unit);
 	}
 }
