@@ -390,8 +390,8 @@ function lily(pixels: Pixels, x: number, y: number, flower: boolean) {
 }
 
 // Stones, reeds and lily pads along the river: the banks are read from its course.
-function riverside(pixels: Pixels, random: () => number) {
-	const samples = riverSamples().filter((sample) => sample.y > HORIZON + 6 && sample.y < LANDSCAPE_HEIGHT - 3);
+function riverside(pixels: Pixels, random: () => number, from = HORIZON + 6, to = LANDSCAPE_HEIGHT - 3) {
+	const samples = riverSamples().filter((sample) => sample.y > from && sample.y < to);
 	samples.forEach((sample, index) => {
 		if (index % 11 === 0 && random() < 0.8) {
 			const side = random() < 0.5 ? -1 : 1;
@@ -563,6 +563,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 	lowerMeadow(pixels);
 	river(pixels, random);
 	riverside(pixels, random);
+	riverside(pixels, seeded(21), LANDSCAPE_HEIGHT - 3, pixels.height - 3);
 	dock(pixels, random, 213);
 	forest(pixels, random, HORIZON + 1);
 	const canvas = document.createElement("canvas");
