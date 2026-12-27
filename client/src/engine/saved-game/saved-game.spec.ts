@@ -135,6 +135,21 @@ describe("saved game", () => {
 		expect(offerAt(1, 3)?.price).toBe(15);
 	});
 
+	it("drops reserved offers saved on a cell that is not a slot of the shop anymore", () => {
+		const army = ArmyFactory.default(Faction.Elf);
+		const reserved = [
+			Buyable.from(new Mine(new Cell({ x: 4, y: 3 })), 15),
+			Buyable.from(new Fox(new Cell({ x: 5, y: 1 })), 15),
+		];
+		const snapshot = { army, runSeed: 1234, round: 2, life: 5, performance: { wins: 1, losses: 0 } };
+		const saved = throughJson(serializeGame({ ...snapshot, phase: "shop", reservedOffers: reserved }));
+
+		const restored = restoreGame(saved);
+
+		expect(restored.reservedOffers).toHaveLength(1);
+		expect(restored.reservedOffers[0]?.cell).toEqual(new Cell({ x: 5, y: 1 }));
+	});
+
 	it("restores a game saved before reservations with none", () => {
 		const saved = throughJson(
 			serializeGame({

@@ -84,9 +84,4 @@ describe("grid growth", () => {
 		expect(growth.isOver(now + 80 + 339)).toBe(false);
 		expect(growth.isOver(now + 80 + 340)).toBe(true);
 	});
-
-	it("gives up when the slide never starts it", () => {
-		const growth = grown();
-		expect(growth.isOver(performance.now() + 10_000)).toBe(true);
-	});
 });

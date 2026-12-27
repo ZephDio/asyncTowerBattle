@@ -90,6 +90,7 @@ server unavailable" warning.
   - `step(ticks)` runs 32 ticks per second of game time, synchronously.
   - `run` fast-forwards to the end in well under a second.
   - `pause(false)` resumes real time, together with `wait(ms)`.
+- The animations that play when the shop opens after a battle (the shop entrance) are skipped in debug runs, so the tools never wait for them. Open the page with `?growth` to see them: the shop is then locked until they end or a click skips them, and that first click is not delivered to the game.
 - The reserve grid only exists while the mouse hovers its tab, so the tools open it for you: `drag`, `click_cell` and `hover_cell` on `inventory` and `screenshot(region="inventory")` show it until the next mouse release.
 - `screenshot(region)` takes `canvas` (default), `full`, or a grid of the phase: `army`, `inventory`, `retail` in
   the shop, `battle` in a battle or summary (the end-of-run `resume` screen has `army`). Crop to a grid whenever the rest of the screen doesn't matter.

@@ -108,9 +108,16 @@ export class ShopPhase {
 		this.entrance = entrance;
 	}
 
-	// Nothing can be done in the shop while its entrance plays.
+	// Nothing can be done in the shop while its entrance plays. Asking also moves the entrance along, so it ends even
+	// when no frame is painted.
 	get isLocked() {
+		this.advanceEntrance();
 		return this.entrance !== null;
+	}
+
+	private advanceEntrance() {
+		this.entrance?.update();
+		if (this.entrance?.isDone) this.entrance = null;
 	}
 
 	// Plays what is left of the entrance at once.
@@ -305,8 +312,7 @@ export class ShopPhase {
 	getDrawables() {
 		const network = this.army.pathNetwork;
 		const unroll = this.advanceReserve();
-		this.entrance?.update();
-		if (this.entrance?.isDone) this.entrance = null;
+		this.advanceEntrance();
 		return {
 			backdrops: [this.signFeet],
 			grids: [

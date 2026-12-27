@@ -19,6 +19,7 @@ import { Trap } from "../../engine/trap/recruit/trap";
 import { BoardOrientation } from "../../shared/traits/engine/core/board-orientation";
 import { Barrack } from "../../engine/constructs/barrack/recruit/barrack";
 import { ArmyHud } from "../../shared/hud-element/army-hud";
+import { appearanceOf } from "../../shared/traits/render/appearance";
 import { ScienceHud } from "../../shared/hud-element/science-hud";
 import { SciencePanel } from "../../shared/hud-element/science-panel";
 import { TUnitPreviewHudRenderable } from "../../shared/traits/render/huds/unit-preview-enderable";
@@ -31,7 +32,7 @@ export class ShopInputToIntentTranslator {
 			if (eventType === "down") shop.skipEntrance();
 			return;
 		}
-		shop.updateReserve(screenPosition, eventType);
+		if (!shop.isLocked) shop.updateReserve(screenPosition, eventType);
 		shop.signHovered = shop.sign.contains(screenPosition);
 		if (eventType === "move") shop.retail.grid.setHovered([]);
 		if (this.handleSciences(screenPosition, eventType, shop)) return;
@@ -335,6 +336,12 @@ export class ShopInputToIntentTranslator {
 		return element.trapAt(grid.screenToGridPosition(screenPosition), grid) ?? element;
 	}
 
+	// A rock or a tree that has not grown onto the grid yet is not there to hover.
+	visible<T>(element: T): T | undefined {
+		const appearance = element ? appearanceOf(element) : undefined;
+		return appearance && appearance.factor(performance.now()) === 0 ? undefined : element;
+	}
+
 	determinateFocus(shop: ShopPhase, state: ShopState, screenPosition: ScreenPosition) {
 		for (const hudElement of state.hudElements) {
 			if (hudElement instanceof StartBattleButton && hudElement.contains(screenPosition)) {
@@ -358,7 +365,7 @@ export class ShopInputToIntentTranslator {
 		if (!cell) return;
 		return {
 			// Shop offers by where they are drawn only, so every offer is grabbed from its image alone.
-			element: grid instanceof RetailGrid ? grid.offerAt(gridPosition) : grid.getElement(cell),
+			element: this.visible(grid instanceof RetailGrid ? grid.offerAt(gridPosition) : grid.getElement(cell)),
 			grid,
 			cell,
 		};
