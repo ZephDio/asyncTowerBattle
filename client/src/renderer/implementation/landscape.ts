@@ -274,35 +274,69 @@ function props(pixels: Pixels, random: () => number) {
 	}
 }
 
-function river(pixels: Pixels, random: () => number) {
-	const { height } = pixels;
-	// From the foot of the mountains, widening and winding a little toward the viewer, in the gap between the army grid
-	// and the shop.
-	const left: number[] = [];
-	const right: number[] = [];
-	for (let y = HORIZON; y < height; y++) {
-		const depth = (y - HORIZON) / (height - HORIZON);
-		const centerX = 249 + Math.sin(depth * 5.2 + 0.6) * (2 + depth * 5) + depth * 3;
-		const half = 1.5 + depth * depth * 2.5 + depth * 2;
-		left.push(Math.round(centerX - half));
-		right.push(Math.round(centerX + half));
+// The river's course, from under the forest: [x, y, half width] in landscape pixels. It leaves the horizon between the
+// army grid and the shop, bows left, comes back toward the shop, then sweeps down to the bottom left, widening.
+const RIVER_COURSE: [number, number, number][] = [
+	[254, 46, 1],
+	[253, 54, 1.2],
+	[230, 73, 2.6],
+	[218, 92, 4.7],
+	[225, 109, 6],
+	[241, 124, 7.5],
+	[250, 139, 7.9],
+	[249, 157, 8.6],
+	[239, 176, 10.3],
+	[221, 195, 14],
+	[194, 210, 18.8],
+	[166, 229, 24.4],
+	[150, 240, 28],
+];
+
+// A Catmull-Rom curve through the course, sampled finely.
+function riverSamples() {
+	const points = [RIVER_COURSE[0]!, ...RIVER_COURSE, RIVER_COURSE[RIVER_COURSE.length - 1]!];
+	const samples: { x: number; y: number; half: number }[] = [];
+	for (let i = 1; i < points.length - 2; i++) {
+		const [p0, p1, p2, p3] = [points[i - 1]!, points[i]!, points[i + 1]!, points[i + 2]!];
+		for (let s = 0; s < 1; s += 0.02) {
+			const at = (k: number) =>
+				0.5 *
+				(2 * p1[k]! +
+					(-p0[k]! + p2[k]!) * s +
+					(2 * p0[k]! - 5 * p1[k]! + 4 * p2[k]! - p3[k]!) * s * s +
+					(-p0[k]! + 3 * p1[k]! - 3 * p2[k]! + p3[k]!) * s * s * s);
+			samples.push({ x: at(0), y: at(1), half: Math.max(0.8, at(2)) });
+		}
 	}
-	left.forEach((from, row) => {
-		const y = HORIZON + row;
-		const to = right[row]!;
-		pixels.set(from - 1, y, WATER.bank);
-		pixels.set(from - 2, y, GRASS.dark);
-		pixels.set(to + 1, y, WATER.bank);
-		pixels.set(to + 2, y, GRASS.dark);
-		if (row % 2 === 0) {
-			pixels.set(from - 1, y, WATER.sand);
-			pixels.set(to + 1, y, WATER.sand);
+	return samples;
+}
+
+function river(pixels: Pixels, random: () => number) {
+	const { width, height } = pixels;
+	const water = new Uint8Array(width * height);
+	for (const { x, y, half } of riverSamples()) {
+		for (let j = -1; j <= 1; j++) {
+			for (let i = Math.floor(-half); i <= Math.ceil(half); i++) {
+				const px = Math.round(x + i);
+				const py = Math.round(y) + j;
+				if (px >= 0 && px < width && py >= HORIZON && py < height) water[py * width + px] = 1;
+			}
 		}
-		for (let x = from; x <= to; x++) {
+	}
+	const isWater = (x: number, y: number) => x >= 0 && x < width && y >= 0 && y < height && water[y * width + x] === 1;
+	for (let y = HORIZON; y < height; y++) {
+		for (let x = 0; x < width; x++) {
+			if (!isWater(x, y)) continue;
+			const edgeLeft = !isWater(x - 1, y);
+			const edgeRight = !isWater(x + 1, y);
 			const ripple = (x * 5 + y * 3 + Math.floor(random() * 2)) % 11 === 0;
-			pixels.set(x, y, ripple ? WATER.light : x < from + 2 ? WATER.deep : WATER.body);
+			pixels.set(x, y, ripple ? WATER.light : edgeLeft || !isWater(x - 2, y) ? WATER.deep : WATER.body);
+			if (edgeLeft) pixels.set(x - 1, y, y % 2 === 0 ? WATER.sand : WATER.bank);
+			if (edgeRight) pixels.set(x + 1, y, y % 2 === 0 ? WATER.sand : WATER.bank);
+			if (edgeLeft) pixels.set(x - 2, y, GRASS.dark);
+			if (edgeRight) pixels.set(x + 2, y, GRASS.dark);
 		}
-	});
+	}
 }
 
 function bird(pixels: Pixels, x: number, y: number) {
@@ -356,9 +390,9 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 	castle(pixels, 305, HORIZON - 1);
 	smallTower(pixels, 56, HORIZON - 1);
 	windmill(pixels, 372, HORIZON - 1);
-	forest(pixels, random, HORIZON + 1);
 	props(pixels, random);
 	river(pixels, random);
+	forest(pixels, random, HORIZON + 1);
 	const canvas = document.createElement("canvas");
 	canvas.width = pixels.width;
 	canvas.height = pixels.height;
