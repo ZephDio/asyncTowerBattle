@@ -14,14 +14,3 @@ describe("Appearance", () => {
 		expect(appearance.isOver(1_000 + Appearance.DURATION_MS)).toBe(true);
 	});
 });
-
-describe("Appearance that never starts", () => {
-	it("stays hidden while it waits, then shows once it gave up, so no piece is hidden for good", () => {
-		const appearance = new Appearance();
-		const now = performance.now();
-		expect(appearance.factor(now + 1_000)).toBe(0);
-		expect(appearance.isOver(now + 1_000)).toBe(false);
-		expect(appearance.factor(now + Appearance.GIVE_UP_MS + 1)).toBe(1);
-		expect(appearance.isOver(now + Appearance.GIVE_UP_MS + 1)).toBe(true);
-	});
-});

@@ -25,7 +25,7 @@ import { PathPreview } from "../path/army/path-preview";
 import { PathInvalidHud } from "../../shared/hud-element/path-invalid-hud";
 import { ArmyHud } from "../../shared/hud-element/army-hud";
 import { GridGrowth } from "../grid/grid-growth";
-import { Appearance } from "../../shared/traits/render/appearance";
+import { ShopEntrance } from "./entrance/shop-entrance";
 import { ReserveTabHud } from "../../shared/hud-element/reserve-tab-hud";
 import { ReserveToss, canToss } from "../../shared/hud-element/reserve-toss";
 import { STANDARD_CELL_SIZE } from "../grid/tgrid";
@@ -42,9 +42,6 @@ const RESERVE_USABLE_UNROLL = 0.85;
 // The path tiles a growth gives are shown this big (sprite scale) and this long before they go to the reserve.
 const GRANTED_SCALE = 3.4;
 const GRANTED_HOLD_MS = 650;
-// The rocks and trees of a round grow onto the grid this long after the growth, one after the other.
-const ENVIRONMENT_DELAY_MS = 500;
-const ENVIRONMENT_STAGGER_MS = 180;
 const RESERVE_CLOSE_MS = 120;
 const RESERVE_FRAME_SIDE = 1.2;
 
@@ -94,49 +91,53 @@ export class ShopPhase {
 	readonly reserveTab = new ReserveTabHud({});
 	reserveOpen = false;
 	reserveShown = false;
-	// The army grid stretching to its new size, drawn as the old one until then (see GridGrowth). The shop can't be played
-	// until it is over.
+	// The army grid stretching to its new size, drawn as the old one until then (see GridGrowth), while the entrance runs.
 	private growth: GridGrowth | null = null;
+	// What plays when the shop opens after a battle (see ShopEntrance). The shop is locked until it is over.
+	private entrance: ShopEntrance | null = null;
 
-	// The rocks and trees the round change put on the grid, hidden until they grow onto it, one after the other.
-	private freshEnvironment: { appearance?: Appearance }[] = [];
-
-	appearEnvironment(elements: { appearance?: Appearance }[]) {
-		this.freshEnvironment = elements;
-		for (const element of elements) element.appearance = new Appearance();
-	}
-
-	revealEnvironment(delay = 0) {
-		const now = performance.now();
-		this.freshEnvironment.forEach((element, index) =>
-			element.appearance?.start(now + delay + index * ENVIRONMENT_STAGGER_MS),
-		);
-		this.freshEnvironment = [];
-	}
-
-	// The pieces the growth gave to the reserve, shown big once the grid has grown, then sent to the reserve.
-	private granted: AnyRecruit[] = [];
-
-	growGrid(growth: GridGrowth, granted: AnyRecruit[] = []) {
+	growGrid(growth: GridGrowth) {
 		this.growth = growth;
-		this.granted = granted;
 	}
 
-	private showGranted() {
+	endGrowth() {
+		this.growth = null;
+	}
+
+	startEntrance(entrance: ShopEntrance) {
+		this.entrance = entrance;
+	}
+
+	// Nothing can be done in the shop while its entrance plays.
+	get isLocked() {
+		return this.entrance !== null;
+	}
+
+	// Plays what is left of the entrance at once.
+	skipEntrance() {
+		this.entrance?.skip();
+		this.entrance = null;
+	}
+
+	// The pieces the growth gave to the reserve are shown big in the middle of the screen, then sent to the reserve.
+	showGranted(pieces: AnyRecruit[]) {
 		const now = performance.now();
 		const center = new ScreenPosition({ x: 50, y: SCREEN_HEIGHT / 2 });
 		const spread = 18;
-		this.granted.filter(canToss).forEach((piece, index, all) => {
+		pieces.filter(canToss).forEach((piece, index, all) => {
 			const position = center.add(new ScreenPosition({ x: (index - (all.length - 1) / 2) * spread, y: 0 }));
 			this.tosses.push(
 				new ReserveToss(piece, position, GRANTED_SCALE, this.reserveTab.position, now + index * 150, GRANTED_HOLD_MS),
 			);
 		});
-		this.granted = [];
 	}
 
-	get isGrowing() {
-		return this.growth !== null && !this.growth.isOver();
+	get isTossing() {
+		return this.tosses.length > 0;
+	}
+
+	clearTosses() {
+		this.tosses = [];
 	}
 
 	// The army grid, drawn once, or in several passes while it grows.
@@ -166,6 +167,7 @@ export class ShopPhase {
 	}
 
 	exitShop() {
+		if (this.isLocked) return;
 		// The battle needs a door-to-castle path; the shop shows "Path invalid" until there is one.
 		if (!this.army.pathNetwork.complete) return;
 		this.holderControl.exit();
@@ -303,11 +305,8 @@ export class ShopPhase {
 	getDrawables() {
 		const network = this.army.pathNetwork;
 		const unroll = this.advanceReserve();
-		if (this.growth?.isOver()) {
-			this.growth = null;
-			this.showGranted();
-			this.revealEnvironment(ENVIRONMENT_DELAY_MS);
-		}
+		this.entrance?.update();
+		if (this.entrance?.isDone) this.entrance = null;
 		return {
 			backdrops: [this.signFeet],
 			grids: [

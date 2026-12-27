@@ -19,6 +19,14 @@ export class TranslateAnimation {
 		this.startingPosition = _startingPosition;
 	}
 
+	private interval: ReturnType<typeof setInterval> | null = null;
+
+	// Stops the animation where it is, without calling back.
+	cancel() {
+		if (this.interval !== null) clearInterval(this.interval);
+		this.interval = null;
+	}
+
 	startAnimation() {
 		if (this.startingPosition) {
 			this.position.x = this.startingPosition.x;
@@ -29,6 +37,7 @@ export class TranslateAnimation {
 		const acceleration = this.calculateVelocityProfile(distance, this.duration);
 
 		let time = 0;
+		this.cancel();
 		const interval = setInterval(() => {
 			time += 1;
 			const speed = this.calculateSpeedAtTime(time, acceleration);
@@ -40,6 +49,7 @@ export class TranslateAnimation {
 			}
 			if (time >= this.duration) {
 				clearInterval(interval);
+				this.interval = null;
 				this.position.x = this.targetPosition.x;
 				this.position.y = this.targetPosition.y;
 				if (this.callback) {
@@ -47,6 +57,7 @@ export class TranslateAnimation {
 				}
 			}
 		}, 31);
+		this.interval = interval;
 	}
 
 	calculateSpeedAtTime(t: number, acceleration: number): number {

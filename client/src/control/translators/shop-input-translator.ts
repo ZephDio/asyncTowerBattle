@@ -26,7 +26,11 @@ import { TTrapHolder } from "../../shared/traits/engine/trap-holder";
 
 export class ShopInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
-		if (shop.isGrowing) return;
+		// The shop is locked while its entrance plays: a click skips what is left, hovering still works.
+		if (shop.isLocked && eventType !== "move") {
+			if (eventType === "down") shop.skipEntrance();
+			return;
+		}
 		shop.updateReserve(screenPosition, eventType);
 		shop.signHovered = shop.sign.contains(screenPosition);
 		if (eventType === "move") shop.retail.grid.setHovered([]);

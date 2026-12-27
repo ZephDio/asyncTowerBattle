@@ -14,9 +14,10 @@ import { EnvironmentGeneration } from "./environment/env-generation";
 import { Faction } from "./menu/main-menu";
 import { Army } from "./army/army";
 import { ArmyFactory } from "./army/army-fixtures";
-import { TranslateAnimation } from "./translate-animation/translate-animation";
 import { armyGridCenter } from "./grid/grid";
 import { GridGrowth } from "./grid/grid-growth";
+import { ShopEntrance } from "./shop/entrance/shop-entrance";
+import { environmentStep, grantedStep, growthStep, slideStep } from "./shop/entrance/entrance-steps";
 import { ScreenPosition } from "../shared/position";
 import { SKIP_GROWTH_ANIMATION } from "../debug/debug-flag";
 import { loggedInPlayer } from "../auth/session";
@@ -25,9 +26,6 @@ import { deleteSavedGame, saveGame } from "./saved-game/saved-game-api";
 import { RestoredGame, SavedGame, restoreGame, serializeGame } from "./saved-game/saved-game";
 import { RunResume } from "./run-resume/run-resume";
 import { STARTING_LIVES, isRunOver } from "./game-rules";
-
-// How many ticks (31 ms each) the grid takes to slide back to its place after a battle.
-const SLIDE_TICKS = 20;
 
 export class Game {
 	army: Army;
@@ -132,33 +130,44 @@ export class Game {
 		let from = grid.centerPosition.clone();
 		// The shop grows the grid, so the grid slides from the battle to where the grown grid rests.
 		this.startShop();
+		const shop = this.shop;
+		if (!shop) return;
+		if (SKIP_GROWTH_ANIMATION) {
+			// Debug runs have no entrance: the shop is there at once.
+			const rest = armyGridCenter(grid);
+			grid.centerPosition.x = rest.x;
+			grid.centerPosition.y = rest.y;
+			grid.updateCornerPosition();
+			return;
+		}
 		const grows = before.width !== grid.width || before.height !== grid.height;
-		const growth = grows && !SKIP_GROWTH_ANIMATION ? new GridGrowth(before, grid) : null;
+		const growth = grows ? new GridGrowth(before, grid) : null;
 		if (growth) {
 			// The grown grid starts where the old one was: same top left corner.
 			from = new ScreenPosition({
 				x: corner.x + (grid.width * grid.cellSize) / 2,
 				y: corner.y + (grid.height * grid.cellSize) / 2,
 			});
-			this.shop?.growGrid(growth, this.rounds.grantedTiles);
+			shop.growGrid(growth);
 		}
-		this.shop?.appearEnvironment(SKIP_GROWTH_ANIMATION ? [] : this.rounds.newEnvironment);
-		const animation = new TranslateAnimation(
-			SLIDE_TICKS,
-			grid.centerPosition,
-			armyGridCenter(grid),
-			from,
-			() => {
-				grid.updateCornerPosition();
-				growth?.start();
-				if (!growth) this.shop?.revealEnvironment();
-			},
-			(_, time) => {
-				grid.updateCornerPosition();
-				growth?.setSlide(time / SLIDE_TICKS);
-			},
+		const granted = this.rounds.grantedTiles;
+		const environment = this.rounds.newEnvironment;
+		shop.startEntrance(
+			new ShopEntrance([
+				slideStep(grid, from, growth),
+				...(growth ? [growthStep(growth, () => shop.endGrowth())] : []),
+				...(granted.length > 0
+					? [
+							grantedStep(
+								() => shop.showGranted(granted),
+								() => shop.isTossing,
+								() => shop.clearTosses(),
+							),
+						]
+					: []),
+				...(environment.length > 0 ? [environmentStep(environment)] : []),
+			]),
 		);
-		animation.startAnimation();
 	}
 
 	startRunResume() {
@@ -188,8 +197,6 @@ export class Game {
 			deriveSeed(this.runSeed, "battle", this.rounds.round),
 		);
 		this.searchingOpponent = false;
-		// The battle draws the same rocks and trees: none may still be waiting to appear.
-		for (const element of this.army.environment) element.appearance = undefined;
 		this.shop = null;
 		this.save("battle", opponent);
 		this.startBattle(opponent);
