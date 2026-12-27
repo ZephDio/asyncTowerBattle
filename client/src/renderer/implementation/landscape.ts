@@ -20,7 +20,7 @@ const CLOUD = { light: "#ffffff", mid: "#e3eefa", shade: "#bcd3ea" };
 const FAR_MOUNTAIN = { body: "#8da7cc", light: "#a9c0de", shade: "#7690b8", snow: "#f2f7ff" };
 const NEAR_MOUNTAIN = { body: "#6f8fb4", light: "#89a7c8", shade: "#5b7aa0", snow: "#e6eef9" };
 const FOREST = ["#2f6b3d", "#265a34", "#3c7c47"];
-const GRASS = { base: "#43a34c", dark: "#37913f", light: "#58b95a", tuft: "#1f7a4a", far: "#5fae56" };
+const GRASS = { base: "#66cc66", dark: "#5bbd5d", light: "#74d874", tuft: "#3f9f55", far: "#7bd97a" };
 const WATER = { body: "#3f98dc", light: "#8fd0f4", deep: "#2d7dc0", bank: "#2f7d3d", sand: "#d8c28a" };
 const STONE = { body: "#c4ccd8", light: "#e1e7ef", shade: "#9aa5b8", roof: "#b44a3c", window: "#ffd870" };
 
