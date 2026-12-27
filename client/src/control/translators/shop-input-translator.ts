@@ -8,7 +8,7 @@ import { ShopState } from "../../shared/gamestate";
 import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { TGrid } from "../../engine/grid/tgrid";
 import { TRecruit } from "../../shared/traits/engine/recruit";
-import { DescriptionHud, RESERVE_SCROLL_RIGHT, TDescriptor } from "../../shared/traits/render/huds/item-descriptor";
+import { DescriptionHud, SHOP_OFFER_SCROLL_RIGHT, TDescriptor } from "../../shared/traits/render/huds/item-descriptor";
 import { TSynergy } from "../../shared/traits/engine/synergy";
 import { TTargeting } from "../../shared/traits/engine/targeting";
 import { Inventory } from "../../engine/grid/inventory/unit-inventory";
@@ -175,7 +175,7 @@ export class ShopInputToIntentTranslator {
 				const described = this.trapOr(focus.element, focus.grid, screenPosition);
 				if (!shop.holderControl.hold) focus.grid.setHovered(this.hoverTargets(focus.element, described));
 				if (implementsTrait(described, TDescriptor)) {
-					shop.setDescriptionHud(new DescriptionHud(described, undefined, RESERVE_SCROLL_RIGHT));
+					shop.setDescriptionHud(new DescriptionHud(described));
 				}
 				return;
 			}
@@ -190,7 +190,7 @@ export class ShopInputToIntentTranslator {
 			if (focus.element) {
 				focus.grid.setHovered([focus.element]);
 				if (implementsTrait(focus.element, TDescriptor)) {
-					shop.setDescriptionHud(new DescriptionHud(focus.element));
+					shop.setDescriptionHud(new DescriptionHud(focus.element, undefined, SHOP_OFFER_SCROLL_RIGHT));
 				}
 				return;
 			}

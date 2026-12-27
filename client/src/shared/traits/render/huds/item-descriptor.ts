@@ -1,6 +1,6 @@
 import { Derive, ImplementsTrait, Subtrait, Trait, implementsTrait } from "@ddd-ts/traits";
 import { ScreenPosition } from "../../../position";
-import { PercentToReal, SCREEN_HEIGHT } from "../../../../renderer/implementation/canvas-renderer";
+import { PercentToReal } from "../../../../renderer/implementation/canvas-renderer";
 import { TRenderable } from "../renderable";
 import { TDrawable } from "../drawable";
 import {
@@ -106,13 +106,14 @@ const MAX_TAGS = 4;
 const TAGS_PER_ROW = 2;
 const BODY_PADDING = 4;
 const STAMP_SIZE = 19;
-// The scroll's box in screen units: its right edge, its top and its size. It stands at the bottom of the screen, left
-// of the shop, and its size does not depend on what it describes.
+// The scroll's box in screen units: its right edge, its top and its size, which do not depend on what it describes. It
+// stands in the top right corner, over the shop, for what the player has (army, reserve, castle, battle), and left
+// of the shop, between the army grid and the shop sign, for an offer of the shop.
 const SCROLL_WIDTH = 25;
 const SCROLL_HEIGHT = 28;
-const SCROLL_RIGHT = 65;
-export const RESERVE_SCROLL_RIGHT = 44;
-const SCROLL_TOP = SCREEN_HEIGHT - SCROLL_HEIGHT - 1.5;
+const SCROLL_RIGHT = 98.5;
+export const SHOP_OFFER_SCROLL_RIGHT = 64.5;
+const SCROLL_TOP = 3.5;
 
 const INK = "rgb(22,28,46)";
 
@@ -124,7 +125,7 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 	constructor(
 		public item: ImplementsTrait<typeof TDescriptor>,
 		public position: ScreenPosition = PercentToReal({ x: 86, y: 73 }),
-		// The scroll's right edge: left of the shop by default, left of the reserve for what the reserve holds.
+		// The scroll's right edge: the screen's by default, SHOP_OFFER_SCROLL_RIGHT for an offer of the shop.
 		public right: number = SCROLL_RIGHT,
 	) {
 		super({});
