@@ -3,6 +3,7 @@ import { logout, resumeSession } from "../auth/auth-api";
 import { type Player, type Session, storedTokens } from "../auth/session";
 import { DEBUG_BRIDGE } from "../debug/debug-flag";
 import { openTutorialOnFirstTime } from "./first-time-steps";
+import { FullscreenButton } from "./fullscreen-button";
 import { GameCanvas } from "./game-canvas";
 import { HelpButton } from "./help-button";
 import type { GameLink } from "../control/input-to-intent-translator";
@@ -85,6 +86,7 @@ export function App() {
 			{account.kind === "choosing" && (
 				<LoginScreen onSession={onSession} onGuest={() => setAccount({ kind: "guest" })} />
 			)}
+			<FullscreenButton filled={fullscreen} />
 		</div>
 	);
 }
