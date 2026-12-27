@@ -248,7 +248,8 @@ async def screenshot(region: str = "canvas", padding: int = 8) -> Image:
     if region == "inventory":
         # The reserve only exists while hovered: open it for the picture.
         await session.call("showReserve")
-        await page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        # It unrolls from its tab in a fraction of a second.
+        await page.wait_for_timeout(300)
     if region != "full":
         regions = await session.call("regions")
         if region not in regions:

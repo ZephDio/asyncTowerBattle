@@ -34,6 +34,8 @@ import { ReservedSignHud } from "../../shared/hud-element/entity-hud/reserved-si
 
 // How far the reserve's wood frame stands from its grid's top (with the sign) and sides, in screen units.
 const RESERVE_FRAME_TOP = 4.8;
+const RESERVE_OPEN_MS = 180;
+const RESERVE_CLOSE_MS = 120;
 const RESERVE_FRAME_SIDE = 1.2;
 
 type ArmyHooks = {
@@ -83,6 +85,9 @@ export class ShopPhase {
 	readonly reserveTab = new ReserveTabHud({});
 	reserveOpen = false;
 	reserveShown = false;
+	// How far the reserve panel has unrolled from its tab, 0 (closed) to 1 (open), following `reserveOpen`.
+	private reserveUnroll = 0;
+	private reserveUnrollAt = performance.now();
 	// The pieces flying to the reserve tab.
 	private tosses: ReserveToss[] = [];
 	constructor(
@@ -171,6 +176,32 @@ export class ShopPhase {
 		});
 	}
 
+	// Moves the unroll toward the open or closed state: quick, so the panel never lags behind the mouse.
+	private advanceReserve() {
+		const now = performance.now();
+		const step = (now - this.reserveUnrollAt) / (this.reserveOpen ? RESERVE_OPEN_MS : RESERVE_CLOSE_MS);
+		this.reserveUnrollAt = now;
+		this.reserveUnroll = Math.min(1, Math.max(0, this.reserveUnroll + (this.reserveOpen ? step : -step)));
+		return this.reserveUnroll;
+	}
+
+	// The panel grows out of the tab's top edge: it springs a little past its size on opening and drops back evenly
+	// on closing.
+	private reserveTransform(unroll: number) {
+		const eased = this.reserveOpen ? 1 + 2.2 * (unroll - 1) ** 3 + 1.2 * (unroll - 1) ** 2 : unroll * unroll;
+		const tab = this.reserveTab;
+		return (context: CanvasRenderingContext2D) => {
+			const unit = context.canvas.width / 100;
+			const pivot = {
+				x: tab.position.x * unit,
+				y: context.canvas.height - (tab.position.y + tab.size.height / 2) * unit,
+			};
+			context.translate(pivot.x, pivot.y);
+			context.scale(0.7 + 0.3 * Math.min(1, eased), Math.max(0.001, eased));
+			context.translate(-pivot.x, -pivot.y);
+		};
+	}
+
 	private activeTosses() {
 		const now = performance.now();
 		for (const toss of this.tosses) {
@@ -202,6 +233,7 @@ export class ShopPhase {
 
 	getDrawables() {
 		const network = this.army.pathNetwork;
+		const unroll = this.advanceReserve();
 		return {
 			backdrops: [],
 			grids: [
@@ -217,7 +249,15 @@ export class ShopPhase {
 						...this.retail.soldOffers().map(({ cell, price }) => new OfferSlotSignHud(cell, undefined, price)),
 					],
 				},
-				...(this.reserveOpen ? [{ grid: this.army.inventory, drawables: [] }] : []),
+				...(unroll > 0
+					? [
+							{
+								grid: this.army.inventory,
+								drawables: [this.getReserveSign()],
+								transform: this.reserveTransform(unroll),
+							},
+						]
+					: []),
 			],
 			renderables: [
 				new StartBattleButton({}),
@@ -227,7 +267,6 @@ export class ShopPhase {
 				this.getArmyHud(),
 				this.reserveTab,
 				...this.activeTosses(),
-				...(this.reserveOpen ? [this.getReserveSign()] : []),
 				...(this.showsSciences ? [this.getScienceHud()] : []),
 				...(this.sciencePanel ? [this.sciencePanel] : []),
 				...(this.sciencePanel?.tooltip ? [this.sciencePanel.tooltip] : []),

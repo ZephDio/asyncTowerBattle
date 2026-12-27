@@ -18,5 +18,7 @@ export type RenderableState = {
 	grids: {
 		grid: BattleGrid | ArmyGrid | RetailGrid | Inventory;
 		drawables: ImplementsTrait<typeof TRenderable>[];
+		// Applied to the context before the grid and its drawables are drawn, such as a grid unrolling from a point.
+		transform?: (context: CanvasRenderingContext2D) => void;
 	}[];
 };
