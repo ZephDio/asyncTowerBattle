@@ -85,7 +85,9 @@ export class Inventory extends Derive(TRenderable, TGrid, TGridDrawable) {
 		this.hoverEffect = [];
 		this.hovered = [];
 		if (cells && cells.length > 0) {
+			// A large piece held at the edge covers cells off the grid: they get no hover effect.
 			for (const cell of cells) {
+				if (cell.x < 0 || cell.y < 0 || cell.x >= this.width || cell.y >= this.height) continue;
 				this.hoverEffect.push(new HoverEffect(cell, this));
 			}
 		}
