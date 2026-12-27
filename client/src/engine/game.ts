@@ -140,7 +140,7 @@ export class Game {
 				x: corner.x + (grid.width * grid.cellSize) / 2,
 				y: corner.y + (grid.height * grid.cellSize) / 2,
 			});
-			this.shop?.growGrid(growth);
+			this.shop?.growGrid(growth, this.rounds.grantedTiles);
 		}
 		const animation = new TranslateAnimation(
 			SLIDE_TICKS,

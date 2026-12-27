@@ -16,9 +16,12 @@ export class RoundsTracker {
 	) {}
 
 	rounds = 0;
+	// The path tiles the last growth of the grid added to the reserve.
+	grantedTiles: BasicPathTile[] = [];
 
 	update() {
 		this.rounds++;
+		this.grantedTiles = [];
 		const growth = roundGrowth(this.rounds);
 		const grid = this.alliedArmy.grid;
 		if (growth.size.width !== grid.width || growth.size.height !== grid.height) {
@@ -34,6 +37,7 @@ export class RoundsTracker {
 			// a full reserve keeps what it has rather than failing the round change
 			if (!this.alliedArmy.inventory.hasRoomFor(tile)) return;
 			this.alliedArmy.pushToInventory(tile);
+			this.grantedTiles.push(tile);
 		}
 	}
 

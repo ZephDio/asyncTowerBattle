@@ -4,6 +4,7 @@ import { RarityOddsHud } from "../../shared/hud-element/rarity-odds-hud";
 import { ReserveSignHud } from "../../shared/hud-element/reserve-sign-hud";
 import { ShopSignHud } from "../../shared/hud-element/shop-sign-hud";
 import { Cell, ScreenPosition } from "../../shared/position";
+import { SCREEN_HEIGHT } from "../../renderer/implementation/canvas-renderer";
 import type { MouseEventType } from "../../control/mouse-event-handler";
 import { Army } from "../army/army";
 import { Game } from "../game";
@@ -36,6 +37,9 @@ import { ReservedSignHud } from "../../shared/hud-element/entity-hud/reserved-si
 // How far the reserve's wood frame stands from its grid's top (with the sign) and sides, in screen units.
 const RESERVE_FRAME_TOP = 4.8;
 const RESERVE_OPEN_MS = 180;
+// The path tiles a growth gives are shown this big (sprite scale) and this long before they go to the reserve.
+const GRANTED_SCALE = 5;
+const GRANTED_HOLD_MS = 650;
 const RESERVE_CLOSE_MS = 120;
 const RESERVE_FRAME_SIDE = 1.2;
 
@@ -90,8 +94,25 @@ export class ShopPhase {
 	// until it is over.
 	private growth: GridGrowth | null = null;
 
-	growGrid(growth: GridGrowth) {
+	// The pieces the growth gave to the reserve, shown big once the grid has grown, then sent to the reserve.
+	private granted: AnyRecruit[] = [];
+
+	growGrid(growth: GridGrowth, granted: AnyRecruit[] = []) {
 		this.growth = growth;
+		this.granted = granted;
+	}
+
+	private showGranted() {
+		const now = performance.now();
+		const center = new ScreenPosition({ x: 50, y: SCREEN_HEIGHT / 2 });
+		const spread = 8;
+		this.granted.filter(canToss).forEach((piece, index, all) => {
+			const position = center.add(new ScreenPosition({ x: (index - (all.length - 1) / 2) * spread, y: 0 }));
+			this.tosses.push(
+				new ReserveToss(piece, position, GRANTED_SCALE, this.reserveTab.position, now + index * 150, GRANTED_HOLD_MS),
+			);
+		});
+		this.granted = [];
 	}
 
 	get isGrowing() {
@@ -254,7 +275,10 @@ export class ShopPhase {
 	getDrawables() {
 		const network = this.army.pathNetwork;
 		const unroll = this.advanceReserve();
-		if (this.growth?.isOver()) this.growth = null;
+		if (this.growth?.isOver()) {
+			this.growth = null;
+			this.showGranted();
+		}
 		return {
 			backdrops: [],
 			grids: [
