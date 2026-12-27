@@ -25,6 +25,7 @@ import { PathPreview } from "../path/army/path-preview";
 import { PathInvalidHud } from "../../shared/hud-element/path-invalid-hud";
 import { ArmyHud } from "../../shared/hud-element/army-hud";
 import { GridGrowth } from "../grid/grid-growth";
+import { Appearance } from "../../shared/traits/render/appearance";
 import { ReserveTabHud } from "../../shared/hud-element/reserve-tab-hud";
 import { ReserveToss, canToss } from "../../shared/hud-element/reserve-toss";
 import { STANDARD_CELL_SIZE } from "../grid/tgrid";
@@ -41,6 +42,9 @@ const RESERVE_USABLE_UNROLL = 0.85;
 // The path tiles a growth gives are shown this big (sprite scale) and this long before they go to the reserve.
 const GRANTED_SCALE = 3.4;
 const GRANTED_HOLD_MS = 650;
+// The rocks and trees of a round grow onto the grid this long after the growth, one after the other.
+const ENVIRONMENT_DELAY_MS = 500;
+const ENVIRONMENT_STAGGER_MS = 180;
 const RESERVE_CLOSE_MS = 120;
 const RESERVE_FRAME_SIDE = 1.2;
 
@@ -93,6 +97,22 @@ export class ShopPhase {
 	// The army grid stretching to its new size, drawn as the old one until then (see GridGrowth). The shop can't be played
 	// until it is over.
 	private growth: GridGrowth | null = null;
+
+	// The rocks and trees the round change put on the grid, hidden until they grow onto it, one after the other.
+	private freshEnvironment: { appearance?: Appearance }[] = [];
+
+	appearEnvironment(elements: { appearance?: Appearance }[]) {
+		this.freshEnvironment = elements;
+		for (const element of elements) element.appearance = new Appearance();
+	}
+
+	revealEnvironment(delay = 0) {
+		const now = performance.now();
+		this.freshEnvironment.forEach((element, index) =>
+			element.appearance?.start(now + delay + index * ENVIRONMENT_STAGGER_MS),
+		);
+		this.freshEnvironment = [];
+	}
 
 	// The pieces the growth gave to the reserve, shown big once the grid has grown, then sent to the reserve.
 	private granted: AnyRecruit[] = [];
@@ -286,6 +306,7 @@ export class ShopPhase {
 		if (this.growth?.isOver()) {
 			this.growth = null;
 			this.showGranted();
+			this.revealEnvironment(ENVIRONMENT_DELAY_MS);
 		}
 		return {
 			backdrops: [this.signFeet],

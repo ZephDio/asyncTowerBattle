@@ -6,6 +6,7 @@ import { Rectangle } from "../../shared/hitbox/shapes/rectangle";
 import { GridPosition } from "../../shared/position";
 import type { BattleGrid } from "../grid/battle-grid";
 import { TRenderable } from "../../shared/traits/render/renderable";
+import type { Appearance } from "../../shared/traits/render/appearance";
 
 export const TEnvironmentElement = Subtrait(
 	[
@@ -15,6 +16,9 @@ export const TEnvironmentElement = Subtrait(
 	],
 	(base) => {
 		abstract class IEnvironmentElement extends base {
+			// Set while the element grows onto the grid after a round change (see Appearance).
+			appearance?: Appearance;
+
 			// Copy of the element on the enemy half of the battle grid.
 			abstract toEnemy(grid: BattleGrid): IEnvironmentElement;
 		}

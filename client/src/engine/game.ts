@@ -142,6 +142,7 @@ export class Game {
 			});
 			this.shop?.growGrid(growth, this.rounds.grantedTiles);
 		}
+		this.shop?.appearEnvironment(SKIP_GROWTH_ANIMATION ? [] : this.rounds.newEnvironment);
 		const animation = new TranslateAnimation(
 			SLIDE_TICKS,
 			grid.centerPosition,
@@ -150,6 +151,7 @@ export class Game {
 			() => {
 				grid.updateCornerPosition();
 				growth?.start();
+				if (!growth) this.shop?.revealEnvironment();
 			},
 			(_, time) => {
 				grid.updateCornerPosition();

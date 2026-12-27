@@ -9,9 +9,14 @@ import { Rock } from "./rock";
 const pickRandom = <T>(items: T[], random: () => number) => items[Math.floor(random() * items.length)];
 
 export class EnvironmentGeneration {
+	// What the last call to `generateForRound` put on the grid.
+	created: (Forest | Rock)[] = [];
+
 	generateForRound(grid: ArmyGrid, growth: RoundGrowth, random: () => number = Math.random) {
+		this.created = [];
 		this.generateTrees(grid, growth.trees, random);
 		this.generateRocks(grid, growth.rocks, random);
+		return this.created;
 	}
 
 	// Trees of a same batch grow next to each other when they can. The first one lands on any free cell, so it may or
@@ -25,7 +30,9 @@ export class EnvironmentGeneration {
 			);
 			const cell = pickRandom(connected.length > 0 ? connected : free, random);
 			if (!cell) return;
-			grid.setElement(new Forest(cell));
+			const forest = new Forest(cell);
+			grid.setElement(forest);
+			this.created.push(forest);
 			planted.push(cell);
 		}
 	}
@@ -37,7 +44,9 @@ export class EnvironmentGeneration {
 			const isolated = free.filter((cell) => !cell.surrounding().some((around) => this.isEnvironment(grid, around)));
 			const cell = pickRandom(isolated.length > 0 ? isolated : free, random);
 			if (!cell) return;
-			grid.setElement(new Rock(cell));
+			const rock = new Rock(cell);
+			grid.setElement(rock);
+			this.created.push(rock);
 		}
 	}
 

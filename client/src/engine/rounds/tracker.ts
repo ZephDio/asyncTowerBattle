@@ -1,4 +1,6 @@
 import { Army } from "../army/army";
+import type { Forest } from "../environment/forest";
+import type { Rock } from "../environment/rock";
 import { EnvironmentGeneration } from "../environment/env-generation";
 import { roundGrowth } from "../grid/grid-sizes";
 import { BasicPathTile } from "../tile/recruit/implementation/basic-tile";
@@ -18,6 +20,8 @@ export class RoundsTracker {
 	rounds = 0;
 	// The path tiles the last growth of the grid added to the reserve.
 	grantedTiles: BasicPathTile[] = [];
+	// The rocks and trees the last round change put on the grid.
+	newEnvironment: (Forest | Rock)[] = [];
 
 	update() {
 		this.rounds++;
@@ -28,7 +32,11 @@ export class RoundsTracker {
 			grid.grow(growth.size);
 			this.giveGridGrowthPathTiles();
 		}
-		this.envGenerator.generateForRound(grid, growth, runRandom(this.runSeed, "environment", this.rounds));
+		this.newEnvironment = this.envGenerator.generateForRound(
+			grid,
+			growth,
+			runRandom(this.runSeed, "environment", this.rounds),
+		);
 	}
 
 	giveGridGrowthPathTiles() {
