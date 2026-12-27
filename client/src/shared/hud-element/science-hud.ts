@@ -28,17 +28,19 @@ const FULL_LENGTH = 5;
 const ZIGZAG = 6 * PIXEL;
 
 // The seals of the sciences an army holds. In battle they hang on a ribbon beside each army's banner, top to bottom; in
-// the shop ("grid" layout) they stack on the army banner under the gold purse, up to 15, in quincunx: rows of three
-// seals and rows of two between them. Hovering a seal opens its
-// science's scroll (see SciencePanel), clicking it keeps the scroll open. Nothing is drawn when the army holds no
-// science.
-// Seals in quincunx, in screen units at the banner's full scale: their size, and the distance between two seals of a
-// row and between two rows.
-const GRID_STAMP = 2.3;
-const GRID_PITCH_X = 2.5;
-const GRID_PITCH_Y = 2.1;
-// Seals in a row of three, then in a row of two.
-const ROW_SIZES = [3, 2];
+// the shop ("grid" layout) they stack on the army banner under the gold purse, up to 15, in quincunx: rows of `wide`
+// seals and rows of one less between them. The fewer the seals, the bigger and the further apart they are. Hovering a
+// seal opens its science's scroll (see SciencePanel), clicking it keeps the scroll open. Nothing is drawn when the
+// army holds no science.
+// In screen units at the banner's full scale: the seals' size, the distance between two seals of a row and between two
+// rows, for up to `max` seals.
+const GRID_TIERS = [
+	{ max: 2, wide: 2, stamp: 3.8, pitchX: 4.2, pitchY: 3.6 },
+	{ max: 6, wide: 2, stamp: 3.3, pitchX: 3.7, pitchY: 3.1 },
+	{ max: 10, wide: 3, stamp: 2.7, pitchX: 2.95, pitchY: 2.5 },
+	{ max: 15, wide: 3, stamp: 2.3, pitchX: 2.5, pitchY: 2.1 },
+];
+const gridTier = (seals: number) => GRID_TIERS.find((tier) => seals <= tier.max) ?? GRID_TIERS[GRID_TIERS.length - 1]!;
 
 export class ScienceHud extends Derive(
 	TCollider,
@@ -66,24 +68,25 @@ export class ScienceHud extends Derive(
 	) {
 		super({});
 		this.grid = layout === "grid";
-		this.stamp = this.grid ? GRID_STAMP * scale : STAMP;
 		this.sciences = Object.values(Science).filter((science) => army.sciences.has(science));
+		const tier = gridTier(this.seals);
+		this.stamp = this.grid ? tier.stamp * scale : STAMP;
 		this.top = anchor.y;
 		let rows = 0;
 		for (let placed = 0; placed < this.seals; rows++) {
-			const inRow = Math.min(ROW_SIZES[rows % ROW_SIZES.length]!, this.seals - placed);
+			const inRow = Math.min(rows % 2 === 0 ? tier.wide : tier.wide - 1, this.seals - placed);
 			for (let column = 0; column < inRow; column++) {
 				this.slots.push({
-					x: (column - (inRow - 1) / 2) * GRID_PITCH_X * scale,
-					y: (rows * GRID_PITCH_Y + GRID_STAMP / 2) * scale,
+					x: (column - (inRow - 1) / 2) * tier.pitchX * scale,
+					y: (rows * tier.pitchY + tier.stamp / 2) * scale,
 				});
 			}
 			placed += inRow;
 		}
 		const size = this.grid
 			? {
-					width: (ROW_SIZES[0]! - 1) * GRID_PITCH_X * scale + this.stamp,
-					height: ((rows - 1) * GRID_PITCH_Y + GRID_STAMP) * scale,
+					width: (tier.wide - 1) * tier.pitchX * scale + this.stamp,
+					height: ((rows - 1) * tier.pitchY + tier.stamp) * scale,
 				}
 			: { width: WIDTH, height: TOP + this.segments * SEGMENT + TAIL };
 		this.position = new ScreenPosition({ x: anchor.x, y: this.top - size.height / 2 });
