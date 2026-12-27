@@ -3,14 +3,14 @@ import { ScreenPosition } from "../position";
 import { TDrawable } from "../traits/render/drawable";
 import { DrawPriority } from "../traits/render/image-drawable";
 import { TRenderable } from "../traits/render/renderable";
-import { drawWoodPanel } from "../traits/render/wood-panel";
 import { drawWoodSign } from "../traits/render/wood-sign";
 
 // The posts under the sign: the width of their planks, their length below the sign, and how far from its sides they
 // stand, in screen units.
-const LEG_WIDTH = 0.8;
+const LEG_WIDTH = 1.4;
 const LEG_LENGTH = 3.4;
 const LEG_INSET = 3.2;
+const STICK = { body: "#8a5a2c", light: "#b98550", shade: "#5e3b1c", grain: "#6e4622" };
 
 export class ShopSignHud extends Derive(TDrawable, TRenderable) {
 	drawPriority = DrawPriority.HUD;
@@ -33,6 +33,34 @@ export class ShopSignHud extends Derive(TDrawable, TRenderable) {
 		drawWoodSign(context, center, size, unit, "SHOP");
 	}
 
+	// A plain stick: a lit left edge, a shaded right one and a few grain lines, in whole art pixels.
+	private drawStick(
+		context: CanvasRenderingContext2D,
+		left: number,
+		top: number,
+		width: number,
+		length: number,
+		artPixel: number,
+	) {
+		const x = Math.round(left / artPixel) * artPixel;
+		const y = Math.round(top);
+		const w = Math.max(2, Math.round(width / artPixel)) * artPixel;
+		const h = Math.round(length);
+		context.save();
+		context.imageSmoothingEnabled = false;
+		context.fillStyle = STICK.body;
+		context.fillRect(x, y, w, h);
+		context.fillStyle = STICK.light;
+		context.fillRect(x, y, artPixel, h);
+		context.fillStyle = STICK.shade;
+		context.fillRect(x + w - artPixel, y, artPixel, h);
+		context.fillStyle = STICK.grain;
+		for (let row = 3; row * artPixel < h - artPixel; row += 4) {
+			context.fillRect(x + artPixel * (row % 8 === 3 ? 1 : 0) + artPixel, y + row * artPixel, artPixel, artPixel * 2);
+		}
+		context.restore();
+	}
+
 	// Two posts under the sign, down to the shop's fence, as if the sign stood in the ground: drawn first, so the sign
 	// covers their tops.
 	private drawFeet(
@@ -53,7 +81,7 @@ export class ShopSignHud extends Derive(TDrawable, TRenderable) {
 			context.ellipse(left + inner / 2, top + length + 0.7 * unit, 2.2 * unit, 0.55 * unit, 0, 0, Math.PI * 2);
 			context.fill();
 			context.restore();
-			drawWoodPanel(context, left, top, inner, length, artPixel);
+			this.drawStick(context, left, top, inner, length + 0.7 * unit, artPixel);
 		}
 	}
 }
