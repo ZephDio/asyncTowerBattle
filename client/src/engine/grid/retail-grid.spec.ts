@@ -45,10 +45,10 @@ describe("RetailGrid", () => {
 			expect(offerScale(cells([0, 0], [-1, 0], [0, -1]))).toBe(1);
 		});
 
-		it("shrinks a bigger footprint to fit a 1.8 cell box", () => {
-			expect(offerScale(block(4, 4))).toBeCloseTo(0.45);
-			expect(offerScale(block(8, 1))).toBeCloseTo(0.225);
-			expect(offerScale(block(1, 8))).toBeCloseTo(0.225);
+		it("shrinks a bigger footprint to fit a 2.4 cell box", () => {
+			expect(offerScale(block(4, 4))).toBeCloseTo(0.6);
+			expect(offerScale(block(8, 1))).toBeCloseTo(0.3);
+			expect(offerScale(block(1, 8))).toBeCloseTo(0.3);
 		});
 	});
 
@@ -98,7 +98,7 @@ describe("RetailGrid", () => {
 			expect(siteOf(grid, BOTTOM).cells).toHaveLength(3);
 			expect(siteOf(grid, BOTTOM).scale).toBe(1);
 			expect(siteOf(grid, TOP).cells).toHaveLength(16);
-			expect(siteOf(grid, TOP).scale).toBeCloseTo(0.45);
+			expect(siteOf(grid, TOP).scale).toBeCloseTo(0.6);
 		});
 
 		it("keeps the offer's shape once it is held or sold, until the offers are cleared", () => {
