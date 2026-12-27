@@ -7,7 +7,6 @@ import { ScreenPosition } from "../position";
 import { TCollider } from "../traits/engine/core/TCollider";
 import { THitbox } from "../traits/engine/core/THitbox";
 import { Science } from "../traits/engine/science";
-import { DEV_SCIENCES } from "../dev-start";
 import { TDrawable } from "../traits/render/drawable";
 import { DrawPriority } from "../traits/render/image-drawable";
 import { TRenderable } from "../traits/render/renderable";
@@ -69,11 +68,6 @@ export class ScienceHud extends Derive(
 		this.grid = layout === "grid";
 		this.stamp = this.grid ? GRID_STAMP * scale : STAMP;
 		this.sciences = Object.values(Science).filter((science) => army.sciences.has(science));
-		// TEMPORARY: `?devs` shows 15 seals, the real sciences repeated, to try the layout at its fullest.
-		if (this.grid && DEV_SCIENCES && this.sciences.length > 0) {
-			const real = this.sciences;
-			this.sciences = Array.from({ length: 15 }, (_, index) => real[index % real.length]!);
-		}
 		this.top = anchor.y;
 		let rows = 0;
 		for (let placed = 0; placed < this.seals; rows++) {
