@@ -274,22 +274,21 @@ function props(pixels: Pixels, random: () => number) {
 	}
 }
 
-// The river's course, from under the forest: [x, y, half width] in landscape pixels. It leaves the horizon between the
-// army grid and the shop, bows left, comes back toward the shop, then sweeps down to the bottom left, widening.
+// The river's course, from under the forest: [x, y, half width] in landscape pixels. It leaves the horizon behind the
+// castle tree on the left, swings right of the army banner, comes back to the left edge, then sweeps down to the
+// bottom, widening.
 const RIVER_COURSE: [number, number, number][] = [
-	[254, 46, 1],
-	[253, 54, 1.2],
-	[230, 73, 2.6],
-	[218, 92, 4.7],
-	[225, 109, 6],
-	[241, 124, 7.5],
-	[250, 139, 7.9],
-	[249, 157, 8.6],
-	[239, 176, 10.3],
-	[221, 195, 14],
-	[194, 210, 18.8],
-	[166, 229, 24.4],
-	[150, 240, 28],
+	[4, 46, 1],
+	[5, 54, 1.2],
+	[22, 72, 3],
+	[36, 88, 4.5],
+	[22, 122, 6],
+	[5, 144, 8],
+	[9, 164, 10],
+	[32, 194, 14],
+	[60, 219, 18],
+	[86, 237, 24],
+	[100, 245, 28],
 ];
 
 // A Catmull-Rom curve through the course, sampled finely.
