@@ -38,7 +38,7 @@ export class RefreshBellHud extends Derive(
 	}
 	public type = "bell";
 	// Right of the shop sign
-	public position = new ScreenPosition({ x: 83, y: 47.6 });
+	public position = new ScreenPosition({ x: 87.5, y: 47.8 });
 
 	size = { width: 7, height: 7 };
 }

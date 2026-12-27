@@ -51,7 +51,7 @@ export class RetailGrid extends Derive(TRenderable, TGrid, TGridDrawable) {
 	constructor(
 		// The cells where the shop lays its offers: each one keeps its building site, even once sold.
 		public slots: Cell[],
-		screenPosition = new ScreenPosition({ x: 81.8, y: 22.7 }),
+		screenPosition = new ScreenPosition({ x: 81.8, y: 21.2 }),
 		width: number = 7,
 		height: number = 8,
 		cellSize: number = 4.7,
