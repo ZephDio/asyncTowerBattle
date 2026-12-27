@@ -32,8 +32,8 @@ const ZIGZAG = 6 * PIXEL;
 // science's scroll (see SciencePanel), clicking it keeps the scroll open. Nothing is drawn when the army holds no
 // science.
 // Seals in two columns, in screen units: their size and the gap between them.
-const GRID_STAMP = 3.2;
-const GRID_GAP = 0.6;
+const GRID_STAMP = 3;
+const GRID_GAP = 0.5;
 
 export class ScienceHud extends Derive(
 	TCollider,
@@ -47,6 +47,7 @@ export class ScienceHud extends Derive(
 	private top: number;
 	private readonly grid: boolean;
 	private readonly stamp: number;
+	private readonly gap: number;
 
 	// `anchor` is the middle of the top, where the ribbon hangs from or the grid of seals starts.
 	constructor(
@@ -54,14 +55,17 @@ export class ScienceHud extends Derive(
 		anchor: ScreenPosition,
 		private pinned: Science | null = null,
 		layout: "ribbon" | "grid" = "ribbon",
+		// The grid layout follows the scale of the banner it sits on.
+		scale = 1,
 	) {
 		super({});
 		this.grid = layout === "grid";
-		this.stamp = this.grid ? GRID_STAMP : STAMP;
+		this.gap = GRID_GAP * scale;
+		this.stamp = this.grid ? GRID_STAMP * scale : STAMP;
 		this.sciences = Object.values(Science).filter((science) => army.sciences.has(science));
 		this.top = anchor.y;
 		const size = this.grid
-			? { width: 2 * GRID_STAMP + GRID_GAP, height: Math.ceil(this.seals / 2) * (GRID_STAMP + GRID_GAP) }
+			? { width: 2 * this.stamp + this.gap, height: Math.ceil(this.seals / 2) * (this.stamp + this.gap) }
 			: { width: WIDTH, height: TOP + this.segments * SEGMENT + TAIL };
 		this.position = new ScreenPosition({ x: anchor.x, y: this.top - size.height / 2 });
 		this.hitbox = new HitBox([[new Rectangle(size), new ScreenPosition({ x: 0, y: 0 })]]);
@@ -83,7 +87,7 @@ export class ScienceHud extends Derive(
 	// The center of the seal of the science at `index`.
 	private sealCenter(index: number) {
 		if (this.grid) {
-			const step = GRID_STAMP + GRID_GAP;
+			const step = this.stamp + this.gap;
 			return new ScreenPosition({
 				x: this.position.x + ((index % 2) - 0.5) * step,
 				y: this.top - (Math.floor(index / 2) + 0.5) * step,

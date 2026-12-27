@@ -30,12 +30,14 @@ const MAX_LIFE = 5;
 const HEART = 1.6;
 const PURSE = 7;
 const PURSE_IMAGE = 7.5;
-const SEALS_GAP = 0.8;
+const SEALS_GAP = 0.4;
 const SLOT_TOP = PADDING + 2 * ROW + LABEL;
 const INDICATOR_TOP = SLOT_TOP + SLOT;
 const PURSE_TOP = INDICATOR_TOP + INDICATOR + GAP;
 const BANNER_WIDTH = 12;
-const BANNER_HEIGHT = 36.5;
+const BANNER_HEIGHT = 43;
+// The banner is drawn this wide at most (screen units): as many pixels as it had before the canvas filled the window.
+const MAX_BANNER_WIDTH = 10.6;
 const CONTENT_TOP = 2;
 
 const BASIC_UNIT_DESCRIPTION = new Description("Basic unit", [
@@ -76,7 +78,11 @@ export class ArmyHud extends Derive(
 		this.unit = army.defaultUnit;
 		this.purse = new GoldHud(army.getEconomyHooks().getEconomy().amount);
 		const { left, right, top, bottom } = columnLayout(army.grid);
-		this.scale = Math.min((right - left) / BANNER_WIDTH, (top - bottom) / BANNER_HEIGHT);
+		this.scale = Math.min(
+			(right - left) / BANNER_WIDTH,
+			MAX_BANNER_WIDTH / BANNER_WIDTH,
+			(top - bottom) / BANNER_HEIGHT,
+		);
 		const size = { width: BANNER_WIDTH * this.scale, height: BANNER_HEIGHT * this.scale };
 		this.position = new ScreenPosition({ x: (left + right) / 2, y: top - size.height / 2 });
 		this.hitbox = new HitBox([[new Rectangle(size), new ScreenPosition({ x: 0, y: 0 })]]);

@@ -337,7 +337,8 @@ export class ShopPhase {
 
 	// Built each time too: the sciences change as pieces that grant one are placed or sold.
 	getScienceHud() {
-		return new ScienceHud(this.army, this.getArmyHud().sealsAnchor, this.pinnedScience, "grid");
+		const armyHud = this.getArmyHud();
+		return new ScienceHud(this.army, armyHud.sealsAnchor, this.pinnedScience, "grid", armyHud.scale);
 	}
 
 	// The scroll shown: the pinned science's, else the hovered one's. Hovering another seal never replaces a pinned
