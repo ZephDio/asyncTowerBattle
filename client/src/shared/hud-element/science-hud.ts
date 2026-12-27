@@ -86,7 +86,7 @@ export class ScienceHud extends Derive(
 		const size = this.grid
 			? {
 					width: (tier.wide - 1) * tier.pitchX * scale + this.stamp,
-					height: ((rows - 1) * tier.pitchY + tier.stamp) * scale,
+					height: Math.max(0, (rows - 1) * tier.pitchY + tier.stamp) * scale,
 				}
 			: { width: WIDTH, height: TOP + this.segments * SEGMENT + TAIL };
 		this.position = new ScreenPosition({ x: anchor.x, y: this.top - size.height / 2 });

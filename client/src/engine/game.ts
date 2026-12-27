@@ -188,6 +188,8 @@ export class Game {
 			deriveSeed(this.runSeed, "battle", this.rounds.round),
 		);
 		this.searchingOpponent = false;
+		// The battle draws the same rocks and trees: none may still be waiting to appear.
+		for (const element of this.army.environment) element.appearance = undefined;
 		this.shop = null;
 		this.save("battle", opponent);
 		this.startBattle(opponent);

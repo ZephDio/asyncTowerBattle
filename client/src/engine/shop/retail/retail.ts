@@ -13,18 +13,21 @@ import { Science } from "../../../shared/traits/engine/science";
 import { runRandom } from "../../../shared/run-random";
 import { OfferReservations } from "./offer-reservations";
 export type ShopItem = Buyable;
+
+// The shop's slots: two columns of three rows, top row first, left column first.
+export const RETAIL_SLOTS = [
+	{ x: 1, y: 5 },
+	{ x: 5, y: 5 },
+	{ x: 1, y: 3 },
+	{ x: 5, y: 3 },
+	{ x: 1, y: 1 },
+	{ x: 5, y: 1 },
+];
 export class Retail extends Derive(
 	TCollider,
 	THitbox(new HitBox([[new Rectangle({ width: 50, height: 25 }), new GridPosition({ x: 0, y: 0 })]])),
 ) {
-	slots: Cell[] = [
-		new Cell({ x: 1, y: 5 }),
-		new Cell({ x: 5, y: 5 }),
-		new Cell({ x: 1, y: 3 }),
-		new Cell({ x: 5, y: 3 }),
-		new Cell({ x: 1, y: 1 }),
-		new Cell({ x: 5, y: 1 }),
-	];
+	slots: Cell[] = RETAIL_SLOTS.map(({ x, y }) => new Cell({ x, y }));
 	grid: RetailGrid;
 	// How many times the offers were drawn, so each draw of a round has its own stream.
 	private draws = 0;

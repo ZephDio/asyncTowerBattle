@@ -9,6 +9,7 @@ import {
 import { GamePerformance, Opponent } from "../match-maker/match-maker";
 import { SerializedBoard, SerializedInventoryItem } from "../match-maker/serialized-board";
 import { Buyable } from "../shop/retail/buyable";
+import { RETAIL_SLOTS } from "../shop/retail/retail";
 
 // A running game as the server keeps it for the player to continue, as plain JSON. A game saved in its shop phase
 // reopens that shop, one saved in its battle phase reopens the battle against the same opponent.
@@ -95,9 +96,10 @@ export const restoreGame = (saved: SavedGame): RestoredGame => {
 		life: saved.life,
 		performance: { ...saved.performance },
 		phase: saved.phase,
-		reservedOffers: (saved.reservedOffers ?? []).map(({ item, price }) =>
-			Buyable.from(deserializeInventoryItem(item), price),
-		),
+		// A game saved under another layout of the shop may have offers on cells that are no longer slots: they are dropped.
+		reservedOffers: (saved.reservedOffers ?? [])
+			.map(({ item, price }) => Buyable.from(deserializeInventoryItem(item), price))
+			.filter((buyable) => RETAIL_SLOTS.some(({ x, y }) => x === buyable.cell.x && y === buyable.cell.y)),
 		opponent,
 	};
 };
