@@ -13,20 +13,19 @@ import { Plot, drawConstructionSites } from "../../shared/traits/render/construc
 // Cells trimmed off the grid's sides to get the fenced field (negative: the field reaches past the grid). It fills the
 // space between the shop sign and the start button, above the army grid; the bottom row's prices stand clear of the
 // front fence and a two-cell-tall offer in the top row clear of the back fence.
+// Cells the offers stand above the middle of their area, as the price sign hangs under them.
+const ROW_LIFT = 0.15;
 const FIELD_TRIM = { left: 0.06, right: 0.06, top: -0.15, bottom: -0.3 };
 // The price sign of each offer, in cells around its slot's center (x right, y down): what a building site must not
 // spread over.
 const SIGN = { halfWidth: 0.55, top: 0.58, bottom: 1.15 };
-// Cells each row of offers stands higher than the one below it, over its cell's place, so a tall offer clears the price
-// signs above it, which stand in front of their sites.
-const ROW_SPREAD = 0.5;
 // Art pixels per cell of the fence and the building sites, as on the grass.
 const ART_PIXELS_PER_CELL = 48;
 // The most room an offer takes around its slot's center, in cells, so it stays clear of the other slots, their price
 // signs and the fence. An offer whose footprint is bigger is drawn smaller, with its site, to fit SHRUNK_BOX: a little
 // less, so two shrunk neighbors keep some grass between them.
-const OFFER_BOX = { width: 2, height: 2 };
-const SHRUNK_BOX = { width: 2.4, height: 2.4 };
+const OFFER_BOX = { width: 3, height: 2 };
+const SHRUNK_BOX = { width: 3.2, height: 2.55 };
 
 // The bounding box of a footprint, in cells.
 function extent(cells: Cell[]) {
@@ -64,12 +63,18 @@ export class RetailGrid extends Derive(TRenderable, TGrid, TGridDrawable) {
 	// next draw.
 	private sites = new Map<string, Site>();
 
-	// Each row stands ROW_SPREAD higher than the one below: every offer, sign and site is placed from here.
+	// The slots are laid out evenly over the field: it is cut into as many equal areas as there are columns and rows of
+	// slots, and each offer, sign and site is centered in the area of its slot. Every offer is placed from here.
 	override cellToGrid(cell: Cell) {
-		const lift = ROW_SPREAD * new Set(this.slots.map((slot) => slot.y).filter((y) => y < cell.y)).size;
+		const columns = [...new Set(this.slots.map((slot) => slot.x))].sort((a, b) => a - b);
+		const rows = [...new Set(this.slots.map((slot) => slot.y))].sort((a, b) => a - b);
+		const column = Math.max(0, columns.indexOf(cell.x));
+		const row = Math.max(0, rows.indexOf(cell.y));
+		const fieldWidth = this.width - FIELD_TRIM.left - FIELD_TRIM.right;
+		const fieldHeight = this.height - FIELD_TRIM.top - FIELD_TRIM.bottom;
 		return new GridPosition({
-			x: (cell.x + 0.5) * STANDARD_CELL_SIZE,
-			y: (cell.y + 0.5 + lift) * STANDARD_CELL_SIZE,
+			x: (FIELD_TRIM.left + ((column + 0.5) * fieldWidth) / columns.length) * STANDARD_CELL_SIZE,
+			y: (FIELD_TRIM.bottom + ROW_LIFT + ((row + 0.5) * fieldHeight) / rows.length) * STANDARD_CELL_SIZE,
 		});
 	}
 
