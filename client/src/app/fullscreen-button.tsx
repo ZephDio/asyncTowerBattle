@@ -23,7 +23,7 @@ export function FullscreenButton({ filled }: { filled: boolean }) {
 	const exit = action === "exit";
 	return (
 		<button
-			className={`fixed top-6 right-6 z-50 grid size-11 cursor-pointer place-items-center rounded-xl border border-white/10 bg-neutral-800/80 text-neutral-200 shadow-lg shadow-black/40 backdrop-blur transition-all hover:bg-neutral-700 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none ${exit ? "opacity-40 hover:opacity-100 focus-visible:opacity-100" : ""}`}
+			className={`fixed top-3 right-3 z-50 grid size-10 cursor-pointer place-items-center rounded-xl border border-white/10 bg-neutral-800/80 text-neutral-200 shadow-lg shadow-black/40 backdrop-blur transition-all hover:bg-neutral-700 hover:text-white focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none ${exit ? "opacity-40 hover:opacity-100 focus-visible:opacity-100" : ""}`}
 			aria-label={exit ? "Exit fullscreen" : "Enter fullscreen"}
 			onClick={(event) => {
 				// The button keeps the focus otherwise, and a later Space or Enter would toggle it again.
