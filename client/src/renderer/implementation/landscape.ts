@@ -276,13 +276,14 @@ function props(pixels: Pixels, random: () => number) {
 
 function river(pixels: Pixels, random: () => number) {
 	const { height } = pixels;
-	// From the foot of the mountains, widening and winding toward the viewer.
+	// From the foot of the mountains, widening and winding a little toward the viewer, in the gap between the army grid
+	// and the shop.
 	const left: number[] = [];
 	const right: number[] = [];
 	for (let y = HORIZON; y < height; y++) {
 		const depth = (y - HORIZON) / (height - HORIZON);
-		const centerX = 118 + Math.sin(depth * 5.2 + 0.6) * (10 + depth * 36) + depth * 38;
-		const half = 1.5 + depth * depth * 13 + depth * 3;
+		const centerX = 249 + Math.sin(depth * 5.2 + 0.6) * (2 + depth * 5) + depth * 3;
+		const half = 1.5 + depth * depth * 2.5 + depth * 2;
 		left.push(Math.round(centerX - half));
 		right.push(Math.round(centerX + half));
 	}
