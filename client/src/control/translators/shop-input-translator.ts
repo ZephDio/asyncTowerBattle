@@ -26,6 +26,7 @@ import { TTrapHolder } from "../../shared/traits/engine/trap-holder";
 
 export class ShopInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
+		if (shop.isGrowing) return;
 		shop.updateReserve(screenPosition, eventType);
 		shop.signHovered = shop.sign.contains(screenPosition);
 		if (eventType === "move") shop.retail.grid.setHovered([]);

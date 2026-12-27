@@ -23,6 +23,7 @@ import { EconomyHooks } from "../gold/army-gold-economy";
 import { PathPreview } from "../path/army/path-preview";
 import { PathInvalidHud } from "../../shared/hud-element/path-invalid-hud";
 import { ArmyHud } from "../../shared/hud-element/army-hud";
+import { GridGrowth } from "../grid/grid-growth";
 import { ReserveTabHud } from "../../shared/hud-element/reserve-tab-hud";
 import { ReserveToss, canToss } from "../../shared/hud-element/reserve-toss";
 import { STANDARD_CELL_SIZE } from "../grid/tgrid";
@@ -85,6 +86,18 @@ export class ShopPhase {
 	readonly reserveTab = new ReserveTabHud({});
 	reserveOpen = false;
 	reserveShown = false;
+	// The army grid stretching to its new size, drawn as the old one until then (see GridGrowth). The shop can't be played
+	// until it is over.
+	private growth: GridGrowth | null = null;
+
+	growGrid(growth: GridGrowth) {
+		this.growth = growth;
+	}
+
+	get isGrowing() {
+		return this.growth !== null && !this.growth.isOver();
+	}
+
 	// How far the reserve panel has unrolled from its tab, 0 (closed) to 1 (open), following `reserveOpen`.
 	private reserveUnroll = 0;
 	private reserveUnrollAt = performance.now();
@@ -234,12 +247,14 @@ export class ShopPhase {
 	getDrawables() {
 		const network = this.army.pathNetwork;
 		const unroll = this.advanceReserve();
+		if (this.growth?.isOver()) this.growth = null;
 		return {
 			backdrops: [],
 			grids: [
 				{
 					grid: this.army.grid,
 					drawables: [this.getPathPreview(network)],
+					transform: this.growth?.transform(),
 				},
 				{
 					grid: this.retail.grid,

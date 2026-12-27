@@ -16,6 +16,9 @@ import { Army } from "./army/army";
 import { ArmyFactory } from "./army/army-fixtures";
 import { TranslateAnimation } from "./translate-animation/translate-animation";
 import { armyGridCenter } from "./grid/grid";
+import { GridGrowth } from "./grid/grid-growth";
+import { ScreenPosition } from "../shared/position";
+import { SKIP_GROWTH_ANIMATION } from "../debug/debug-flag";
 import { loggedInPlayer } from "../auth/session";
 import { deriveSeed, newRunSeed } from "../shared/run-random";
 import { deleteSavedGame, saveGame } from "./saved-game/saved-game-api";
@@ -120,16 +123,31 @@ export class Game {
 			this.startRunResume();
 			return;
 		}
-		const from = this.army.grid.centerPosition.clone();
+		const grid = this.army.grid;
+		const before = { width: grid.width, height: grid.height, cellSize: grid.cellSize };
+		const corner = grid.bottomLeftCornerPosition.clone();
+		let from = grid.centerPosition.clone();
 		// The shop grows the grid, so the grid slides from the battle to where the grown grid rests.
 		this.startShop();
-		const grid = this.army.grid;
+		const grows = before.width !== grid.width || before.height !== grid.height;
+		const growth = grows && !SKIP_GROWTH_ANIMATION ? new GridGrowth(before, grid) : null;
+		if (growth) {
+			// The grown grid starts where the old one was: same top left corner.
+			from = new ScreenPosition({
+				x: corner.x + (grid.width * grid.cellSize) / 2,
+				y: corner.y + (grid.height * grid.cellSize) / 2,
+			});
+			this.shop?.growGrid(growth);
+		}
 		const animation = new TranslateAnimation(
 			20,
 			grid.centerPosition,
 			armyGridCenter(grid),
 			from,
-			() => grid.updateCornerPosition(),
+			() => {
+				grid.updateCornerPosition();
+				growth?.start();
+			},
 			() => grid.updateCornerPosition(),
 		);
 		animation.startAnimation();
