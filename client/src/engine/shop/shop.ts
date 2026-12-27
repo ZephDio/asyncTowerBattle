@@ -9,7 +9,8 @@ import { Army } from "../army/army";
 import { Game } from "../game";
 import { Retail } from "./retail/retail";
 import { ShopState } from "../../shared/gamestate";
-import { ImplementsTrait } from "@ddd-ts/traits";
+import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
+import { TSizable } from "../../shared/traits/engine/core/sizable";
 import { StartBattleButton } from "../../shared/hud-element/start-battle-button";
 import { TGrid } from "../grid/tgrid";
 import { AnyUnit } from "../units/recruit/unit";
@@ -23,6 +24,8 @@ import { PathPreview } from "../path/army/path-preview";
 import { PathInvalidHud } from "../../shared/hud-element/path-invalid-hud";
 import { ArmyHud } from "../../shared/hud-element/army-hud";
 import { ReserveTabHud } from "../../shared/hud-element/reserve-tab-hud";
+import { ReserveToss, canToss } from "../../shared/hud-element/reserve-toss";
+import { STANDARD_CELL_SIZE } from "../grid/tgrid";
 import { ScienceHud, besideReserve } from "../../shared/hud-element/science-hud";
 import { SciencePanel } from "../../shared/hud-element/science-panel";
 import { Science } from "../../shared/traits/engine/science";
@@ -80,6 +83,8 @@ export class ShopPhase {
 	readonly reserveTab = new ReserveTabHud({});
 	reserveOpen = false;
 	reserveShown = false;
+	// The pieces flying to the reserve tab.
+	private tosses: ReserveToss[] = [];
 	constructor(
 		public army: Army,
 		public onShopExit: Game["handleShopQuit"],
@@ -149,6 +154,35 @@ export class ShopPhase {
 		if (eventType === "up") this.reserveShown = false;
 	}
 
+	// Pieces a drop sends to the reserve fly to its tab one after the other, and the tab shakes as each lands.
+	// Where each piece stands now, to read before it is moved.
+	private captureTosses(elements: AnyRecruit[], grid: ImplementsTrait<typeof TGrid>) {
+		return elements.filter(canToss).map((piece) => ({
+			piece,
+			position: grid.gridToScreenPosition(grid.cellToGrid(piece.cell)),
+			scale: (grid.cellSize / STANDARD_CELL_SIZE) * (implementsTrait(piece, TSizable) ? piece.sizeScale : 1),
+		}));
+	}
+
+	private startTosses(captured: ReturnType<ShopPhase["captureTosses"]>) {
+		const now = performance.now();
+		captured.forEach(({ piece, position, scale }, index) => {
+			this.tosses.push(new ReserveToss(piece, position, scale, this.reserveTab.position, now + index * 120));
+		});
+	}
+
+	private activeTosses() {
+		const now = performance.now();
+		for (const toss of this.tosses) {
+			if (toss.isOver(now) && !toss.landed) {
+				toss.landed = true;
+				this.reserveTab.shake(now);
+			}
+		}
+		this.tosses = this.tosses.filter((toss) => !toss.landed);
+		return this.tosses;
+	}
+
 	showReserve() {
 		this.reserveShown = true;
 		this.reserveOpen = true;
@@ -192,6 +226,7 @@ export class ShopPhase {
 				new RefreshBellHud(this.bellPressedAt),
 				this.getArmyHud(),
 				this.reserveTab,
+				...this.activeTosses(),
 				...(this.reserveOpen ? [this.getReserveSign()] : []),
 				...(this.showsSciences ? [this.getScienceHud()] : []),
 				...(this.sciencePanel ? [this.sciencePanel] : []),
@@ -251,7 +286,12 @@ export class ShopPhase {
 			armyHooks: {
 				pushToInventory: this.army.pushToInventory.bind(this.army),
 				hasInventoryRoomFor: this.army.hasInventoryRoomFor.bind(this.army),
-				placeOver: this.army.placeOver.bind(this.army),
+				placeOver: (recruit, cell, grid, elements) => {
+					const captured = grid === this.army.inventory ? [] : this.captureTosses(elements.slice(1), grid);
+					const held = this.army.placeOver(recruit, cell, grid, elements);
+					this.startTosses(captured);
+					return held;
+				},
 				isValidDestinationCell: this.army.isValidDestinationCell.bind(this.army),
 				removeRecruit: this.army.removeRecruit.bind(this.army),
 				addRecruit: this.army.addRecruit.bind(this.army),
