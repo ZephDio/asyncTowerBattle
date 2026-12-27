@@ -2,12 +2,15 @@ import { Derive } from "@ddd-ts/traits";
 import { TGridDrawable } from "../../../shared/traits/render/grid-renderable";
 import { TGrid } from "../tgrid";
 import { Cell, ScreenPosition } from "../../../shared/position";
-import { PercentToReal } from "../../../renderer/implementation/canvas-renderer";
 import { SynergyEffectHud } from "../grid-effects/synergy-effect";
 import { HoverEffect } from "../grid-effects/hover-effect";
 import { AnyRecruit } from "../../../shared/traits/engine/recruit";
 import { TRenderable } from "../../../shared/traits/render/renderable";
 import { ArmyGrid } from "../grid";
+
+// The reserve is not shown for now, and neither is the science ribbon that hangs beside it: it rests off the screen
+// until the new layout gives it a place.
+const RESERVE_POSITION = new ScreenPosition({ x: 200, y: 20 });
 
 export class Inventory extends Derive(TRenderable, TGrid, TGridDrawable) {
 	tiles: Map<string, AnyRecruit> = new Map();
@@ -15,7 +18,7 @@ export class Inventory extends Derive(TRenderable, TGrid, TGridDrawable) {
 	synergiesEffects: SynergyEffectHud[] = [];
 	// Smaller cells than the standard size so the six rows fit between the bottom of the screen and the descriptor
 	constructor(
-		screenPosition: ScreenPosition = PercentToReal({ x: 80, y: 26 }),
+		screenPosition: ScreenPosition = RESERVE_POSITION,
 		width: number = 5,
 		height: number = 6,
 		cellSize: number = 4.1,

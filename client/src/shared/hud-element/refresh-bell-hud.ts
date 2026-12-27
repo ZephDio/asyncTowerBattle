@@ -37,8 +37,8 @@ export class RefreshBellHud extends Derive(
 		this.drawImage(context, size, canvasPosition, IconResources.bell.image);
 	}
 	public type = "bell";
-	// Left of the shop panel
-	public position = new ScreenPosition({ x: 10, y: 45.8 });
+	// Right of the shop sign
+	public position = new ScreenPosition({ x: 83, y: 47.6 });
 
 	size = { width: 7, height: 7 };
 }

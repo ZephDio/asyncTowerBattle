@@ -1,6 +1,6 @@
 import { Derive, ImplementsTrait, Subtrait, Trait, implementsTrait } from "@ddd-ts/traits";
 import { ScreenPosition } from "../../../position";
-import { PercentToReal } from "../../../../renderer/implementation/canvas-renderer";
+import { PercentToReal, SCREEN_HEIGHT } from "../../../../renderer/implementation/canvas-renderer";
 import { TRenderable } from "../renderable";
 import { TDrawable } from "../drawable";
 import {
@@ -106,12 +106,12 @@ const MAX_TAGS = 4;
 const TAGS_PER_ROW = 2;
 const BODY_PADDING = 4;
 const STAMP_SIZE = 19;
-// The scroll's box in screen percent units (of the canvas width): its right edge, its top (level with the start button) and its size. It
-// hangs over the reserve's sign, and its size does not depend on what it describes.
-const SCROLL_RIGHT = 97.5;
-const SCROLL_TOP = 1.5;
+// The scroll's box in screen units: its right edge, its top and its size. It stands at the bottom of the screen, left
+// of the shop, and its size does not depend on what it describes.
 const SCROLL_WIDTH = 25;
 const SCROLL_HEIGHT = 28;
+const SCROLL_RIGHT = 65;
+const SCROLL_TOP = SCREEN_HEIGHT - SCROLL_HEIGHT - 1.5;
 
 const INK = "rgb(22,28,46)";
 

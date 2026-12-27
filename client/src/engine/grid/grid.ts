@@ -1,5 +1,6 @@
 import { Derive, ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { Cell, ScreenPosition } from "../../shared/position";
+import { SCREEN_HEIGHT } from "../../renderer/implementation/canvas-renderer";
 import { TGridDrawable } from "../../shared/traits/render/grid-renderable";
 import { STANDARD_CELL_SIZE, TGrid } from "./tgrid";
 import { GridSize, armyGridSize, fitCellSize } from "./grid-sizes";
@@ -12,7 +13,6 @@ import { Tower } from "../constructs/tower/recruit/tower";
 import { Barrack } from "../constructs/barrack/recruit/barrack";
 import { GridElement } from "../../shared/traits/engine/core/grid-element";
 import { PathTile } from "../tile/recruit/tile";
-import { PercentToReal } from "../../renderer/implementation/canvas-renderer";
 import { TRenderable } from "../../shared/traits/render/renderable";
 import { BasicPathTile } from "../tile/recruit/implementation/basic-tile";
 import { TRecruit } from "../../shared/traits/engine/recruit";
@@ -21,9 +21,10 @@ import { Totem } from "../constructs/totem/recruit/totem";
 import { BoardOrientation } from "../../shared/traits/engine/core/board-orientation";
 import { TargetZone } from "../target-zone/target-zone";
 
-// The shop's army grid keeps its left edge where the first round's grid has it, so it grows to the right and up only.
+// The shop's army grid sits in the middle of the screen's height, left of the shop. It keeps its left edge where the
+// first round's grid has it, so it grows to the right only.
 export const armyGridCenter = ({ width, height }: GridSize) => {
-	const anchor = PercentToReal({ x: 35, y: 26.6 });
+	const anchor = new ScreenPosition({ x: 33.5, y: SCREEN_HEIGHT / 2 });
 	const first = armyGridSize(1);
 	const left = anchor.x - (first.width * fitCellSize(first.height)) / 2;
 	return new ScreenPosition({ x: left + (width * fitCellSize(height)) / 2, y: anchor.y });

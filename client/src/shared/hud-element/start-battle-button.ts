@@ -23,8 +23,8 @@ export class StartBattleButton extends Derive(
 		this.drawImage(context, size, canvasPosition, image);
 	}
 	public type = "startBattle";
-	// Upper left, right of the shop panel
-	public position = new ScreenPosition({ x: 66.3, y: 52.4 });
+	// At the top, over the army grid
+	public position = new ScreenPosition({ x: 52, y: 48 });
 
 	size = { width: 12, height: 5.15 };
 }

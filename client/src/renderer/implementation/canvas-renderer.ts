@@ -4,6 +4,8 @@ import { Size } from "../../shared/size";
 import { Renderer } from "../renderer";
 
 export const proportion = 16 / 9;
+// The screen's height in units (a hundredth of its width, y going up from the bottom).
+export const SCREEN_HEIGHT = 100 / proportion;
 
 // The canvas backing store is never wider than this, however large or dense the screen: past it the browser scales
 // the canvas up, as a 4K screen would otherwise redraw four times the pixels every frame.

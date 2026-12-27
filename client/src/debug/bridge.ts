@@ -377,7 +377,7 @@ export class DebugBridge {
 		return this.describe(recruit);
 	}
 
-	// Test only: replaces the offer of shop slot `slot` (0-7, in Retail.slots order) with a placeholder piece of any
+	// Test only: replaces the offer of shop slot `slot` (0-5, in Retail.slots order: top row first, left column first) with a placeholder piece of any
 	// footprint, `cells` as [x, y] offsets from its anchor (y up), drawn as a pink block in each cell. It is a Witch House
 	// with that footprint and image, never added to the catalog or the offers' pool.
 	injectOffer(slot: number, cells: [number, number][], price = 10) {
