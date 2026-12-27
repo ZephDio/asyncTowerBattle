@@ -30,11 +30,12 @@ const MAX_LIFE = 5;
 const HEART = 1.6;
 const PURSE = 7;
 const PURSE_IMAGE = 7.5;
+const SEALS_GAP = 0.8;
 const SLOT_TOP = PADDING + 2 * ROW + LABEL;
 const INDICATOR_TOP = SLOT_TOP + SLOT;
 const PURSE_TOP = INDICATOR_TOP + INDICATOR + GAP;
 const BANNER_WIDTH = 12;
-const BANNER_HEIGHT = 31;
+const BANNER_HEIGHT = 36.5;
 const CONTENT_TOP = 2;
 
 const BASIC_UNIT_DESCRIPTION = new Description("Basic unit", [
@@ -79,6 +80,11 @@ export class ArmyHud extends Derive(
 		const size = { width: BANNER_WIDTH * this.scale, height: BANNER_HEIGHT * this.scale };
 		this.position = new ScreenPosition({ x: (left + right) / 2, y: top - size.height / 2 });
 		this.hitbox = new HitBox([[new Rectangle(size), new ScreenPosition({ x: 0, y: 0 })]]);
+	}
+
+	// The middle of the top of the room under the gold purse, where the science seals go.
+	get sealsAnchor() {
+		return this.position.add(this.offsetTo(PURSE_TOP + PURSE + SEALS_GAP));
 	}
 
 	// Screen offset from the panel's center to the center of something `fromTop` units under its top.

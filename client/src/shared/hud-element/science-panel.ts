@@ -19,12 +19,12 @@ export const SCIENCE_NAMES: Record<Science, string> = {
 	[Science.Plague]: "Plague",
 };
 
-// Screen units. The scroll covers the left of the shop, up to the reserve, which stays visible with the ribbon and
-// the descriptor.
-const CENTER = new ScreenPosition({ x: 36.5, y: 28.1 });
-const SIZE = { width: 71, height: 54.5 };
+// Screen units. The scroll covers the army grid and the START button, and leaves the army banner with its seals visible,
+// to open another science, and the top right corner free for the descriptor of a piece.
+const CENTER = new ScreenPosition({ x: 44.5, y: 28.1 });
+const SIZE = { width: 61, height: 50.7 };
 // The pieces stand on an invisible grid under the title, every GAP cells so their pattern and target cells show.
-const GRID = { width: 13, height: 9, cellSize: 4.1, center: new ScreenPosition({ x: 36.5, y: 23.9 }) };
+const GRID = { width: 13, height: 9, cellSize: 3.8, center: new ScreenPosition({ x: 44.5, y: 23.35 }) };
 const GAP = 4;
 const PER_ROW = 3;
 const INK = "#161c2e";

@@ -74,7 +74,7 @@ describe("grid growth", () => {
 
 	it("draws the old cells while it slides, then one pass for each new column and row once started", () => {
 		const growth = grown();
-		const now = performance.now();
+		const now = Math.round(performance.now());
 		expect(growth.passes(now)).toHaveLength(1);
 		expect(growth.isOver(now)).toBe(false);
 		growth.start(now);

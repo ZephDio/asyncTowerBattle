@@ -1,5 +1,4 @@
 import { Derive } from "@ddd-ts/traits";
-import { Inventory } from "../../engine/grid/inventory/unit-inventory";
 import { HudElementResources } from "../../renderer/resources/hud-element.resources";
 import { IconResources } from "../../renderer/resources/icons.resources";
 import { HitBox } from "../hitbox/hitboxe";
@@ -28,17 +27,13 @@ const HALO = 20 * PIXEL;
 const FULL_LENGTH = 5;
 const ZIGZAG = 6 * PIXEL;
 
-// A ribbon with a seal for each science of an army, such as the shop's ribbon right of the reserve: a seal for each science the army holds, top to bottom. Hovering a seal
-// opens its science's scroll (see SciencePanel), clicking it keeps the scroll open. It hangs from the top of the
-// reserve, so it is not shown when the army holds no science.
-// Where the shop's ribbon hangs: from the top of the reserve, halfway between its right side and the screen's.
-export const besideReserve = (reserve: Inventory) => {
-	const reserveRight = reserve.centerPosition.x + (reserve.width * reserve.cellSize) / 2;
-	return new ScreenPosition({
-		x: (reserveRight + 100) / 2,
-		y: reserve.centerPosition.y + (reserve.height * reserve.cellSize) / 2,
-	});
-};
+// The seals of the sciences an army holds. In battle they hang on a ribbon beside each army's banner, top to bottom; in
+// the shop ("grid" layout) they sit in two columns on the army banner, under the gold purse. Hovering a seal opens its
+// science's scroll (see SciencePanel), clicking it keeps the scroll open. Nothing is drawn when the army holds no
+// science.
+// Seals in two columns, in screen units: their size and the gap between them.
+const GRID_STAMP = 3.2;
+const GRID_GAP = 0.6;
 
 export class ScienceHud extends Derive(
 	TCollider,
@@ -50,19 +45,26 @@ export class ScienceHud extends Derive(
 	position: ScreenPosition;
 	sciences: Science[];
 	private top: number;
+	private readonly grid: boolean;
+	private readonly stamp: number;
 
-	// `anchor` is the middle of the ribbon's top, where it hangs from.
+	// `anchor` is the middle of the top, where the ribbon hangs from or the grid of seals starts.
 	constructor(
 		army: { sciences: ReadonlySet<Science> },
 		anchor: ScreenPosition,
 		private pinned: Science | null = null,
+		layout: "ribbon" | "grid" = "ribbon",
 	) {
 		super({});
+		this.grid = layout === "grid";
+		this.stamp = this.grid ? GRID_STAMP : STAMP;
 		this.sciences = Object.values(Science).filter((science) => army.sciences.has(science));
 		this.top = anchor.y;
-		const height = TOP + this.segments * SEGMENT + TAIL;
-		this.position = new ScreenPosition({ x: anchor.x, y: this.top - height / 2 });
-		this.hitbox = new HitBox([[new Rectangle({ width: WIDTH, height }), new ScreenPosition({ x: 0, y: 0 })]]);
+		const size = this.grid
+			? { width: 2 * GRID_STAMP + GRID_GAP, height: Math.ceil(this.seals / 2) * (GRID_STAMP + GRID_GAP) }
+			: { width: WIDTH, height: TOP + this.segments * SEGMENT + TAIL };
+		this.position = new ScreenPosition({ x: anchor.x, y: this.top - size.height / 2 });
+		this.hitbox = new HitBox([[new Rectangle(size), new ScreenPosition({ x: 0, y: 0 })]]);
 	}
 
 	get seals() {
@@ -80,6 +82,13 @@ export class ScienceHud extends Derive(
 
 	// The center of the seal of the science at `index`.
 	private sealCenter(index: number) {
+		if (this.grid) {
+			const step = GRID_STAMP + GRID_GAP;
+			return new ScreenPosition({
+				x: this.position.x + ((index % 2) - 0.5) * step,
+				y: this.top - (Math.floor(index / 2) + 0.5) * step,
+			});
+		}
 		const zigzag = this.spacing < STAMP ? (index % 2 === 0 ? -ZIGZAG : ZIGZAG) : 0;
 		return new ScreenPosition({ x: this.position.x + zigzag, y: this.top - TOP - (index + 0.5) * this.spacing });
 	}
@@ -91,7 +100,7 @@ export class ScienceHud extends Derive(
 			const center = this.sealCenter(index);
 			const dx = point.x - center.x;
 			const dy = point.y - center.y;
-			if (Math.abs(dx) > STAMP / 2 || Math.abs(dy) > STAMP / 2) return;
+			if (Math.abs(dx) > this.stamp / 2 || Math.abs(dy) > this.stamp / 2) return;
 			const distance = Math.hypot(dx, dy);
 			if (!nearest || distance < nearest.distance) nearest = { science, distance };
 		});
@@ -104,7 +113,7 @@ export class ScienceHud extends Derive(
 		if (!science) return null;
 		const center = this.sealCenter(this.sciences.indexOf(science));
 		const side = this.position.x < 50 ? "right" : "left";
-		return new HudTooltip(center, STAMP / 2, side, () => [`${SCIENCE_NAMES[science]} science`]);
+		return new HudTooltip(center, this.stamp / 2, side, () => [`${SCIENCE_NAMES[science]} science`]);
 	}
 
 	draw(context: CanvasRenderingContext2D) {
@@ -119,14 +128,16 @@ export class ScienceHud extends Derive(
 				this.getCanvasPosition(context, new ScreenPosition({ x: this.position.x, y: this.top - fromTop - height / 2 })),
 				image,
 			);
-		piece(topImage.image, 0, TOP);
-		for (let index = 0; index < this.segments; index++) piece(segment.image, TOP + index * SEGMENT, SEGMENT);
-		piece(tail.image, TOP + this.segments * SEGMENT, TAIL);
+		if (!this.grid) {
+			piece(topImage.image, 0, TOP);
+			for (let index = 0; index < this.segments; index++) piece(segment.image, TOP + index * SEGMENT, SEGMENT);
+			piece(tail.image, TOP + this.segments * SEGMENT, TAIL);
+		}
 		const pinnedIndex = this.pinned ? this.sciences.indexOf(this.pinned) : -1;
 		if (pinnedIndex >= 0) {
 			this.drawImage(
 				context,
-				this.getCanvasSize(context, HALO, HALO),
+				this.getCanvasSize(context, this.grid ? this.stamp * 1.25 : HALO, this.grid ? this.stamp * 1.25 : HALO),
 				this.getCanvasPosition(context, this.sealCenter(pinnedIndex)),
 				HudElementResources.scienceRibbon.halo.image,
 			);
@@ -134,7 +145,7 @@ export class ScienceHud extends Derive(
 		this.sciences.forEach((science, index) =>
 			this.drawImage(
 				context,
-				this.getCanvasSize(context, STAMP, STAMP),
+				this.getCanvasSize(context, this.stamp, this.stamp),
 				this.getCanvasPosition(context, this.sealCenter(index)),
 				IconResources.scienceStamps[science].image,
 			),

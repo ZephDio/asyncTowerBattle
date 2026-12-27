@@ -28,7 +28,7 @@ import { GridGrowth } from "../grid/grid-growth";
 import { ReserveTabHud } from "../../shared/hud-element/reserve-tab-hud";
 import { ReserveToss, canToss } from "../../shared/hud-element/reserve-toss";
 import { STANDARD_CELL_SIZE } from "../grid/tgrid";
-import { ScienceHud, besideReserve } from "../../shared/hud-element/science-hud";
+import { ScienceHud } from "../../shared/hud-element/science-hud";
 import { SciencePanel } from "../../shared/hud-element/science-panel";
 import { Science } from "../../shared/traits/engine/science";
 import { OfferReservations } from "./retail/offer-reservations";
@@ -84,8 +84,6 @@ export class ShopPhase {
 	pinnedScience: Science | null = null;
 	hoveredScience: Science | null = null;
 	private sciencePanels = new Map<Science, SciencePanel>();
-	// The science ribbon and its scrolls are not shown for now.
-	readonly showsSciences = false;
 	// The reserve grid opens while the mouse is over its tab or the open panel, and over a piece being dragged by the
 	// debug tools (`reserveShown`, closed again at the next release).
 	readonly reserveTab = new ReserveTabHud({});
@@ -318,7 +316,7 @@ export class ShopPhase {
 				this.getArmyHud(),
 				this.reserveTab,
 				...this.activeTosses(),
-				...(this.showsSciences ? [this.getScienceHud()] : []),
+				this.getScienceHud(),
 				...(this.sciencePanel ? [this.sciencePanel] : []),
 				...(this.sciencePanel?.tooltip ? [this.sciencePanel.tooltip] : []),
 				...(network.complete ? [] : [new PathInvalidHud()]),
@@ -339,7 +337,7 @@ export class ShopPhase {
 
 	// Built each time too: the sciences change as pieces that grant one are placed or sold.
 	getScienceHud() {
-		return new ScienceHud(this.army, besideReserve(this.army.inventory), this.pinnedScience);
+		return new ScienceHud(this.army, this.getArmyHud().sealsAnchor, this.pinnedScience, "grid");
 	}
 
 	// The scroll shown: the pinned science's, else the hovered one's. Hovering another seal never replaces a pinned
@@ -401,12 +399,7 @@ export class ShopPhase {
 			type: "shop",
 			retail: this.retail,
 			hold: this.holderControl.hold,
-			hudElements: [
-				new StartBattleButton({}),
-				new RefreshBellHud(),
-				this.getArmyHud(),
-				...(this.showsSciences ? [this.getScienceHud()] : []),
-			],
+			hudElements: [new StartBattleButton({}), new RefreshBellHud(), this.getArmyHud(), this.getScienceHud()],
 			towers: this.army.towers,
 			castle: this.army.castle,
 			grid: this.army.grid,

@@ -244,7 +244,6 @@ export class ShopInputToIntentTranslator {
 	// The science seals and the scroll they open come before the rest of the shop, which the scroll covers. Returns
 	// whether the event was theirs.
 	handleSciences(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
-		if (!shop.showsSciences) return false;
 		const holding = !!shop.holderControl.hold;
 		const science = holding ? null : shop.getScienceHud().scienceAt(screenPosition);
 		if (eventType === "move") {
