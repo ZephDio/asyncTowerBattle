@@ -38,7 +38,7 @@ import { ReservedSignHud } from "../../shared/hud-element/entity-hud/reserved-si
 const RESERVE_FRAME_TOP = 4.8;
 const RESERVE_OPEN_MS = 180;
 // The path tiles a growth gives are shown this big (sprite scale) and this long before they go to the reserve.
-const GRANTED_SCALE = 5;
+const GRANTED_SCALE = 3.4;
 const GRANTED_HOLD_MS = 650;
 const RESERVE_CLOSE_MS = 120;
 const RESERVE_FRAME_SIDE = 1.2;
@@ -105,7 +105,7 @@ export class ShopPhase {
 	private showGranted() {
 		const now = performance.now();
 		const center = new ScreenPosition({ x: 50, y: SCREEN_HEIGHT / 2 });
-		const spread = 8;
+		const spread = 18;
 		this.granted.filter(canToss).forEach((piece, index, all) => {
 			const position = center.add(new ScreenPosition({ x: (index - (all.length - 1) / 2) * spread, y: 0 }));
 			this.tosses.push(
