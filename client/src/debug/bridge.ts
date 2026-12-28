@@ -16,6 +16,7 @@ import { Stats } from "../engine/stats/stats";
 import { PathTile } from "../engine/tile/recruit/tile";
 import { Castle } from "../engine/castle/recruit/castle-recruit";
 import { Buyable } from "../engine/shop/retail/buyable";
+import { TutorialMode } from "../engine/tutorial-game/tutorial-mode";
 import { Faction } from "../engine/menu/main-menu";
 import { RetailFiller } from "../engine/shop/retail/retail-filler";
 import { TRecruit } from "../shared/traits/engine/recruit";
@@ -352,6 +353,21 @@ export class DebugBridge {
 		// Retail.refresh fills the offers asynchronously.
 		await new Promise((resolve) => setTimeout(resolve));
 		return this.state();
+	}
+
+	// Starts the scripted tutorial as the menu's Tutorial button does.
+	async startTutorial() {
+		this.wrap.startTutorial();
+		await new Promise((resolve) => setTimeout(resolve));
+		return this.tutorialState();
+	}
+
+	// The step the tutorial is at (null outside a tutorial run).
+	tutorialState() {
+		const mode = this.game?.mode;
+		if (!(mode instanceof TutorialMode)) return null;
+		if (this.game?.shop) mode.run.update(this.game.army);
+		return mode.run.getState();
 	}
 
 	catalog() {

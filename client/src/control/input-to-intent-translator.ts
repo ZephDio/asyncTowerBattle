@@ -70,6 +70,7 @@ export class InputToIntent {
 		//this.isGameAction() TODO
 		const phase = this.determinatePhase(this.gameWrap);
 		if (phase instanceof Battle) {
+			if (this.gameWrap.game?.mode.interceptBattleInput(eventType)) return;
 			this.battleTranslator.handle(screenPosition, eventType, phase);
 		}
 		if (phase instanceof ShopPhase) {

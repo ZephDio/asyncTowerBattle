@@ -22,6 +22,12 @@ export class ConcedeButton extends Derive(
 	override drawPriority = DrawPriority.HUD;
 	size = { width: 22, height: 7 };
 	position = PercentToReal(new GridPosition({ x: 50, y: 38 }));
+	// A button centered at `x` percent of the screen width, to share its row.
+	static at(x: number) {
+		const button = new ConcedeButton({});
+		button.position = PercentToReal(new GridPosition({ x, y: 38 }));
+		return button;
+	}
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number) {
 		const canvasSize = this.getCanvasSize(context, this.size.width, this.size.height, scale);
 		const center = this.getCanvasPosition(context, position);

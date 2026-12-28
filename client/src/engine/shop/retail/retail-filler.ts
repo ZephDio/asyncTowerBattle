@@ -60,7 +60,7 @@ import { requiredSciencesOf, Science } from "../../../shared/traits/engine/scien
 import { rarityOdds } from "./rarity-odds";
 
 export type Constructor<C> = { new (...args: any[]): C };
-type AnyBlueprint =
+export type AnyBlueprint =
 	| AnyTowerBlueprint
 	| AnyPathTileBlueprint
 	| AnyTrapBlueprint

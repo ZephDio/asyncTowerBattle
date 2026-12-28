@@ -17,7 +17,10 @@ import { NextRoundHud } from "../../engine/battle-summary/huds/next-round-hud";
 import { LifeRemainingHud } from "../../engine/battle-summary/huds/life-remaining-hud";
 import { ContinueHud } from "../../engine/run-resume/continue-hud";
 
+import { TutorialButton } from "../../engine/menu/huds/tutorial-button";
+
 export type HudElement =
+	| TutorialButton
 	| StartGameButton
 	| ConcedeButton
 	| StartBattleButton
