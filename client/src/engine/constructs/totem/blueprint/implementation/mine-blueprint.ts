@@ -39,9 +39,9 @@ export class MineBlueprint extends Derive(
 	description = new Description("Gold Mine", [
 		`Shop entered: +${this.shopGold} 🪙`,
 		"",
-		"Battle start : if ▣ is",
-		"a Mountain, your castle",
-		`gains ${this.castleLife} ❤`,
+		"Start of battle:",
+		"if ▣ is a Mountain,",
+		`your castle gains ${this.castleLife} ❤`,
 	]);
 
 	patternCondition = (gridElement: ImplementsTrait<typeof GridElement> | undefined) => {
