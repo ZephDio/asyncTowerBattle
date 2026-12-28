@@ -183,7 +183,7 @@ if [ "$dry" -eq 0 ] && [ "$yes" -eq 0 ]; then
 fi
 
 # --- ship the commit ---
-prepare='set -euo pipefail; umask 002; cd; mkdir -p "$1/releases"; cd "$1"; [ -f .env ] || { echo "missing $1/.env on the server, see docs/deploy.md" >&2; exit 1; }; rm -rf "releases/$2.tmp"; mkdir "releases/$2.tmp"'
+prepare='set -euo pipefail; umask 002; cd; [ -d "$1" ] || { echo "$1 does not exist on the server, see docs/deploy.md" >&2; exit 1; }; mkdir -p "$1/releases"; cd "$1"; [ -f .env ] || { echo "missing $1/.env on the server, see docs/deploy.md" >&2; exit 1; }; rm -rf "releases/$2.tmp"; mkdir "releases/$2.tmp"'
 remote 30 "$prepare" "$deploy_dir" "$target"
 if [ "$dry" -eq 1 ]; then
 	echo "[dry-run] git archive $target | ssh $ssh_target 'umask 002 && cd && tar -x -C $deploy_dir/releases/$target.tmp'"
