@@ -105,6 +105,8 @@ const ROLL_HEIGHT = Math.ceil(TAG_SIZE + TAG_ROW_HEIGHT) + ROLL_INK_TOP + ROLL_I
 const MAX_TAGS = 4;
 const TAGS_PER_ROW = 2;
 const BODY_PADDING = 4;
+// The room under the last line's baseline, in art pixels: its descenders and a little air.
+const TEXT_BOTTOM = 4;
 const STAMP_SIZE = 19;
 // The scroll's box in screen units: its right edge, its top and its minimum size. It
 // stands in the top right corner, over the shop, for what the player has (army, reserve, castle, battle), and left
@@ -170,7 +172,8 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 
 	// The scroll's height in art pixels: `minRows`, the standard size, or taller when the lines do not fit in it.
 	getScrollRows(minRows: number) {
-		const bodyNeeded = 2 * SHADE + BODY_PADDING + Math.ceil(this.getLinesOffsets().rows * LINE_HEIGHT);
+		const lastBaseline = this.getLinesOffsets().offsets.at(-1) ?? 0;
+		const bodyNeeded = 2 * SHADE + BODY_PADDING + Math.ceil(lastBaseline) + TEXT_BOTTOM;
 		return Math.max(minRows, 2 * ROLL_HEIGHT + bodyNeeded);
 	}
 
