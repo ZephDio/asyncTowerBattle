@@ -8,6 +8,8 @@ import { openShopGuard } from "../shop/shop-guard";
 import { demoTutorial } from "./demo-tutorial";
 import { TutorialMode } from "./tutorial-mode";
 import { PathFactory } from "../path/army/path-fixtures";
+import { ScreenPosition } from "../../shared/position";
+import { tutorialQuitButton } from "./tutorial-hud";
 import { TutorialMatchMaker } from "./tutorial-scripted";
 import { TutorialRun } from "./tutorial-run";
 
@@ -74,5 +76,16 @@ describe("the tutorial mode", () => {
 		expect(tutorial.run.step?.id).toBe("battle");
 		tutorial.battleEnded();
 		expect(tutorial.run.step?.id).not.toBe("battle");
+	});
+
+	it("leaves for the menu from the Quit button in a battle or its summary, and takes no other click without an interrupt", () => {
+		const quits: number[] = [];
+		const tutorial = new TutorialMode(new TutorialRun(demoTutorial), () => {
+			quits.push(1);
+		});
+		expect(tutorial.interceptInput("down", new ScreenPosition({ x: 50, y: 28 }))).toBe(false);
+		expect(quits).toEqual([]);
+		expect(tutorial.interceptInput("down", tutorialQuitButton.position)).toBe(true);
+		expect(quits).toEqual([1]);
 	});
 });
