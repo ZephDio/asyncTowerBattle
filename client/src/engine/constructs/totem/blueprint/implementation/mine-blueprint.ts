@@ -37,7 +37,7 @@ export class MineBlueprint extends Derive(
 	readonly castleLife = 3;
 
 	description = new Description("Gold Mine", [
-		`Shop entered : gain ${this.shopGold} 🪙`,
+		`Shop entered: +${this.shopGold} 🪙`,
 		"",
 		"Battle start : if ▣ is",
 		"a Mountain, your castle",

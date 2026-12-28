@@ -77,11 +77,12 @@ export class ButcheryBlueprint extends Derive(
 		[
 			`Every ${CAST_TIME} seconds :`,
 			"sacrifice a random ally",
-			"animal: +5🌽 and the army",
+			"animal: +5🌽, army",
 			"gains 3 random buffs",
 			"",
 			"+0.1 production speed",
-			"for an animal barrack on ▣",
+			"for an animal barrack",
+			"on ▣",
 		],
 		this,
 	);

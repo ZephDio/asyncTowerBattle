@@ -66,7 +66,7 @@ export class RedObeliskBlueprint extends Derive(
 			"trigger your furry",
 			"",
 			"Trigger 5% faster",
-			"for each ▣ evil monument",
+			"per ▣ evil monument",
 		],
 		this,
 	);

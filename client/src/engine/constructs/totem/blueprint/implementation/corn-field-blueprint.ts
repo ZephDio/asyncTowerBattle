@@ -31,7 +31,8 @@ export class CornFieldBlueprint extends Derive(
 	readonly speedStacks = 2;
 
 	description = new Description("Corn Field", [
-		`Battle start : +${this.maxFood} max 🌽`,
+		"Battle start:",
+		`+${this.maxFood} max 🌽`,
 		"",
 		"The first time an ally",
 		"hits the enemy castle,",
