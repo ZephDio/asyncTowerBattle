@@ -17,7 +17,7 @@ Usage: pnpm deploy:prod [--yes] [--dry-run] [--skip-checks] [--any-branch] [--re
 
 Configuration (environment, or the untracked .deploy.env at the repository root):
   DEPLOY_SSH   ssh target, host alias or user@host (default zeph@elieslou.com)
-  DEPLOY_DIR   directory on the server, relative to its home (default asynctowerbattle)
+  DEPLOY_DIR   directory on the server, relative to its home or absolute (default /srv/asynctowerbattle)
   DEPLOY_URL   where the game is served (default http://elieslou.com:8080)
 USAGE
 }
@@ -74,7 +74,7 @@ if [ -f .deploy.env ]; then
 fi
 
 ssh_target="${DEPLOY_SSH:-zeph@elieslou.com}"
-deploy_dir="${DEPLOY_DIR:-asynctowerbattle}"
+deploy_dir="${DEPLOY_DIR:-/srv/asynctowerbattle}"
 deploy_url="${DEPLOY_URL:-http://elieslou.com:8080}"
 deploy_url="${deploy_url%/}"
 project="async-tower-battle"
@@ -148,7 +148,7 @@ if [ "$dry" -eq 0 ]; then
 fi
 
 echo "Deploying: $(git log -1 --format='%h %s' "$target" 2>/dev/null || echo "$target")"
-echo "Server:    $ssh_target:~/$deploy_dir (currently ${current:-unknown}, previous ${previous:-none})"
+echo "Server:    $ssh_target:$deploy_dir (currently ${current:-unknown}, previous ${previous:-none})"
 echo "Target:    $deploy_url"
 
 if [ "$rollback" -eq 1 ] || { [ -n "$current" ] && [ "$current" != "$target" ]; }; then
@@ -183,16 +183,16 @@ if [ "$dry" -eq 0 ] && [ "$yes" -eq 0 ]; then
 fi
 
 # --- ship the commit ---
-prepare='set -euo pipefail; cd; mkdir -p "$1/releases"; cd "$1"; [ -f .env ] || { echo "missing ~/$1/.env on the server, see docs/deploy.md" >&2; exit 1; }; rm -rf "releases/$2.tmp"; mkdir "releases/$2.tmp"'
+prepare='set -euo pipefail; umask 002; cd; [ -d "$1" ] || { echo "$1 does not exist on the server, see docs/deploy.md" >&2; exit 1; }; mkdir -p "$1/releases"; cd "$1"; [ -f .env ] || { echo "missing $1/.env on the server, see docs/deploy.md" >&2; exit 1; }; rm -rf "releases/$2.tmp"; mkdir "releases/$2.tmp"'
 remote 30 "$prepare" "$deploy_dir" "$target"
 if [ "$dry" -eq 1 ]; then
-	echo "[dry-run] git archive $target | ssh $ssh_target tar -x -C ~/$deploy_dir/releases/$target.tmp"
+	echo "[dry-run] git archive $target | ssh $ssh_target 'umask 002 && cd && tar -x -C $deploy_dir/releases/$target.tmp'"
 else
-	git archive "$target" | timeout 300 ssh "${ssh_opts[@]}" "$ssh_target" "tar -x -C \"\$HOME\"/$(printf '%q' "$deploy_dir")/releases/$target.tmp"
+	git archive "$target" | timeout 300 ssh "${ssh_opts[@]}" "$ssh_target" "umask 002 && cd && tar -x -C $(printf '%q' "$deploy_dir")/releases/$target.tmp"
 fi
 
 # --- build and start (the database service is only touched if its definition changed) ---
-up='set -euo pipefail; cd; cd "$1"
+up='set -euo pipefail; umask 002; cd; cd "$1"
 exec 8>.lock; flock -n 8 || { echo "another deploy is running on the server" >&2; exit 1; }
 if [ ! -d "releases/$2" ]; then mv "releases/$2.tmp" "releases/$2"; else rm -rf "releases/$2.tmp"; fi
 old=""; [ -L current ] && old="$(basename "$(readlink current)")"

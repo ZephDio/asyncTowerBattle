@@ -1,13 +1,22 @@
 # Deploying to production
 
-`pnpm deploy:prod` deploys a commit of this repository to the server (game on `http://elieslou.com:8080`) from your machine, over ssh. It ships `git archive <commit>` into `~/asynctowerbattle/releases/<hash>` on the server and runs `docker compose -p async-tower-battle up -d --build` there, then checks `/api/health` and `/`. Nothing is built or pulled from GitHub on the server's behalf: the server needs no GitHub access.
+`pnpm deploy:prod` deploys a commit of this repository to the server (game on `http://elieslou.com:8080`) from your machine, over ssh. It ships `git archive <commit>` into `/srv/asynctowerbattle/releases/<hash>` on the server and runs `docker compose -p async-tower-battle up -d --build` there, then checks `/api/health` and `/`. Nothing is built or pulled from GitHub on the server's behalf: the server needs no GitHub access.
 
-## First-time setup (done on 2026-12-28)
+## First-time setup
 
-- Your ssh user on the server is in the `docker` group (root-equivalent on that host).
-- `~/asynctowerbattle/.env` exists on the server (mode 600, never in the repository): `JWT_SECRET`, `POSTGRES_PASSWORD` (must match the existing database), `GOOGLE_CLIENT_ID`, `APP_PORT=8080`.
+- Every deployer's ssh user is in the `docker` group (root-equivalent on that host).
+- The deploy directory is shared: `/srv/asynctowerbattle`, group `users`, mode 2775 (setgid, so new files keep the group), created once as root:
+
+  ```sh
+  sudo mkdir -p /srv/asynctowerbattle
+  sudo chgrp users /srv/asynctowerbattle && sudo chmod 2775 /srv/asynctowerbattle
+  ```
+
+  The command runs with `umask 002`, so releases and state files stay group-writable.
+- `/srv/asynctowerbattle/.env` (never in the repository, mode 640, group `users`): `JWT_SECRET`, `POSTGRES_PASSWORD` (must match the existing database), `GOOGLE_CLIENT_ID`, `APP_PORT=8080`.
+- Done on 2026-12-28: the deploy directory started as `~/asynctowerbattle` and was redone from scratch in `/srv/asynctowerbattle` (the `.env` copied with `install -m 640`, then a normal deploy), so every file there is created group-writable. If you ever move an existing tree, run `chgrp -R users` and `chmod -R g+rwX` on it first.
 - The compose project name is `async-tower-battle`, so the existing `async-tower-battle_postgres-data` volume (the players' data) is reused. The database service is only recreated if its definition changes.
-- Optional local `.deploy.env` (untracked): `DEPLOY_SSH` (default `zeph@elieslou.com`), `DEPLOY_DIR` (default `asynctowerbattle`), `DEPLOY_URL` (default `http://elieslou.com:8080`).
+- Optional local `.deploy.env` (untracked): `DEPLOY_SSH` (default `zeph@elieslou.com`; use your own ssh user), `DEPLOY_DIR` (default `/srv/asynctowerbattle`, relative paths are under the ssh user's home), `DEPLOY_URL` (default `http://elieslou.com:8080`).
 
 ## Deploy
 
