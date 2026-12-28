@@ -85,7 +85,7 @@ export class MortarBlueprint extends Derive(
 			`Hits ${this.unitsForBuff} units or more :`,
 			"gain 1 🔮",
 			"",
-			`Each empty ▣ : +${this.castSpeedPercentPerEmptyStar}% 💠`,
+			`Per empty ▣: +${this.castSpeedPercentPerEmptyStar}% 💠`,
 		],
 		this,
 	);

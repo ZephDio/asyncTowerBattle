@@ -46,7 +46,7 @@ export class FletcheryBlueprint extends Derive(
 
 	description = new Description("Fletchery", [
 		"Start of battle:",
-		`units' projectiles deal +${this.projectileDamage} ⚔️`,
+		`units' shots deal +${this.projectileDamage} ⚔️`,
 		"",
 		`▣ tower: +${this.towerCastSpeedPercent}% 💠`,
 	]);

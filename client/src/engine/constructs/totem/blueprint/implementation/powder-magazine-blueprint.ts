@@ -33,7 +33,7 @@ export class PowderMagazineBlueprint extends Derive(
 	readonly lateCastSpeedStacks = 5;
 
 	description = new Description("Powder Magazine", [
-		"Start of battle,",
+		"Start of battle:",
 		`towers get ${this.startDamageStacks} 🏹`,
 		"",
 		`After ${this.lateTriggerSeconds} seconds,`,

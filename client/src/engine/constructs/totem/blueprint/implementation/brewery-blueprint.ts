@@ -48,7 +48,7 @@ export class BreweryBlueprint extends Derive(
 			"unit (max 8 🌽)",
 			"At the max, gain 1 👢",
 			"",
-			"Start of battle,",
+			"Start of battle:",
 			"gain 1 👢 for each",
 			"▣ barracks",
 		],

@@ -69,7 +69,8 @@ export class StonemasonBlueprint extends Derive(
 		[
 			`Every ${CAST_TIME} seconds :`,
 			"give a stone shield to",
-			"2 random allies without one",
+			"2 random allies",
+			"without one",
 			"",
 			"+1 shield for each",
 			"▣ mountain",

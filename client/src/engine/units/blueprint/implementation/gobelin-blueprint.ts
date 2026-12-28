@@ -40,7 +40,7 @@ export class GobelinBlueprint extends Derive(
 	EvilTag,
 	MonsterTag,
 ) {
-	override description = new UnitDescription("Gobelin", ["A small and fast creature"], this);
+	override description = new UnitDescription("Gobelin", ["A small, fast creature"], this);
 
 	toBattle(gridPosition: GridPosition, enemyPath: BattlePath, hooks: BattleArmyHooks) {
 		return new BattleGobelin(this, gridPosition, enemyPath, hooks);

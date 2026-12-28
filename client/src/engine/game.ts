@@ -228,6 +228,8 @@ export class Game {
 		}
 		if (!state) throw new Error("No state found");
 		if (this.descriptionHud) state!.renderables.push(this.descriptionHud);
+		const keywordTooltip = this.descriptionHud?.keywordTooltip();
+		if (keywordTooltip) state.renderables.push(keywordTooltip);
 		state.renderables.push(...this.mode.overlay(this));
 		return state;
 	}
@@ -307,7 +309,21 @@ export class Game {
 		this.mode.battleStarted(this.battle);
 	}
 
+	// Set while the player keeps the descriptor on screen: hovering no longer changes it (see InputToIntent).
+	descriptionLocked = false;
+
 	setDescriptionHud(descriptionHud: DescriptionHud | null) {
+		if (this.descriptionLocked) return;
 		this.descriptionHud = descriptionHud;
+	}
+
+	lockDescription() {
+		if (this.descriptionHud) this.descriptionLocked = true;
+		return this.descriptionLocked;
+	}
+
+	unlockDescription() {
+		this.descriptionLocked = false;
+		this.descriptionHud = null;
 	}
 }

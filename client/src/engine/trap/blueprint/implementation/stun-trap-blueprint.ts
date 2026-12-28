@@ -25,7 +25,8 @@ export class StunTrapBlueprint extends Derive(
 		"Place it on a path tile.",
 		"Stuns stepping",
 		"enemies for 1 second",
-		"Re-arms after 4.5 seconds",
+		"Re-arms after",
+		"4.5 seconds",
 	]);
 	toRecruit(cell: Cell) {
 		return new StunTrap(cell, this);

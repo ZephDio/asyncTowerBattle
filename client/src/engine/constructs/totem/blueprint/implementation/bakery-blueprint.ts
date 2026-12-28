@@ -63,7 +63,7 @@ export class BakeryBlueprint extends Derive(
 			`Every ${CAST_TIME} seconds :`,
 			"consume 5🌽 and gain",
 			"2💖 for units.",
-			"When famine hit, replace",
+			"On famine, replace",
 			"this effect with :",
 			"produce 3🌽",
 		],
