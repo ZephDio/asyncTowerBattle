@@ -40,7 +40,7 @@ export type TutorialUntil =
 	| { type: "startBattle" } // the battle starts
 	| { type: "battleEnd" }; // the battle is over
 
-// What a pixel arrow can point at ("path": red arrows gliding along the enemy route, "castle": an arrow over the castle, "reserveTab": an arrow over the reserve tab, "refreshBell": an arrow over the bell). "activeStar": a gold synergy star on the army grid. "foodBar": the player's food bar in
+// What a pixel arrow can point at ("path": red arrows gliding along the enemy route, "castle": an arrow over the castle, "reserveTab": an arrow over the reserve tab, "refreshBell": an arrow under the bell, pointing up). "activeStar": a gold synergy star on the army grid. "foodBar": the player's food bar in
 // the battle.
 export type TutorialPointer =
 	| "defaultUnit"
