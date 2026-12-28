@@ -27,9 +27,6 @@ pnpm deploy:prod --any-branch  # allow a branch other than master
 
 With `--any-branch` the command checks that branch locally, but Portainer still deploys the branch its stack tracks: to test a branch for real, push it and point the stack's reference at it in Portainer (then set it back to `master`).
 
-```sh
-```
-
 It refuses to run unless you are on `master`, the tree is clean and `master` equals `origin/master` (after a fetch), so nothing unpushed is shipped. It then runs `pnpm typecheck` and `pnpm test` (unless `--skip-checks`), asks to confirm, calls the webhook, polls `/api/health` for up to 180 s and requests `/`. The deployed commit is written to `.deploy-last`. Two deploys cannot run at once (lock file). The database is never stopped and volumes are never removed.
 
 ## Rollback
