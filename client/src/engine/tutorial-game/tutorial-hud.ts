@@ -8,6 +8,9 @@ import { TRenderable } from "../../shared/traits/render/renderable";
 import { TGrid } from "../grid/tgrid";
 import { ImplementsTrait } from "@ddd-ts/traits";
 
+// Over the battle's army banners (priority 8), which an arrow pointing at their food bar would otherwise go under.
+const ARROW_PRIORITY = 9;
+
 const STAR = "{star}";
 type Box = { width: number; height: number; font: number; padding: number };
 // Under the army grid in the shop. In the battle, small, top left under the speed slider and the clock, above the Guest banner.
@@ -172,14 +175,14 @@ export class TutorialHighlightHud extends Derive(TDrawable, TRenderable) {
 // The arrow, as pixels: 1 is the arrow, 0 is nothing. It points left.
 const ARROW = ["0001000000", "0011000000", "0111111111", "1111111111", "0111111111", "0011000000", "0001000000"];
 
-export type ArrowDirection = "left" | "right" | "down";
+export type ArrowDirection = "left" | "right" | "down" | "up";
 
 // How far the arrow is turned from its drawing (tip on the left, body to the right), by the way it points.
-const ARROW_TURN: Record<ArrowDirection, number> = { left: 0, right: Math.PI, down: -Math.PI / 2 };
+const ARROW_TURN: Record<ArrowDirection, number> = { left: 0, right: Math.PI, down: -Math.PI / 2, up: Math.PI / 2 };
 
 // A bobbing pixel arrow whose tip is at `tip`.
 export class TutorialArrowHud extends Derive(TDrawable, TRenderable) {
-	drawPriority = DrawPriority.Menu;
+	drawPriority = ARROW_PRIORITY;
 	position = new ScreenPosition({ x: 0, y: 0 });
 
 	constructor(
@@ -240,7 +243,7 @@ const PATH_ARROW_SPEED = 2.4;
 
 // Red pixel arrows gliding along the enemy route from the door to the castle, in a loop: where the enemies will walk.
 export class TutorialPathArrowsHud extends Derive(TDrawable, TRenderable) {
-	drawPriority = DrawPriority.Menu;
+	drawPriority = ARROW_PRIORITY;
 	position = new ScreenPosition({ x: 0, y: 0 });
 
 	// `route` is the cells from the enemy door to the castle's entry.
