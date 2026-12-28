@@ -88,6 +88,12 @@ export class ArmyHud extends Derive(
 		this.hitbox = new HitBox([[new Rectangle(size), new ScreenPosition({ x: 0, y: 0 })]]);
 	}
 
+	// The right edge of the slot showing the default unit, where a pointer to it can stand.
+	get defaultUnitAnchor() {
+		const center = this.position.add(this.offsetTo(SLOT_TOP + SLOT / 2));
+		return new ScreenPosition({ x: center.x + (SLOT / 2) * this.scale, y: center.y });
+	}
+
 	// The middle of the top of the room under the gold purse, where the science seals go.
 	get sealsAnchor() {
 		return this.position.add(this.offsetTo(PURSE_TOP + PURSE + SEALS_GAP));

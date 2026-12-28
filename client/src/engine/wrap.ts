@@ -2,6 +2,9 @@ import { RenderableState } from "../renderer/renderer";
 import { Game } from "./game";
 import { MainMenu } from "./menu/main-menu";
 import { TutorialPanelHud } from "../shared/hud-element/tutorial-panel-hud";
+import { TutorialMode } from "./tutorial-game/tutorial-mode";
+import { TutorialRun } from "./tutorial-game/tutorial-run";
+import { demoTutorial } from "./tutorial-game/demo-tutorial";
 import { deleteSavedGame, loadSavedGame } from "./saved-game/saved-game-api";
 
 const SAVED_GAME_LOAD_ATTEMPTS = 3;
@@ -76,6 +79,23 @@ export class GameWrapper {
 		deleteSavedGame();
 		this.game = new Game(this.mainMenu.classesSelectorHud.selectedClass, this.endGame.bind(this));
 		this.state = "game";
+	}
+
+	// A scripted run: it saves nothing and leaves the player's saved game alone, so no `deleteSavedGame` here.
+	startTutorial(script = demoTutorial) {
+		this.game = new Game(
+			script.faction,
+			this.endGame.bind(this),
+			undefined,
+			new TutorialMode(new TutorialRun(script), () => this.quitTutorial()),
+		);
+		this.state = "game";
+	}
+
+	// Leaves a tutorial run for the menu, from the Quit button: the battle that may be running stops with it.
+	private quitTutorial() {
+		this.game?.battle?.stop();
+		this.endGame();
 	}
 
 	endGame() {

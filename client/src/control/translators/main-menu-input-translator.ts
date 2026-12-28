@@ -4,6 +4,7 @@ import { Faction, MainMenu, MainMenuState } from "../../engine/menu/main-menu";
 import { StartGameButton } from "../../engine/menu/huds/start-game-button";
 import { ConcedeButton } from "../../engine/menu/huds/concede-button";
 import { ContinueGameButton } from "../../engine/menu/huds/continue-game-button";
+import { TutorialButton } from "../../engine/menu/huds/tutorial-button";
 import { GameWrapper } from "../../engine/wrap";
 import { SelectElfButton } from "../../engine/menu/huds/select-elf-button";
 import { SelectDwarfButton } from "../../engine/menu/huds/select-dwarf-button";
@@ -27,6 +28,9 @@ export class MainMenuInputToIntentTranslator {
 		if (focus instanceof StartGameButton) {
 			this.gameWrapper.startNewGame();
 		}
+		if (focus instanceof TutorialButton) {
+			this.gameWrapper.startTutorial();
+		}
 		if (focus instanceof ConcedeButton) {
 			this.gameWrapper.concede();
 		}
@@ -44,6 +48,9 @@ export class MainMenuInputToIntentTranslator {
 	determinateFocus(screenPosition: ScreenPosition, state: MainMenuState) {
 		for (const hudElement of state.hudElements) {
 			if (hudElement instanceof StartGameButton && hudElement.contains(screenPosition)) {
+				return hudElement;
+			}
+			if (hudElement instanceof TutorialButton && hudElement.contains(screenPosition)) {
 				return hudElement;
 			}
 			if (hudElement instanceof ConcedeButton && hudElement.contains(screenPosition)) {

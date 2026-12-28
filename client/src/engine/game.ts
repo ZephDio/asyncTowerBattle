@@ -5,15 +5,12 @@ import { BattleSummary } from "./battle-summary/battle-summary";
 import { ShopPhase } from "./shop/shop";
 import { OfferReservations } from "./shop/retail/offer-reservations";
 import { GamePerformance, MatchMaker, Opponent } from "./match-maker/match-maker";
-import { RemoteMatchMaker } from "./match-maker/remote-match-maker";
 import { RoundsTracker } from "./rounds/tracker";
 import { DescriptionHud } from "../shared/traits/render/huds/item-descriptor";
 import { RenderableState } from "../renderer/renderer";
 import { BattleRandomSeed } from "./battle/battle-random-seed";
-import { EnvironmentGeneration } from "./environment/env-generation";
 import { Faction } from "./menu/main-menu";
 import { Army } from "./army/army";
-import { ArmyFactory } from "./army/army-fixtures";
 import { armyGridCenter } from "./grid/grid";
 import { GridGrowth } from "./grid/grid-growth";
 import { ShopEntrance } from "./shop/entrance/shop-entrance";
@@ -21,11 +18,13 @@ import { environmentStep, grantedStep, growthStep, slideStep } from "./shop/entr
 import { ScreenPosition } from "../shared/position";
 import { SKIP_GROWTH_ANIMATION } from "../debug/debug-flag";
 import { loggedInPlayer } from "../auth/session";
-import { deriveSeed, newRunSeed } from "../shared/run-random";
+import { deriveSeed } from "../shared/run-random";
 import { deleteSavedGame, saveGame } from "./saved-game/saved-game-api";
 import { RestoredGame, SavedGame, restoreGame, serializeGame } from "./saved-game/saved-game";
 import { RunResume } from "./run-resume/run-resume";
-import { STARTING_LIVES, isRunOver } from "./game-rules";
+import { STARTING_LIVES } from "./game-rules";
+import { GameMode } from "./game-mode";
+import { StandardMode } from "./standard-mode";
 
 export class Game {
 	army: Army;
@@ -43,7 +42,7 @@ export class Game {
 	performance: GamePerformance = { wins: 0, losses: 0 };
 
 	descriptionHud: null | DescriptionHud = null;
-	matchMaker: MatchMaker = new RemoteMatchMaker();
+	matchMaker: MatchMaker;
 	// Set while the shop waits for the opponent, so the start button can't ask twice.
 	searchingOpponent = false;
 	// The offers the player reserved, kept from one shop to the next and saved with the game.
@@ -52,13 +51,15 @@ export class Game {
 		public chosenClass: Faction,
 		private endGame: () => void,
 		resumed?: RestoredGame,
+		// What kind of run this is: the standard one, or another (the scripted tutorial).
+		readonly mode: GameMode = new StandardMode(),
 	) {
-		this.runSeed = resumed?.runSeed ?? newRunSeed();
+		this.matchMaker = mode.matchMaker();
+		this.runSeed = resumed?.runSeed ?? mode.seed();
 		GrassSeed.value = this.runSeed;
-		this.army = resumed?.army ?? ArmyFactory.default(chosenClass, this.runSeed);
+		this.army = resumed?.army ?? mode.startingArmy(chosenClass, this.runSeed);
 		this.offerReservations = new OfferReservations(resumed?.reservedOffers);
-		const envGenerator = new EnvironmentGeneration();
-		this.rounds = new RoundsTracker(this.army, envGenerator, this.runSeed);
+		this.rounds = new RoundsTracker(this.army, mode.environment(), this.runSeed);
 		if (!resumed) {
 			this.startShop();
 			return;
@@ -102,11 +103,14 @@ export class Game {
 	}
 
 	handleEndBattle(battleVerdict: "Victory" | "Defeat", battle: Battle) {
-		if (battleVerdict === "Defeat") {
-			this.life--;
-			this.performance.losses++;
-		} else {
-			this.performance.wins++;
+		this.mode.battleEnded();
+		if (this.mode.countsDefeats) {
+			if (battleVerdict === "Defeat") {
+				this.life--;
+				this.performance.losses++;
+			} else {
+				this.performance.wins++;
+			}
 		}
 		// A finished run can't be continued, even from its last summary or its resume screen.
 		if (this.isRunOver && this.savesForPlayer) deleteSavedGame();
@@ -115,11 +119,15 @@ export class Game {
 	}
 
 	get isRunOver() {
-		return isRunOver(this.life, this.rounds.round);
+		return this.mode.isRunOver(this.life, this.rounds.round);
 	}
 
 	handleSummaryQuit() {
 		this.battleSummary = null;
+		if (this.isRunOver && !this.mode.endsWithResume) {
+			this.endGame();
+			return;
+		}
 		if (this.isRunOver) {
 			this.startRunResume();
 			return;
@@ -189,6 +197,7 @@ export class Game {
 	// The shop stays on screen until the opponent board arrives.
 	async handleShopQuit() {
 		if (this.searchingOpponent) return;
+		this.mode.shopLeft();
 		this.searchingOpponent = true;
 		const opponent = await this.matchMaker.getOpponent(
 			this.rounds.round,
@@ -203,6 +212,7 @@ export class Game {
 	}
 
 	getRenderState() {
+		this.mode.frame(this);
 		let state = null as null | RenderableState;
 		if (this.battle) {
 			state = this.battle.getDrawables();
@@ -218,18 +228,20 @@ export class Game {
 		}
 		if (!state) throw new Error("No state found");
 		if (this.descriptionHud) state!.renderables.push(this.descriptionHud);
+		state.renderables.push(...this.mode.overlay(this));
 		return state;
 	}
 
 	startShop() {
 		this.rounds.update();
 		this.openShop();
-		this.army.getEconomyHooks().addGold(20 + 5 * this.rounds.round);
+		this.mode.collectGold(this.army, this.rounds.round);
 		this.army.onShopEnter();
 		this.save("shop");
 	}
 
 	openShop() {
+		this.mode.roundStarted(this.rounds.round);
 		this.army.setRound(this.rounds.round);
 		this.shop = new ShopPhase(
 			this.army,
@@ -239,12 +251,14 @@ export class Game {
 			this.life,
 			this.runSeed,
 			this.offerReservations,
+			this.mode.shopGuard,
 		);
 	}
 
 	// Keeps the game as it stands at the start of a shop or of a battle, for the player to continue from there. A game
 	// that can't be saved still plays.
 	private get savesForPlayer() {
+		if (!this.mode.saves) return false;
 		return this.playerId !== undefined && loggedInPlayer()?.id === this.playerId;
 	}
 
@@ -290,6 +304,7 @@ export class Game {
 			{ allied: loggedInPlayer()?.name ?? "Guest", enemy: playerName },
 		);
 		this.battle.init();
+		this.mode.battleStarted(this.battle);
 	}
 
 	setDescriptionHud(descriptionHud: DescriptionHud | null) {

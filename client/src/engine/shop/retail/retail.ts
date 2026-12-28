@@ -9,6 +9,8 @@ import { RetailGrid } from "../../grid/retail-grid";
 import { ArmyGrid } from "../../grid/grid";
 import { RetailFiller } from "./retail-filler";
 import { Buyable } from "./buyable";
+import { ImplementsTrait } from "@ddd-ts/traits";
+import { TRecruit } from "../../../shared/traits/engine/recruit";
 import { Science } from "../../../shared/traits/engine/science";
 import { runRandom } from "../../../shared/run-random";
 import { OfferReservations } from "./offer-reservations";
@@ -36,6 +38,11 @@ export class Retail extends Derive(
 		private runSeed: number,
 		private getSciences: () => ReadonlySet<Science> = () => new Set(),
 		public reservations = new OfferReservations(),
+		// The offers a script fixes for these slots, when there is one.
+		private scripted: (
+			slots: Cell[],
+			draw: number,
+		) => { recruit: ImplementsTrait<typeof TRecruit>; price: number }[] | undefined = () => undefined,
 	) {
 		super({});
 		this.grid = new RetailGrid(this.slots);
@@ -44,8 +51,10 @@ export class Retail extends Derive(
 	position = new GridPosition(PercentToReal({ x: 50, y: 75 }));
 
 	async getRetailItems(slots: Cell[] = this.slots): Promise<ShopItem[]> {
-		const random = runRandom(this.runSeed, "shop", this.round, this.draws++);
-		const itemsAndPrice = new RetailFiller(this.round, random, this.getSciences()).getFreshItems(slots);
+		const draw = this.draws++;
+		const random = runRandom(this.runSeed, "shop", this.round, draw);
+		const itemsAndPrice =
+			this.scripted(slots, draw) ?? new RetailFiller(this.round, random, this.getSciences()).getFreshItems(slots);
 		return itemsAndPrice.map((itemAndPrice) => {
 			return Buyable.from(itemAndPrice.recruit, itemAndPrice.price);
 		});

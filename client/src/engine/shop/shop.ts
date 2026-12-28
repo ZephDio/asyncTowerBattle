@@ -8,7 +8,8 @@ import { SCREEN_HEIGHT } from "../../renderer/implementation/canvas-renderer";
 import type { MouseEventType } from "../../control/mouse-event-handler";
 import { Army } from "../army/army";
 import { Game } from "../game";
-import { Retail } from "./retail/retail";
+import { RETAIL_SLOTS, Retail } from "./retail/retail";
+import { ShopGuard, openShopGuard } from "./shop-guard";
 import { ShopState } from "../../shared/gamestate";
 import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { TSizable } from "../../shared/traits/engine/core/sizable";
@@ -168,8 +169,16 @@ export class ShopPhase {
 		public life: number,
 		runSeed: number,
 		reservations = new OfferReservations(),
+		// What may be done in the shop and what is offered, when the run is not the standard one.
+		readonly guard: ShopGuard = openShopGuard,
 	) {
-		this.retail = new Retail(round, runSeed, () => army.sciences, reservations);
+		this.retail = new Retail(
+			round,
+			runSeed,
+			() => army.sciences,
+			reservations,
+			(slots, draw) => guard.offers(round, slots, draw),
+		);
 		this.economyHooks = army.getEconomyHooks();
 	}
 
@@ -185,6 +194,10 @@ export class ShopPhase {
 
 	buy(buyable: Buyable) {
 		this.economyHooks.spendGold(buyable.price);
+		this.guard.notify({
+			type: "bought",
+			slot: RETAIL_SLOTS.findIndex(({ x, y }) => x === buyable.cell.x && y === buyable.cell.y),
+		});
 		this.retail.sell(buyable);
 	}
 
@@ -199,6 +212,7 @@ export class ShopPhase {
 		if (this.economyHooks.canPurchase(5)) {
 			this.retail.refresh();
 			this.economyHooks.spendGold(5);
+			this.guard.notify({ type: "refreshed" });
 		}
 	}
 
@@ -282,6 +296,12 @@ export class ShopPhase {
 		}
 		this.tosses = this.tosses.filter((toss) => !toss.landed);
 		return this.tosses;
+	}
+
+	// Lets go of a reserve held open by `showReserve`.
+	hideReserve() {
+		this.reserveShown = false;
+		this.reserveOpen = false;
 	}
 
 	showReserve() {

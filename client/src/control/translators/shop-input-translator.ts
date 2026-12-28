@@ -12,6 +12,7 @@ import { DescriptionHud, SHOP_OFFER_SCROLL_RIGHT, TDescriptor } from "../../shar
 import { TSynergy } from "../../shared/traits/engine/synergy";
 import { TTargeting } from "../../shared/traits/engine/targeting";
 import { Inventory } from "../../engine/grid/inventory/unit-inventory";
+import { RETAIL_SLOTS } from "../../engine/shop/retail/retail";
 import { RetailGrid } from "../../engine/grid/retail-grid";
 import { Buyable } from "../../engine/shop/retail/buyable";
 import { PathTile } from "../../engine/tile/recruit/tile";
@@ -32,6 +33,7 @@ export class ShopInputToIntentTranslator {
 			if (eventType === "down") shop.skipEntrance();
 			return;
 		}
+		if (shop.guard.interceptPointer(eventType, screenPosition)) return;
 		if (!shop.isLocked) shop.updateReserve(screenPosition, eventType);
 		shop.signHovered = shop.sign.contains(screenPosition);
 		if (eventType === "move") shop.retail.grid.setHovered([]);
@@ -61,16 +63,29 @@ export class ShopInputToIntentTranslator {
 		}
 	}
 
+	// Where a held piece lands, as the shop's guard allows it: every cell of its footprint must be a cell the step allows (the
+	// footprint follows the piece, not just the cell under the mouse), or the reserve.
+	isDropPermitted(shop: ShopPhase, grid: ImplementsTrait<typeof TGrid>, screenPosition: ScreenPosition) {
+		const hold = shop.holderControl.hold;
+		if (!hold) return true;
+		if (grid instanceof RetailGrid) return true;
+		if (grid instanceof Inventory) return shop.guard.permit({ type: "reserve" });
+		const cells = hold.getProjectionCells(grid.screenToGridPosition(screenPosition));
+		return shop.guard.permit({ type: "drop", cells, path: implementsTrait(hold.holded, PathTile) });
+	}
+
 	handleMouseDown(
 		shop: ShopPhase,
 		focus: ReturnType<ShopInputToIntentTranslator["determinateFocus"]>,
 		screenPosition: ScreenPosition,
 	) {
 		if (focus instanceof RefreshBellHud) {
+			if (!shop.guard.permit({ type: "refresh" })) return;
 			shop.refresh();
 			return;
 		}
 		if (focus instanceof StartBattleButton) {
+			if (!shop.guard.permit({ type: "startBattle" })) return;
 			shop.exitShop();
 			return;
 		}
@@ -79,11 +94,19 @@ export class ShopInputToIntentTranslator {
 		if (focus.cell && (focus.grid instanceof ArmyGrid || focus.grid instanceof Inventory)) {
 			const element = this.trapOr(focus.element, focus.grid, screenPosition);
 			if (element && implementsTrait(element, TRecruit) && !this.isLockedTile(element, focus.grid)) {
+				const action =
+					focus.grid instanceof Inventory
+						? ({ type: "reserve" } as const)
+						: ({ type: "move", path: implementsTrait(element, PathTile) } as const);
+				if (!shop.guard.permit(action)) return;
 				shop.setHoldFromArmyRecruit(element, screenPosition, focus.grid);
 			}
 		}
 		if (focus.cell && focus.grid instanceof RetailGrid) {
 			if (focus.element && focus.element instanceof Buyable) {
+				const { cell } = focus.element;
+				const slot = RETAIL_SLOTS.findIndex(({ x, y }) => x === cell.x && y === cell.y);
+				if (!shop.guard.permit({ type: "buy", slot })) return;
 				shop.selectItemFromRetail(focus.element, screenPosition);
 			}
 		}
@@ -224,6 +247,10 @@ export class ShopInputToIntentTranslator {
 			shop.holderControl.hold.onRelease();
 			return;
 		}
+		if (!this.isDropPermitted(shop, focus.grid, screenPosition)) {
+			shop.holderControl.hold.onRelease();
+			return;
+		}
 		const gridPosition = focus.grid.screenToGridPosition(screenPosition);
 		shop.holderControl.hold.onRelease(gridPosition, focus.grid);
 	}
@@ -238,9 +265,11 @@ export class ShopInputToIntentTranslator {
 			!(focus instanceof ScienceHud)
 		) {
 			if (focus.grid instanceof ArmyGrid && focus.element && implementsTrait(focus.element, PathTile)) {
+				if (!shop.guard.permit({ type: "cyclePath" })) return;
 				shop.army.cyclePathAt(focus.element.cell);
 			}
 			if (focus.grid instanceof RetailGrid && focus.element instanceof Buyable) {
+				if (!shop.guard.permit({ type: "reserve" })) return;
 				shop.toggleReservation(focus.element);
 			}
 		}
