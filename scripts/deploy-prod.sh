@@ -1,51 +1,64 @@
 #!/usr/bin/env bash
-# Deploys origin/master to the production server by triggering the Portainer stack webhook, then checks the game answers.
-# The stack is deployed from the Git repository in Portainer: the webhook makes Portainer pull master and redeploy.
-# See docs/deploy.md.
+# Deploys a commit of this repository to the production server over ssh: ships `git archive <commit>` into a release
+# directory on the server, then runs `docker compose up -d --build` there. See docs/deploy.md.
 set -euo pipefail
 
 usage() {
 	cat <<'USAGE'
-Usage: pnpm deploy:prod [--yes] [--dry-run] [--skip-checks] [--any-branch]
+Usage: pnpm deploy:prod [--yes] [--dry-run] [--skip-checks] [--any-branch] [--ref <commit> | --rollback]
 
+  (none)         deploy origin/master (you must be on a clean master equal to origin/master)
+  --ref <commit> deploy that commit (it must be in origin/master's history)
+  --rollback     redeploy the previously deployed commit
+  --any-branch   deploy the current commit of any branch, and allow --ref outside master's history (for testing)
+  --skip-checks  do not run `pnpm typecheck` and `pnpm test` first (they only run for a normal deploy)
   --yes          do not ask for confirmation
-  --dry-run      print what would be done, trigger nothing
-  --skip-checks  do not run `pnpm typecheck` and `pnpm test` first
-  --any-branch   allow any branch, not only master (for testing: Portainer still deploys the branch its stack tracks)
+  --dry-run      print every ssh command and do nothing
 
 Configuration (environment, or the untracked .deploy.env at the repository root):
-  PORTAINER_WEBHOOK_URL  the stack's webhook URL (secret, required)
-  DEPLOY_URL             where the game is served (default http://elieslou.com:8080)
-  DEPLOY_SSH             optional ssh target (host alias or user@host): the webhook is then called from that
-                         machine, for a Portainer that is not reachable from here
+  DEPLOY_SSH   ssh target, host alias or user@host (default zeph@elieslou.com)
+  DEPLOY_DIR   directory on the server, relative to its home (default asynctowerbattle)
+  DEPLOY_URL   where the game is served (default http://elieslou.com:8080)
 USAGE
 }
 
-yes=0
-dry=0
-skip=0
-any=0
-for arg in "$@"; do
-	case "$arg" in
+yes=0 dry=0 skip=0 any=0 rollback=0 ref=""
+while [ $# -gt 0 ]; do
+	case "$1" in
 	--yes) yes=1 ;;
 	--dry-run) dry=1 ;;
 	--skip-checks) skip=1 ;;
 	--any-branch) any=1 ;;
+	--rollback) rollback=1 ;;
+	--ref)
+		[ $# -ge 2 ] || {
+			echo "--ref needs a commit" >&2
+			exit 2
+		}
+		ref="$2"
+		shift
+		;;
 	-h | --help)
 		usage
 		exit 0
 		;;
 	*)
-		echo "unknown option: $arg" >&2
+		echo "unknown option: $1" >&2
 		usage >&2
 		exit 2
 		;;
 	esac
+	shift
 done
 
-root="$(git rev-parse --show-toplevel)"
-cd "$root"
+die() {
+	echo "error: $*" >&2
+	exit 1
+}
 
+[ "$rollback" -eq 0 ] || [ -z "$ref" ] || die "--rollback and --ref are exclusive"
+
+cd "$(git rev-parse --show-toplevel)"
 if [ -f .deploy.env ]; then
 	set -a
 	# shellcheck disable=SC1091
@@ -53,109 +66,150 @@ if [ -f .deploy.env ]; then
 	set +a
 fi
 
+ssh_target="${DEPLOY_SSH:-zeph@elieslou.com}"
+deploy_dir="${DEPLOY_DIR:-asynctowerbattle}"
 deploy_url="${DEPLOY_URL:-http://elieslou.com:8080}"
 deploy_url="${deploy_url%/}"
-ssh_target="${DEPLOY_SSH:-}"
-
-die() {
-	echo "error: $*" >&2
-	exit 1
-}
-
-if [ -z "${PORTAINER_WEBHOOK_URL:-}" ] && [ "$dry" -eq 0 ]; then
-	die "PORTAINER_WEBHOOK_URL is not set (environment or .deploy.env), see docs/deploy.md"
-fi
+project="async-tower-battle"
 
 exec 9>"${TMPDIR:-/tmp}/asynctowerbattle-deploy.lock"
 flock -n 9 || die "another deploy is running"
 
+ssh_opts=(-o BatchMode=yes -o ConnectTimeout=15)
+
+# Runs a bash script (stdin of this function's caller is not used) on the server with quoted arguments.
+remote() {
+	local limit="$1" script="$2"
+	shift 2
+	local args=""
+	for a in "$@"; do args+=" $(printf '%q' "$a")"; done
+	if [ "$dry" -eq 1 ]; then
+		echo "[dry-run] ssh $ssh_target (timeout ${limit}s) bash -s --$args <<'REMOTE'"
+		echo "$script" | sed 's/^/[dry-run]   /'
+		echo "[dry-run] REMOTE"
+		return 0
+	fi
+	printf '%s\n' "$script" | timeout "$limit" ssh "${ssh_opts[@]}" "$ssh_target" "bash -s --$args"
+}
+
 echo "Fetching origin..."
 git fetch --quiet origin master
 
-branch="$(git rev-parse --abbrev-ref HEAD)"
-if [ "$any" -eq 0 ]; then
+# --- which commit ---
+current=""
+previous=""
+if [ "$dry" -eq 0 ]; then
+	state="$(remote 30 'cd "$1" 2>/dev/null || exit 0; [ -L current ] && basename "$(readlink current)"; echo; [ -f previous ] && cat previous; true' "$deploy_dir")" || die "cannot read the server state"
+	current="$(printf '%s\n' "$state" | sed -n 1p)"
+	previous="$(printf '%s\n' "$state" | sed -n 2p)"
+fi
+
+if [ "$rollback" -eq 1 ]; then
+	[ "$dry" -eq 1 ] && previous="<previous commit>" || [ -n "$previous" ] || die "no previous deploy recorded on the server"
+	target="$previous"
+elif [ -n "$ref" ]; then
+	target="$(git rev-parse --verify --quiet "$ref^{commit}")" || die "unknown commit: $ref"
+elif [ "$any" -eq 1 ]; then
+	target="$(git rev-parse HEAD)"
+else
+	branch="$(git rev-parse --abbrev-ref HEAD)"
 	[ "$branch" = master ] || die "on branch '$branch', deploys run from master (--any-branch to override)"
-fi
-[ -z "$(git status --porcelain)" ] || die "uncommitted changes, commit or stash them first"
-head="$(git rev-parse HEAD)"
-remote="$(git rev-parse origin/master)"
-if [ "$any" -eq 0 ]; then
-	[ "$head" = "$remote" ] || die "local master ($head) differs from origin/master ($remote): pull or push first"
-else
-	echo "warning: --any-branch on '$branch'. Portainer deploys the branch its stack tracks, not this checkout."
-	git rev-parse --verify --quiet "origin/$branch" >/dev/null || echo "warning: '$branch' is not pushed to origin"
+	target="$(git rev-parse HEAD)"
+	[ "$target" = "$(git rev-parse origin/master)" ] || die "local master differs from origin/master: pull or push first"
 fi
 
-echo "Deploying: $(git log -1 --format='%h %s' HEAD)"
+if [ "$rollback" -eq 0 ] && [ "$any" -eq 0 ] && [ -n "$ref" ]; then
+	git merge-base --is-ancestor "$target" origin/master || die "$ref is not in origin/master's history (--any-branch to override)"
+fi
+
+checks=0
+if [ "$rollback" -eq 0 ] && [ -z "$ref" ] && [ "$skip" -eq 0 ]; then
+	checks=1
+fi
+if [ "$rollback" -eq 0 ] && [ -z "$ref" ]; then
+	[ -z "$(git status --porcelain)" ] || die "uncommitted changes, commit or stash them first"
+	if [ "$any" -eq 1 ]; then
+		echo "warning: --any-branch: deploying $(git rev-parse --abbrev-ref HEAD), not necessarily on origin"
+	fi
+fi
+
+if [ "$dry" -eq 0 ] && [[ ! "$target" =~ ^[0-9a-f]{40}$ ]]; then
+	die "bad commit hash: $target"
+fi
+
+echo "Deploying: $(git log -1 --format='%h %s' "$target" 2>/dev/null || echo "$target")"
+echo "Server:    $ssh_target:~/$deploy_dir (currently ${current:-unknown}, previous ${previous:-none})"
 echo "Target:    $deploy_url"
-if [ -n "$ssh_target" ]; then
-	echo "Webhook:   called through ssh $ssh_target"
-else
-	echo "Webhook:   called from this machine"
+
+if [ "$rollback" -eq 1 ] || { [ -n "$current" ] && [ "$current" != "$target" ]; }; then
+	if [ -n "$current" ] && git cat-file -e "$current^{commit}" 2>/dev/null; then
+		new="$(git ls-tree --name-only "$current:server/prisma/migrations" | sort)"
+		tgt="$(git ls-tree --name-only "$target:server/prisma/migrations" | sort)"
+		extra="$(comm -23 <(printf '%s\n' "$new") <(printf '%s\n' "$tgt") | grep -v migration_lock || true)"
+		if [ -n "$extra" ]; then
+			echo "WARNING: the database already has migrations the target does not know (they are NOT reversed):"
+			printf '  %s\n' $extra
+		fi
+	fi
 fi
 
-run_checks() {
-	echo "Running pnpm typecheck..."
-	pnpm typecheck
-	echo "Running pnpm test..."
-	pnpm test
-}
-
-if [ "$skip" -eq 1 ]; then
-	echo "Checks:    skipped"
-elif [ "$dry" -eq 1 ]; then
-	echo "[dry-run] would run: pnpm typecheck && pnpm test"
+if [ "$checks" -eq 1 ]; then
+	if [ "$dry" -eq 1 ]; then
+		echo "[dry-run] would run: pnpm typecheck && pnpm test"
+	else
+		echo "Running pnpm typecheck..."
+		pnpm typecheck
+		echo "Running pnpm test..."
+		pnpm test
+	fi
 else
-	run_checks
+	echo "Checks:    skipped"
 fi
 
 if [ "$dry" -eq 0 ] && [ "$yes" -eq 0 ]; then
-	printf 'Trigger the deploy of %s? [y/N] ' "${head:0:7}"
+	printf 'Deploy %s? [y/N] ' "${target:0:7}"
 	read -r answer
 	[ "$answer" = y ] || [ "$answer" = Y ] || die "cancelled"
 fi
 
-# The webhook URL is secret: it goes to curl through stdin, never through an argument.
-trigger() {
-	local config
-	config="url = \"${PORTAINER_WEBHOOK_URL}\"
-request = \"POST\"
-silent
-show-error
-output = \"/dev/null\"
-write-out = \"%{http_code}\"
-max-time = 600"
-	if [ -n "$ssh_target" ]; then
-		printf '%s\n' "$config" | timeout 660 ssh -o BatchMode=yes -o ConnectTimeout=15 "$ssh_target" 'curl -K -'
-	else
-		printf '%s\n' "$config" | timeout 660 curl -K -
-	fi
-}
-
-health() {
-	curl -fsS -m 10 "$deploy_url/api/health" 2>/dev/null || true
-}
-
+# --- ship the commit ---
+prepare='set -euo pipefail; cd; mkdir -p "$1/releases"; cd "$1"; [ -f .env ] || { echo "missing ~/$1/.env on the server, see docs/deploy.md" >&2; exit 1; }; rm -rf "releases/$2.tmp"; mkdir "releases/$2.tmp"'
+remote 30 "$prepare" "$deploy_dir" "$target"
 if [ "$dry" -eq 1 ]; then
-	if [ -n "$ssh_target" ]; then
-		echo "[dry-run] would run: ssh $ssh_target 'curl -K -'  (POST to the Portainer webhook, URL sent on stdin)"
-	else
-		echo "[dry-run] would run: curl -X POST <PORTAINER_WEBHOOK_URL>  (URL sent on stdin)"
-	fi
-	echo "[dry-run] would then poll $deploy_url/api/health for 180s and request $deploy_url/"
-	echo "[dry-run] current health: $(health)"
-	exit 0
+	echo "[dry-run] git archive $target | ssh $ssh_target tar -x -C ~/$deploy_dir/releases/$target.tmp"
+else
+	git archive "$target" | timeout 300 ssh "${ssh_opts[@]}" "$ssh_target" "tar -x -C \"\$HOME\"/$(printf '%q' "$deploy_dir")/releases/$target.tmp"
 fi
 
-echo "Triggering the Portainer webhook (Portainer pulls master and rebuilds, this can take minutes)..."
-code="$(trigger)" || die "the webhook call failed"
-case "$code" in
-2??) echo "Webhook answered $code." ;;
-*) die "the webhook answered HTTP $code" ;;
-esac
+# --- build and start (the database service is only touched if its definition changed) ---
+up='set -euo pipefail; cd; cd "$1"
+exec 8>.lock; flock -n 8 || { echo "another deploy is running on the server" >&2; exit 1; }
+rm -rf "releases/$2"; mv "releases/$2.tmp" "releases/$2"
+old=""; [ -L current ] && old="$(basename "$(readlink current)")"
+dc() { docker compose --env-file "$PWD/.env" -p "$3" -f "$PWD/releases/$2/docker-compose.yml" --project-directory "$PWD/releases/$2" "$@"; }
+ok=1
+timeout 1200 docker compose --env-file "$PWD/.env" -p "$3" -f "$PWD/releases/$2/docker-compose.yml" --project-directory "$PWD/releases/$2" up -d --build --remove-orphans || ok=0
+if [ "$ok" -eq 1 ]; then
+	if [ -n "$old" ] && [ "$old" != "$2" ]; then echo "$old" > previous; fi
+	ln -sfn "releases/$2" current
+	ls -1dt releases/*/ | tail -n +6 | while read -r d; do case "$d" in */"$2"/|*/"$old"/) ;; *) rm -rf "$d" ;; esac; done
+	docker image prune -f >/dev/null || true
+fi
+[ "$ok" -eq 1 ]'
+remote 1300 "$up" "$deploy_dir" "$target" "$project" || {
+	echo "compose failed on the server; logs:" >&2
+	remote 60 'cd; cd "$1"; docker compose -p "$2" ps -a; docker compose -p "$2" logs --tail 60' "$deploy_dir" "$project" >&2 || true
+	die "deploy failed"
+}
 
+# --- check ---
+if [ "$dry" -eq 1 ]; then
+	echo "[dry-run] would poll $deploy_url/api/health for 180s and request $deploy_url/"
+	exit 0
+fi
 echo "Waiting for $deploy_url/api/health..."
 ok=0
+body=""
 for _ in $(seq 1 36); do
 	if body="$(curl -fsS -m 10 "$deploy_url/api/health" 2>/dev/null)" && [[ "$body" == *'"status":"ok"'* ]]; then
 		ok=1
@@ -163,9 +217,10 @@ for _ in $(seq 1 36); do
 	fi
 	sleep 5
 done
-[ "$ok" -eq 1 ] || die "health check failed after 180s; see the stack's container logs in Portainer"
-curl -fsS -m 10 -o /dev/null "$deploy_url/" || die "$deploy_url/ does not answer; see the stack's container logs in Portainer"
-
-echo "Deployed ${head:0:7}: health $body"
-echo "Deployed commit recorded in .deploy-last (previous: $(cat .deploy-last 2>/dev/null || echo none))"
-echo "$head" >.deploy-last
+if [ "$ok" -eq 0 ] || ! curl -fsS -m 10 -o /dev/null "$deploy_url/"; then
+	echo "health check failed; container logs:" >&2
+	remote 60 'cd; cd "$1"; docker compose -p "$2" ps -a; docker compose -p "$2" logs --tail 60' "$deploy_dir" "$project" >&2 || true
+	die "the deploy is up but not healthy (roll back with: pnpm deploy:prod --rollback)"
+fi
+echo "Deployed ${target:0:7}: health $body"
+echo "Roll back with: pnpm deploy:prod --rollback"
