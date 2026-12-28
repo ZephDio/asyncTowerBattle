@@ -57,6 +57,12 @@ export const CASTLE_LIFE = keywords.define({
 	title: "Castle health",
 	lines: ["What your castle can take", "before you lose a life"],
 });
+export const RUN_LIFE_LOST = keywords.define({
+	id: "run-life-lost",
+	symbols: ["🖤"],
+	title: "Lost life",
+	lines: ["A life of your run you lost"],
+});
 export const STAR = keywords.define({
 	id: "star",
 	symbols: ["▣", "☆"],

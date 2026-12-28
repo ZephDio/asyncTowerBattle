@@ -110,7 +110,7 @@ export class InputToIntent {
 		const over = !!hud?.contains(screenPosition);
 		if (eventType === "move") hud?.hoverKeywordAt(over ? screenPosition : null);
 		if (over) return true;
-		if (eventType !== "down") return false;
+		if (eventType !== "down" && eventType !== "right-click") return false;
 		const focus = this.shopTranslator.determinateFocus(shop, shop.getState(), screenPosition);
 		if (focus instanceof StartBattleButton) return true;
 		game.unlockDescription();
