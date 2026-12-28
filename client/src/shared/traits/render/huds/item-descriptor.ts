@@ -100,13 +100,13 @@ const SECTION_GAP = 0.5;
 const TAG_SIZE = 9;
 const TAG_ROW_HEIGHT = TAG_SIZE * 1.15;
 const TAG_PADDING = 1;
-// The scroll always has the same size, whatever it describes. Both its rolls are tall enough for two rows of tags.
+// The scroll has the same size unless the description does not fit in it, then it grows downward. Both its rolls are tall enough for two rows of tags.
 const ROLL_HEIGHT = Math.ceil(TAG_SIZE + TAG_ROW_HEIGHT) + ROLL_INK_TOP + ROLL_INK_BOTTOM + 2 * TAG_PADDING;
 const MAX_TAGS = 4;
 const TAGS_PER_ROW = 2;
 const BODY_PADDING = 4;
 const STAMP_SIZE = 19;
-// The scroll's box in screen units: its right edge, its top and its size, which do not depend on what it describes. It
+// The scroll's box in screen units: its right edge, its top and its minimum size. It
 // stands in the top right corner, over the shop, for what the player has (army, reserve, castle, battle), and left
 // of the shop, between the army grid and the shop sign, for an offer of the shop.
 const SCROLL_WIDTH = 25;
@@ -168,6 +168,12 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		return { offsets, rows: row };
 	}
 
+	// The scroll's height in art pixels: `minRows`, the standard size, or taller when the lines do not fit in it.
+	getScrollRows(minRows: number) {
+		const bodyNeeded = 2 * SHADE + BODY_PADDING + Math.ceil(this.getLinesOffsets().rows * LINE_HEIGHT);
+		return Math.max(minRows, 2 * ROLL_HEIGHT + bodyNeeded);
+	}
+
 	getShape(columns: number, rows: number): ScrollShape & { lines: ReturnType<DescriptionHud["getLinesOffsets"]> } {
 		const lines = this.getLinesOffsets();
 		const body = rows - ROLL_HEIGHT - ROLL_HEIGHT;
@@ -181,7 +187,7 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		const q = unit * ART_PIXEL;
 		// The handles stick out of the box's sides.
 		const columns = Math.floor((SCROLL_WIDTH * unit) / p) - 2 * (HANDLE_WIDTH - 1);
-		const shape = this.getShape(columns, Math.floor((SCROLL_HEIGHT * unit) / p));
+		const shape = this.getShape(columns, this.getScrollRows(Math.floor((SCROLL_HEIGHT * unit) / p)));
 		const left = Math.round(this.right * unit - (HANDLE_WIDTH - 1) * p - columns * p);
 		const top = Math.round(SCROLL_TOP * unit);
 		if (!drawDescriptorScroll(context, HudElementResources.descriptorScroll[rarityOf(this.item)], left, top, shape, p))
