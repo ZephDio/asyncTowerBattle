@@ -34,7 +34,11 @@ export class BrewmasterBlueprint extends Derive(
 	}),
 	KinfolkTag,
 ) {
-	override description = new UnitDescription("Brewmaster", ["Every 2 seconds :", "regenerate 15% of", "his life"], this);
+	override description = new UnitDescription(
+		"Brewmaster",
+		["Every 2 seconds :", "regenerate 15% of", "his life"],
+		this,
+	);
 	toRecruit(cell: Cell) {
 		return new Brewmaster(cell, this);
 	}
