@@ -38,6 +38,6 @@ export class AnvilTotemBlueprint extends Derive(
 	toRecruit(cell: Cell) {
 		return new AnvilTotem(cell, this);
 	}
-	description = new Description("Forging Anvil", ["Towers ▣ gain +30% ⚔"]);
+	description = new Description("Forging Anvil", ["Towers ▣", "gain +30% ⚔"]);
 	projectile = undefined;
 }
