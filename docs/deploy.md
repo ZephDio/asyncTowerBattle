@@ -1,36 +1,30 @@
 # Deploying to production
 
-`pnpm deploy:prod` deploys `master` to the server (game on `http://elieslou.com:8080`) from your machine. The server runs the root `docker-compose.yml` as a Portainer stack deployed from the Git repository. The command triggers that stack's webhook, so Portainer pulls `master` and rebuilds; it then checks the game answers.
+`pnpm deploy:prod` deploys a commit of this repository to the server (game on `http://elieslou.com:8080`) from your machine, over ssh. It ships `git archive <commit>` into `~/asynctowerbattle/releases/<hash>` on the server and runs `docker compose -p async-tower-battle up -d --build` there, then checks `/api/health` and `/`. Nothing is built or pulled from GitHub on the server's behalf: the server needs no GitHub access.
 
-## First-time setup
+## First-time setup (done on 2026-12-28)
 
-1. In Portainer, open the stack, enable the **Webhook** under "Automatic updates" (it must track the `master` branch) and copy its URL.
-2. Put it in the untracked `.deploy.env` at the repository root (never commit it, it is in `.gitignore`):
-
-   ```sh
-   PORTAINER_WEBHOOK_URL=https://…/api/stacks/webhooks/…
-   # optional
-   # DEPLOY_URL=http://elieslou.com:8080
-   # DEPLOY_SSH=zeph@elieslou.com   # call the webhook from the server, if Portainer is not reachable from your machine
-   ```
-
-The stack's own environment (`JWT_SECRET`, `POSTGRES_PASSWORD`, `GOOGLE_CLIENT_ID`, `APP_PORT`) lives in Portainer, not in the repository.
+- Your ssh user on the server is in the `docker` group (root-equivalent on that host).
+- `~/asynctowerbattle/.env` exists on the server (mode 600, never in the repository): `JWT_SECRET`, `POSTGRES_PASSWORD` (must match the existing database), `GOOGLE_CLIENT_ID`, `APP_PORT=8080`.
+- The compose project name is `async-tower-battle`, so the existing `async-tower-battle_postgres-data` volume (the players' data) is reused. The database service is only recreated if its definition changes.
+- Optional local `.deploy.env` (untracked): `DEPLOY_SSH` (default `zeph@elieslou.com`), `DEPLOY_DIR` (default `asynctowerbattle`), `DEPLOY_URL` (default `http://elieslou.com:8080`).
 
 ## Deploy
 
 ```sh
-pnpm deploy:prod            # checks, asks for confirmation, deploys
-pnpm deploy:prod --dry-run  # prints what it would do, triggers nothing
+pnpm deploy:prod             # master: checks, confirmation, deploy
+pnpm deploy:prod --dry-run   # prints every ssh command, runs nothing
 pnpm deploy:prod --yes --skip-checks
-pnpm deploy:prod --any-branch  # allow a branch other than master
+pnpm deploy:prod --any-branch  # deploy the current commit of any branch (testing)
 ```
 
-With `--any-branch` the command checks that branch locally, but Portainer still deploys the branch its stack tracks: to test a branch for real, push it and point the stack's reference at it in Portainer (then set it back to `master`).
-
-It refuses to run unless you are on `master`, the tree is clean and `master` equals `origin/master` (after a fetch), so nothing unpushed is shipped. It then runs `pnpm typecheck` and `pnpm test` (unless `--skip-checks`), asks to confirm, calls the webhook, polls `/api/health` for up to 180 s and requests `/`. The deployed commit is written to `.deploy-last`. Two deploys cannot run at once (lock file). The database is never stopped and volumes are never removed.
+A normal deploy refuses to run unless you are on a clean `master` equal to `origin/master` (after a fetch). It runs `pnpm typecheck` and `pnpm test`, asks to confirm, ships the commit, rebuilds and recreates the changed services, and polls the health route for up to 180 s. On failure it prints the compose logs. A local lock and a server-side lock prevent two deploys at once. Releases are kept in `releases/` (the last five), `current` points at the running one and `previous` holds the commit before it. Volumes are never removed.
 
 ## Rollback
 
-A webhook cannot pin a commit: it always deploys the tip of the tracked branch. To roll back, `git revert` the bad commit on `master`, push it (through the PR workflow) and deploy. For an emergency, in Portainer change the stack's reference to a known good commit and use "Pull and redeploy", then restore the reference.
+```sh
+pnpm deploy:prod --rollback      # redeploy the previous commit
+pnpm deploy:prod --ref <commit>  # redeploy any commit of master's history
+```
 
-Migrations are not reversed by a rollback: the server runs `prisma migrate deploy` at start, so an older code version runs against the already migrated database. Check that the older code is compatible with the migrations applied since (look at `server/prisma/migrations`).
+Migrations are not reversed. The server runs `prisma migrate deploy` at start, so older code runs against the already migrated database. The command lists the migrations the database has and the target commit lacks; check the older code is compatible with them. Database backups are manual: `docker exec async-tower-battle-postgres-1 pg_dump -U atb -d atb > ~/backups/atb-$(date +%F).sql` on the server.

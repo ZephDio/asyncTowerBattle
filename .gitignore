@@ -15,6 +15,5 @@ server/src/database/generated
 # screenshots taken while testing the game
 .agents/screenshots/
 
-# local deploy configuration and state
+# local deploy configuration
 .deploy.env
-.deploy-last
