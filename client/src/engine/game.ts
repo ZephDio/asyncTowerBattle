@@ -307,7 +307,21 @@ export class Game {
 		this.mode.battleStarted(this.battle);
 	}
 
+	// Set while the player keeps the descriptor on screen: hovering no longer changes it (see InputToIntent).
+	descriptionLocked = false;
+
 	setDescriptionHud(descriptionHud: DescriptionHud | null) {
+		if (this.descriptionLocked) return;
 		this.descriptionHud = descriptionHud;
+	}
+
+	lockDescription() {
+		if (this.descriptionHud) this.descriptionLocked = true;
+		return this.descriptionLocked;
+	}
+
+	unlockDescription() {
+		this.descriptionLocked = false;
+		this.descriptionHud = null;
 	}
 }

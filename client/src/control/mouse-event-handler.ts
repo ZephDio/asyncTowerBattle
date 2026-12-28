@@ -4,6 +4,9 @@ import { InputToIntent } from "./input-to-intent-translator";
 
 export type MouseEventType = "down" | "up" | "move" | "right-click";
 
+// The keys that lock the descriptor on screen, besides the middle mouse button.
+const LOCK_KEYS = ["Space", "AltLeft", "AltRight"];
+
 export class MouseEventHandler {
 	// Whether the left button went down inside the game area and is still held.
 	private pressing = false;
@@ -21,6 +24,11 @@ export class MouseEventHandler {
 		renderer.container.addEventListener(
 			"mousedown",
 			(event) => {
+				if (event.button === 1) {
+					event.preventDefault();
+					this.inputToIntentTranslator.lockDescription();
+					return;
+				}
 				if (event.button === 2) return;
 				this.pressing = true;
 				this.onMouseEvent(event, "down");
@@ -44,6 +52,14 @@ export class MouseEventHandler {
 			},
 			{ signal },
 		);
+		window.addEventListener(
+			"keydown",
+			(event) => {
+				if (event.repeat || !LOCK_KEYS.includes(event.code) || this.isTyping(event)) return;
+				if (this.inputToIntentTranslator.lockDescription()) event.preventDefault();
+			},
+			{ signal },
+		);
 		renderer.container.addEventListener(
 			"contextmenu",
 			(event) => {
@@ -56,6 +72,12 @@ export class MouseEventHandler {
 
 	dispose() {
 		this.listeners.abort();
+	}
+
+	private isTyping(event: KeyboardEvent) {
+		const target = event.target;
+		if (!(target instanceof HTMLElement)) return false;
+		return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 	}
 
 	private isOverGame(event: MouseEvent) {

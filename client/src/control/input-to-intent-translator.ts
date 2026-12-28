@@ -9,6 +9,7 @@ import { ShopInputToIntentTranslator } from "./translators/shop-input-translator
 import { BattleInputToIntentTranslator } from "./translators/battle-input-translator";
 import { BattleSummaryInputToIntentTranslator } from "./translators/battlesummary-input-translator";
 import { GameWrapper } from "../engine/wrap";
+import { StartBattleButton } from "../shared/hud-element/start-battle-button";
 import { MainMenu } from "../engine/menu/main-menu";
 import { RunResume } from "../engine/run-resume/run-resume";
 import { RunResumeInputToIntentTranslator } from "./translators/run-resume-input-translator";
@@ -67,6 +68,7 @@ export class InputToIntent {
 			if (eventType === "up") this.swallowingGesture = false;
 			return;
 		}
+		if (this.gameWrap.game?.descriptionLocked && this.handleLockedDescription(screenPosition, eventType)) return;
 		//this.isGameAction() TODO
 		const phase = this.determinatePhase(this.gameWrap);
 		if (phase instanceof Battle) {
@@ -87,6 +89,30 @@ export class InputToIntent {
 			this.mainMenuTranslator.handle(screenPosition, eventType, phase);
 		}
 	}
+	// Keeps the descriptor under the mouse on screen, in the shop. Returns whether it is locked now.
+	lockDescription() {
+		const { game } = this.gameWrap;
+		if (!game?.shop || game.shop.isLocked || game.shop.holderControl.hold || this.gameWrap.tutorial) return false;
+		return game.lockDescription();
+	}
+
+	// While the descriptor is locked, the start battle button is the only action; any other click unlocks it, and the
+	// mouse then hovers again. Returns whether the event was taken.
+	private handleLockedDescription(screenPosition: ScreenPosition, eventType: MouseEventType) {
+		const game = this.gameWrap.game as Game;
+		const { shop } = game;
+		if (!shop) {
+			game.unlockDescription();
+			return false;
+		}
+		if (eventType !== "down") return true;
+		const focus = this.shopTranslator.determinateFocus(shop, shop.getState(), screenPosition);
+		game.unlockDescription();
+		if (focus instanceof StartBattleButton) return false;
+		this.handle(screenPosition, "move");
+		return true;
+	}
+
 	determinatePhase(gameWrap: GameWrapper) {
 		if (gameWrap.state === "game") {
 			const game = gameWrap.game as Game;
