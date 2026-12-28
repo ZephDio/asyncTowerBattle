@@ -38,7 +38,7 @@ export class FoxBlueprint extends Derive(
 ) {
 	description = new UnitDescription(
 		"Glutton Fox",
-		["every 4.5 seconds", "consume 2🌽 from", "your enemy", "(scale with attack)"],
+		["Every 4.5 seconds :", "consume 2🌽 from", "your enemy", "(scale with attack)"],
 		this,
 	);
 

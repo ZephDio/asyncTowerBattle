@@ -42,9 +42,9 @@ export class PlagueDoctorBlueprint extends Derive(
 	override description = new UnitDescription(
 		"Plague Doctor",
 		[
-			"Every 2s, a random",
-			"enemy unit takes",
-			"hunger damage",
+			"Every 2 seconds :",
+			"a random enemy unit",
+			"takes hunger damage",
 			"",
 			"Enemy famine:",
 			`+${this.famineCastleDamage} 🗡️ once`,

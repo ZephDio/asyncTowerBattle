@@ -26,6 +26,14 @@ describe("KeywordLibrary", () => {
 		expect(keywords.find("Start of battle:")).toHaveLength(1);
 	});
 
+	it("knows the periodic effect line, whatever its number", () => {
+		for (const text of ["Every 4.5 seconds :", "Every 2 seconds :"]) {
+			const [hit] = keywords.find(text);
+			expect(hit?.keyword.id).toBe("every-seconds");
+			expect(hit?.end).toBe(text.length);
+		}
+	});
+
 	it("knows every icon of the descriptors' text", () => {
 		for (const symbol of ["🌽", "⚔", "💠", "🗡", "💚", "🥾", "⏱", "🪙", "❤", "▣", "☆", "👢", "💖", "🏹", "🔮"]) {
 			expect(keywords.find(symbol)).toHaveLength(1);

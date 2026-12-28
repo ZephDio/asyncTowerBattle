@@ -111,3 +111,9 @@ export const START_OF_BATTLE = keywords.define({
 	title: "Start of battle",
 	lines: ["When the battle begins"],
 });
+export const EVERY_SECONDS = keywords.define({
+	id: "every-seconds",
+	patterns: [/Every \d+(\.\d+)? seconds ?:/],
+	title: "Periodic effect",
+	lines: ["Effect resolving every X seconds"],
+});
