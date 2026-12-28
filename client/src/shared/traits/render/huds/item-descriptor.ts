@@ -170,10 +170,10 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		return { offsets, rows: row };
 	}
 
-	// The scroll's height in art pixels: `minRows`, the standard size, or taller when the lines do not fit in it.
-	getScrollRows(minRows: number) {
+	// The scroll's height in art pixels (whole canvas pixels, `p`): `minRows`, the standard size, or taller when the lines do not fit in it. The text is laid out in `q` canvas pixels per art pixel, `textScale` being q / p.
+	getScrollRows(minRows: number, textScale: number) {
 		const lastBaseline = this.getLinesOffsets().offsets.at(-1) ?? 0;
-		const bodyNeeded = 2 * SHADE + BODY_PADDING + Math.ceil(lastBaseline) + TEXT_BOTTOM;
+		const bodyNeeded = 2 * SHADE + BODY_PADDING + Math.ceil((lastBaseline + TEXT_BOTTOM) * textScale);
 		return Math.max(minRows, 2 * ROLL_HEIGHT + bodyNeeded);
 	}
 
@@ -190,7 +190,7 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		const q = unit * ART_PIXEL;
 		// The handles stick out of the box's sides.
 		const columns = Math.floor((SCROLL_WIDTH * unit) / p) - 2 * (HANDLE_WIDTH - 1);
-		const shape = this.getShape(columns, this.getScrollRows(Math.floor((SCROLL_HEIGHT * unit) / p)));
+		const shape = this.getShape(columns, this.getScrollRows(Math.floor((SCROLL_HEIGHT * unit) / p), q / p));
 		const left = Math.round(this.right * unit - (HANDLE_WIDTH - 1) * p - columns * p);
 		const top = Math.round(SCROLL_TOP * unit);
 		if (!drawDescriptorScroll(context, HudElementResources.descriptorScroll[rarityOf(this.item)], left, top, shape, p))
