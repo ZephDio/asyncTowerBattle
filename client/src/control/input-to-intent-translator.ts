@@ -96,7 +96,8 @@ export class InputToIntent {
 		return game.lockDescription();
 	}
 
-	// While the descriptor is locked, hovering leaves it as it is and the start battle button does nothing. Any other
+	// While the descriptor is locked, hovering leaves it as it is, except over the scroll itself, which opens the small
+	// scroll of the keyword under the mouse and takes every event, and the start battle button does nothing. Any other
 	// click unlocks it and acts as usual. Returns whether the event was taken.
 	private handleLockedDescription(screenPosition: ScreenPosition, eventType: MouseEventType) {
 		const game = this.gameWrap.game as Game;
@@ -105,6 +106,10 @@ export class InputToIntent {
 			game.unlockDescription();
 			return false;
 		}
+		const hud = game.descriptionHud;
+		const over = !!hud?.contains(screenPosition);
+		if (eventType === "move") hud?.hoverKeywordAt(over ? screenPosition : null);
+		if (over) return true;
 		if (eventType !== "down") return false;
 		const focus = this.shopTranslator.determinateFocus(shop, shop.getState(), screenPosition);
 		if (focus instanceof StartBattleButton) return true;

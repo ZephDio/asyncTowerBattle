@@ -11,6 +11,7 @@ import {
 	SHADE,
 	ScrollShape,
 	drawDescriptorScroll,
+	scrollRows,
 } from "./descriptor-scroll";
 import { Tag, Tagged } from "../../engine/tags/tagged";
 import { TBaseStats } from "../../../../engine/stats/base-stats";
@@ -20,6 +21,9 @@ import { rarityOf } from "../../engine/rarity";
 import { IconResources } from "../../../../renderer/resources/icons.resources";
 import { grantedSciencesOf } from "../../engine/science";
 import { HudElementResources } from "../../../../renderer/resources/hud-element.resources";
+import { Keyword, keywords } from "../../../keywords/keyword-library";
+import { scienceKeyword } from "../../../keywords/icon-keywords";
+import { HudTooltip } from "../../../hud-element/battle/army-resume/hud-tooltip";
 
 export const TDescriptor = Trait((base) => {
 	abstract class IDescriptor extends base {
@@ -119,10 +123,21 @@ const SCROLL_TOP = 3.5;
 
 const INK = "rgb(22,28,46)";
 
+// The icons of the text font go from 0.21em under the baseline to 1.035em above it (scripts/generate-icon-font.py).
+const ICON_ABOVE = 1.035;
+const ICON_BELOW = 0.21;
+
+// Where a keyword is drawn on the scroll, in screen units (y up, as the mouse), as of the last frame.
+export type KeywordZone = { keyword: Keyword; left: number; right: number; top: number; bottom: number };
+
 export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 	drawPriority: 9;
 	tags: Tag[];
 	tagBadges: TagBadge[];
+	// What the last frame drew: where each keyword is, and the scroll's box, in screen units.
+	keywordZones: KeywordZone[] = [];
+	bounds = { left: 0, right: 0, top: 0, bottom: 0 };
+	hoveredKeyword: KeywordZone | null = null;
 
 	constructor(
 		public item: ImplementsTrait<typeof TDescriptor>,
@@ -170,6 +185,29 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		return { offsets, rows: row };
 	}
 
+	contains(point: ScreenPosition) {
+		const { left, right, top, bottom } = this.bounds;
+		return point.x >= left && point.x <= right && point.y >= bottom && point.y <= top;
+	}
+
+	// Hovers the keyword under the point, or none when the point is null or over none.
+	hoverKeywordAt(point: ScreenPosition | null) {
+		this.hoveredKeyword =
+			point === null
+				? null
+				: (this.keywordZones.find(
+						(zone) => point.x >= zone.left && point.x <= zone.right && point.y >= zone.bottom && point.y <= zone.top,
+					) ?? null);
+	}
+
+	// The small scroll of the hovered keyword, on the left of the scroll.
+	keywordTooltip(): HudTooltip | null {
+		const zone = this.hoveredKeyword;
+		if (!zone) return null;
+		const position = new ScreenPosition({ x: this.bounds.left, y: (zone.top + zone.bottom) / 2 });
+		return new HudTooltip(position, 0, "left", () => [zone.keyword.title, ...zone.keyword.lines]);
+	}
+
 	// The scroll's height in art pixels (whole canvas pixels, `p`): `minRows`, the standard size, or taller when the lines do not fit in it. The text is laid out in `q` canvas pixels per art pixel, `textScale` being q / p.
 	getScrollRows(minRows: number, textScale: number) {
 		const lastBaseline = this.getLinesOffsets().offsets.at(-1) ?? 0;
@@ -195,6 +233,28 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 		const top = Math.round(SCROLL_TOP * unit);
 		if (!drawDescriptorScroll(context, HudElementResources.descriptorScroll[rarityOf(this.item)], left, top, shape, p))
 			return;
+
+		const reach = (HANDLE_WIDTH - 1) * p;
+		const toScreen = (x: number, y: number) => ({ x: x / unit, y: (context.canvas.height - y) / unit });
+		const corner = toScreen(left - reach, top);
+		const opposite = toScreen(left + columns * p + reach, top + scrollRows(shape) * p);
+		this.bounds = { left: corner.x, right: opposite.x, top: corner.y, bottom: opposite.y };
+		const zones: KeywordZone[] = [];
+		const addZone = (keyword: Keyword, x: number, width: number, baseline: number, em: number) => {
+			const from = toScreen(x, baseline - ICON_ABOVE * em);
+			const to = toScreen(x + width, baseline + ICON_BELOW * em);
+			zones.push({ keyword, left: from.x, right: to.x, top: from.y, bottom: to.y });
+		};
+		// Draws a text in the current font, and notes where the keywords in it land, squeezed as the text is.
+		const fillText = (text: string, x: number, y: number, maxWidth?: number) => {
+			context.fillText(text, x, y, maxWidth);
+			const squeeze = maxWidth === undefined ? 1 : Math.min(1, maxWidth / Math.max(context.measureText(text).width, 1));
+			for (const { keyword, start, end } of keywords.find(text)) {
+				const before = context.measureText(text.slice(0, start)).width * squeeze;
+				const width = context.measureText(text.slice(start, end)).width * squeeze;
+				addZone(keyword, x + before, width, y, LINE_SIZE * q);
+			}
+		};
 
 		context.save();
 		context.fillStyle = INK;
@@ -226,19 +286,19 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 			const y = bodyTop + (shape.lines.offsets[index] ?? 0) * q;
 			const label = `${statLabels[key] ?? key}: `;
 			if (typeof value === "string") {
-				context.fillText(`${label}${value}`, x, y, statWidth);
+				fillText(`${label}${value}`, x, y, statWidth);
 				return;
 			}
 			const labelWidth = Math.min(context.measureText(label).width, statWidth);
-			context.fillText(label, x, y, statWidth);
+			fillText(label, x, y, statWidth);
 			context.fillStyle = TrendColors[value.trend];
-			context.fillText(value.value, x + labelWidth, y, Math.max(0, statWidth - labelWidth));
+			fillText(value.value, x + labelWidth, y, Math.max(0, statWidth - labelWidth));
 			context.fillStyle = INK;
 		});
 		description.forEach((line, index) => {
 			const y = bodyTop + (shape.lines.offsets[index + lines.length] ?? 0) * q;
 			if (typeof line === "string") {
-				context.fillText(line, textLeft, y, textWidth);
+				fillText(line, textLeft, y, textWidth);
 				return;
 			}
 			// Segments share the line's width, squeezed together when the line is too long.
@@ -250,7 +310,7 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 			line.forEach((segment, segmentIndex) => {
 				const width = (widths[segmentIndex] ?? 0) * squeeze;
 				context.fillStyle = typeof segment === "string" ? INK : TrendColors[segment.trend];
-				context.fillText(texts[segmentIndex] ?? "", x, y, Math.max(width, 1));
+				fillText(texts[segmentIndex] ?? "", x, y, Math.max(width, 1));
 				x += width;
 			});
 			context.fillStyle = INK;
@@ -272,16 +332,26 @@ export class DescriptionHud extends Derive(TRenderable, TDrawable) {
 			context.imageSmoothingEnabled = false;
 			const y = bodyTop + (shape.lines.offsets[lines.length + description.length] ?? 0) * q;
 			const label = "Gain";
-			context.fillText(label, textLeft, y);
+			fillText(label, textLeft, y);
 			const stamp = STAMP_SIZE * 0.85 * q;
 			let x = textLeft + context.measureText(label).width + 0.5 * LINE_SIZE * q;
 			for (const science of granted) {
 				const stampTop = Math.round(y - LINE_SIZE * q * 0.35 - stamp / 2);
 				context.drawImage(IconResources.scienceStamps[science].image, Math.round(x), stampTop, stamp, stamp);
+				const stampFrom = toScreen(Math.round(x), stampTop);
+				const stampTo = toScreen(Math.round(x) + stamp, stampTop + stamp);
+				zones.push({
+					keyword: scienceKeyword(science),
+					left: stampFrom.x,
+					right: stampTo.x,
+					top: stampFrom.y,
+					bottom: stampTo.y,
+				});
 				x += stamp * 1.1;
 			}
 			context.restore();
 		}
+		this.keywordZones = zones;
 	}
 }
 

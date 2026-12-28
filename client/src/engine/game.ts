@@ -228,6 +228,8 @@ export class Game {
 		}
 		if (!state) throw new Error("No state found");
 		if (this.descriptionHud) state!.renderables.push(this.descriptionHud);
+		const keywordTooltip = this.descriptionHud?.keywordTooltip();
+		if (keywordTooltip) state.renderables.push(keywordTooltip);
 		state.renderables.push(...this.mode.overlay(this));
 		return state;
 	}
