@@ -96,8 +96,8 @@ export class InputToIntent {
 		return game.lockDescription();
 	}
 
-	// While the descriptor is locked, the start battle button is the only action; any other click unlocks it, and the
-	// mouse then hovers again. Returns whether the event was taken.
+	// While the descriptor is locked, hovering leaves it as it is and the start battle button does nothing. Any other
+	// click unlocks it and acts as usual. Returns whether the event was taken.
 	private handleLockedDescription(screenPosition: ScreenPosition, eventType: MouseEventType) {
 		const game = this.gameWrap.game as Game;
 		const { shop } = game;
@@ -105,12 +105,11 @@ export class InputToIntent {
 			game.unlockDescription();
 			return false;
 		}
-		if (eventType !== "down") return true;
+		if (eventType !== "down") return false;
 		const focus = this.shopTranslator.determinateFocus(shop, shop.getState(), screenPosition);
+		if (focus instanceof StartBattleButton) return true;
 		game.unlockDescription();
-		if (focus instanceof StartBattleButton) return false;
-		this.handle(screenPosition, "move");
-		return true;
+		return false;
 	}
 
 	determinatePhase(gameWrap: GameWrapper) {
