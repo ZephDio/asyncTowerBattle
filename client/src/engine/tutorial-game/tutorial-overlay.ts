@@ -23,6 +23,8 @@ const toRight = (position: ScreenPosition, width: number) =>
 	new TutorialArrowHud(position.add(new ScreenPosition({ x: width / 2 + 0.5, y: 0 })));
 const above = (position: ScreenPosition, height: number) =>
 	new TutorialArrowHud(position.add(new ScreenPosition({ x: 0, y: height / 2 + 0.3 })), "down");
+const below = (position: ScreenPosition, height: number) =>
+	new TutorialArrowHud(position.add(new ScreenPosition({ x: 0, y: -(height / 2 + 0.3) })), "up");
 
 // What each pointer of a script points at, resolved from the run's current layout. A pointer that has nothing to point at in
 // the phase on screen (the bell during a battle) gives no arrow.
@@ -36,7 +38,7 @@ const POINTERS: Record<TutorialPointer, (view: GameView) => Arrows> = {
 	refreshBell: ({ shop }) => {
 		if (!shop) return [];
 		const bell = new RefreshBellHud();
-		return [above(bell.position, bell.size.height)];
+		return [below(bell.position, bell.size.height)];
 	},
 	reserveTab: ({ shop }) => (shop ? [above(shop.reserveTab.position, shop.reserveTab.size.height)] : []),
 	path: ({ shop, army }) => (shop ? [new TutorialPathArrowsHud(army.grid, army.partialPath)] : []),
