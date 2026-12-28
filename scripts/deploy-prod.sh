@@ -186,14 +186,13 @@ up='set -euo pipefail; cd; cd "$1"
 exec 8>.lock; flock -n 8 || { echo "another deploy is running on the server" >&2; exit 1; }
 rm -rf "releases/$2"; mv "releases/$2.tmp" "releases/$2"
 old=""; [ -L current ] && old="$(basename "$(readlink current)")"
-dc() { docker compose --env-file "$PWD/.env" -p "$3" -f "$PWD/releases/$2/docker-compose.yml" --project-directory "$PWD/releases/$2" "$@"; }
 ok=1
-timeout 1200 docker compose --env-file "$PWD/.env" -p "$3" -f "$PWD/releases/$2/docker-compose.yml" --project-directory "$PWD/releases/$2" up -d --build --remove-orphans || ok=0
+timeout 1200 docker compose --env-file "$PWD/.env" -p "$3" -f "$PWD/releases/$2/docker-compose.yml" --project-directory "$PWD/releases/$2" up -d --build --remove-orphans </dev/null || ok=0
 if [ "$ok" -eq 1 ]; then
 	if [ -n "$old" ] && [ "$old" != "$2" ]; then echo "$old" > previous; fi
 	ln -sfn "releases/$2" current
 	ls -1dt releases/*/ | tail -n +6 | while read -r d; do case "$d" in */"$2"/|*/"$old"/) ;; *) rm -rf "$d" ;; esac; done
-	docker image prune -f >/dev/null || true
+	docker image prune -f >/dev/null </dev/null || true
 fi
 [ "$ok" -eq 1 ]'
 remote 1300 "$up" "$deploy_dir" "$target" "$project" || {
