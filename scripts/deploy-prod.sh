@@ -60,10 +60,17 @@ die() {
 
 cd "$(git rev-parse --show-toplevel)"
 if [ -f .deploy.env ]; then
+	for v in DEPLOY_SSH DEPLOY_DIR DEPLOY_URL; do
+		if [ -n "${!v+x}" ]; then eval "saved_$v=\"\${$v}\""; fi
+	done
 	set -a
 	# shellcheck disable=SC1091
 	. ./.deploy.env
 	set +a
+	for v in DEPLOY_SSH DEPLOY_DIR DEPLOY_URL; do
+		s="saved_$v"
+		if [ -n "${!s+x}" ]; then eval "$v=\"\${$s}\""; fi
+	done
 fi
 
 ssh_target="${DEPLOY_SSH:-zeph@elieslou.com}"
@@ -72,7 +79,7 @@ deploy_url="${DEPLOY_URL:-http://elieslou.com:8080}"
 deploy_url="${deploy_url%/}"
 project="async-tower-battle"
 
-exec 9>"${TMPDIR:-/tmp}/asynctowerbattle-deploy.lock"
+exec 9>"${TMPDIR:-/tmp}/asynctowerbattle-deploy-$(id -u).lock"
 flock -n 9 || die "another deploy is running"
 
 ssh_opts=(-o BatchMode=yes -o ConnectTimeout=15)
@@ -136,15 +143,18 @@ fi
 if [ "$dry" -eq 0 ] && [[ ! "$target" =~ ^[0-9a-f]{40}$ ]]; then
 	die "bad commit hash: $target"
 fi
+if [ "$dry" -eq 0 ]; then
+	git cat-file -e "$target^{commit}" 2>/dev/null || die "commit $target is not in this clone (git fetch it first)"
+fi
 
 echo "Deploying: $(git log -1 --format='%h %s' "$target" 2>/dev/null || echo "$target")"
 echo "Server:    $ssh_target:~/$deploy_dir (currently ${current:-unknown}, previous ${previous:-none})"
 echo "Target:    $deploy_url"
 
 if [ "$rollback" -eq 1 ] || { [ -n "$current" ] && [ "$current" != "$target" ]; }; then
-	if [ -n "$current" ] && git cat-file -e "$current^{commit}" 2>/dev/null; then
-		new="$(git ls-tree --name-only "$current:server/prisma/migrations" | sort)"
-		tgt="$(git ls-tree --name-only "$target:server/prisma/migrations" | sort)"
+	if [ -n "$current" ] && git cat-file -e "$current^{commit}" 2>/dev/null && git cat-file -e "$target^{commit}" 2>/dev/null; then
+		new="$(git ls-tree --name-only "$current:server/prisma/migrations" 2>/dev/null | sort || true)"
+		tgt="$(git ls-tree --name-only "$target:server/prisma/migrations" 2>/dev/null | sort || true)"
 		extra="$(comm -23 <(printf '%s\n' "$new") <(printf '%s\n' "$tgt") | grep -v migration_lock || true)"
 		if [ -n "$extra" ]; then
 			echo "WARNING: the database already has migrations the target does not know (they are NOT reversed):"
@@ -184,7 +194,7 @@ fi
 # --- build and start (the database service is only touched if its definition changed) ---
 up='set -euo pipefail; cd; cd "$1"
 exec 8>.lock; flock -n 8 || { echo "another deploy is running on the server" >&2; exit 1; }
-rm -rf "releases/$2"; mv "releases/$2.tmp" "releases/$2"
+if [ ! -d "releases/$2" ]; then mv "releases/$2.tmp" "releases/$2"; else rm -rf "releases/$2.tmp"; fi
 old=""; [ -L current ] && old="$(basename "$(readlink current)")"
 ok=1
 timeout 1200 docker compose --env-file "$PWD/.env" -p "$3" -f "$PWD/releases/$2/docker-compose.yml" --project-directory "$PWD/releases/$2" up -d --build --remove-orphans </dev/null || ok=0
@@ -192,13 +202,13 @@ if [ "$ok" -eq 1 ]; then
 	if [ -n "$old" ] && [ "$old" != "$2" ]; then echo "$old" > previous; fi
 	ln -sfn "releases/$2" current
 	ls -1dt releases/*/ | tail -n +6 | while read -r d; do case "$d" in */"$2"/|*/"$old"/) ;; *) rm -rf "$d" ;; esac; done
-	docker image prune -f >/dev/null </dev/null || true
+	docker image prune -f --filter until=168h >/dev/null </dev/null || true
 fi
 [ "$ok" -eq 1 ]'
 remote 1300 "$up" "$deploy_dir" "$target" "$project" || {
 	echo "compose failed on the server; logs:" >&2
-	remote 60 'cd; cd "$1"; docker compose -p "$2" ps -a; docker compose -p "$2" logs --tail 60' "$deploy_dir" "$project" >&2 || true
-	die "deploy failed"
+	remote 60 'cd; cd "$1"; docker compose -p "$2" ps -a </dev/null; docker compose -p "$2" logs --tail 60 </dev/null' "$deploy_dir" "$project" >&2 || true
+	die "deploy failed: some services may already run the new build while the server still records the old commit as current; check with docker compose -p $project ps"
 }
 
 # --- check ---
@@ -218,7 +228,7 @@ for _ in $(seq 1 36); do
 done
 if [ "$ok" -eq 0 ] || ! curl -fsS -m 10 -o /dev/null "$deploy_url/"; then
 	echo "health check failed; container logs:" >&2
-	remote 60 'cd; cd "$1"; docker compose -p "$2" ps -a; docker compose -p "$2" logs --tail 60' "$deploy_dir" "$project" >&2 || true
+	remote 60 'cd; cd "$1"; docker compose -p "$2" ps -a </dev/null; docker compose -p "$2" logs --tail 60 </dev/null' "$deploy_dir" "$project" >&2 || true
 	die "the deploy is up but not healthy (roll back with: pnpm deploy:prod --rollback)"
 fi
 echo "Deployed ${target:0:7}: health $body"

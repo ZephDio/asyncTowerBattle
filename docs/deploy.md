@@ -13,7 +13,7 @@
 
 ```sh
 pnpm deploy:prod             # master: checks, confirmation, deploy
-pnpm deploy:prod --dry-run   # prints every ssh command, runs nothing
+pnpm deploy:prod --dry-run   # prints the ssh commands of the deploy, runs nothing (it does not read the server's state, so a rollback target is a placeholder)
 pnpm deploy:prod --yes --skip-checks
 pnpm deploy:prod --any-branch  # deploy the current commit of any branch (testing)
 ```
