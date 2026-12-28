@@ -22,7 +22,7 @@ import { IconResources } from "../../../../renderer/resources/icons.resources";
 import { grantedSciencesOf } from "../../engine/science";
 import { HudElementResources } from "../../../../renderer/resources/hud-element.resources";
 import { Keyword, keywords } from "../../../keywords/keyword-library";
-import { scienceKeyword } from "../../../keywords/icon-keywords";
+import { scienceKeyword } from "../../../keywords/descriptor-keywords";
 import { HudTooltip } from "../../../hud-element/battle/army-resume/hud-tooltip";
 
 export const TDescriptor = Trait((base) => {

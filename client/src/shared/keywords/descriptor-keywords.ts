@@ -103,3 +103,11 @@ export const scienceKeyword = (science: Science) => {
 		})
 	);
 };
+
+// The words of the descriptors' text.
+export const START_OF_BATTLE = keywords.define({
+	id: "start-of-battle",
+	symbols: ["Start of battle"],
+	title: "Start of battle",
+	lines: ["When the battle begins"],
+});

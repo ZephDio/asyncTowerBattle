@@ -1,5 +1,5 @@
 import { KeywordLibrary, keywords } from "./keyword-library";
-import "./icon-keywords";
+import "./descriptor-keywords";
 
 describe("KeywordLibrary", () => {
 	it("finds the symbols of a text with their range, taking the variation selector along", () => {
@@ -20,6 +20,10 @@ describe("KeywordLibrary", () => {
 		expect(library.find("ab")[0]?.keyword).toBe(long);
 		expect(() => library.define({ id: "other", symbols: ["a"], title: "", lines: [] })).toThrow();
 		expect(() => library.define({ id: "long", title: "", lines: [] })).toThrow();
+	});
+
+	it("knows the start of battle words", () => {
+		expect(keywords.find("Start of battle:")).toHaveLength(1);
 	});
 
 	it("knows every icon of the descriptors' text", () => {
