@@ -55,7 +55,7 @@ export class Game {
 	) {
 		this.runSeed = resumed?.runSeed ?? newRunSeed();
 		GrassSeed.value = this.runSeed;
-		this.army = resumed?.army ?? ArmyFactory.default(chosenClass);
+		this.army = resumed?.army ?? ArmyFactory.default(chosenClass, this.runSeed);
 		this.offerReservations = new OfferReservations(resumed?.reservedOffers);
 		const envGenerator = new EnvironmentGeneration();
 		this.rounds = new RoundsTracker(this.army, envGenerator, this.runSeed);
