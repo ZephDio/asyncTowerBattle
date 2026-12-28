@@ -362,11 +362,10 @@ export class DebugBridge {
 		return this.tutorialState();
 	}
 
-	// The step the tutorial is at (null outside a tutorial run).
+	// The step the tutorial is at (null outside a tutorial run). Steps advance with the frames, a read changes nothing.
 	tutorialState() {
 		const mode = this.game?.mode;
 		if (!(mode instanceof TutorialMode)) return null;
-		if (this.game?.shop) mode.run.update(this.game.army);
 		return mode.run.getState();
 	}
 

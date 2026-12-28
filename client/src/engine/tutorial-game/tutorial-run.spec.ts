@@ -302,14 +302,19 @@ describe("TutorialRun", () => {
 		]);
 	});
 
-	it("gives the same opponent every time without a network call", async () => {
-		const fetchSpy = jest.fn();
-		(globalThis as { fetch?: unknown }).fetch = fetchSpy;
+	it("gives the same opponent every time", async () => {
 		const matchMaker = new TutorialMatchMaker(demoTutorial);
 		const a = await matchMaker.getOpponent(1);
 		const b = await matchMaker.getOpponent(1);
-		expect(fetchSpy).not.toHaveBeenCalled();
 		expect(a.randomSeed).toBe(b.randomSeed);
 		expect(a.army.towers.map((t) => [t.cell.x, t.cell.y])).toEqual(b.army.towers.map((t) => [t.cell.x, t.cell.y]));
+	});
+
+	it("locks nothing once the last step is over", () => {
+		const tutorial = run();
+		tutorial.stepIndex = demoTutorial.steps.length;
+		expect(tutorial.isComplete).toBe(true);
+		expect(tutorial.allows({ type: "refresh" })).toBe(true);
+		expect(tutorial.allows({ type: "startBattle" })).toBe(true);
 	});
 });

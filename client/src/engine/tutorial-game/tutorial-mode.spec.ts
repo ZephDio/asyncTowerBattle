@@ -7,6 +7,8 @@ import { Faction } from "../menu/main-menu";
 import { openShopGuard } from "../shop/shop-guard";
 import { demoTutorial } from "./demo-tutorial";
 import { TutorialMode } from "./tutorial-mode";
+import { PathFactory } from "../path/army/path-fixtures";
+import { TutorialMatchMaker } from "./tutorial-scripted";
 import { TutorialRun } from "./tutorial-run";
 
 class PlainMode extends GameMode {
@@ -33,15 +35,15 @@ describe("the tutorial mode", () => {
 		expect([tutorial.saves, tutorial.countsDefeats, tutorial.endsWithResume]).toEqual([false, false, false]);
 	});
 
-	it("starts on the same seed and the fixed path every time", () => {
+	it("starts on a fixed seed and on the fixed path around the grid, not a drawn one", () => {
 		const tutorial = mode();
-		expect(tutorial.seed()).toBe(tutorial.seed());
-		const cells = () =>
-			tutorial
-				.startingArmy(Faction.Dwarf)
-				.pathTiles.map((tile) => `${tile.cell.x},${tile.cell.y}`)
-				.join(" ");
-		expect(cells()).toBe(cells());
+		expect(tutorial.seed()).toBe(1);
+		const cells = (tiles: { cell: { x: number; y: number } }[]) => tiles.map((tile) => `${tile.cell.x},${tile.cell.y}`);
+		expect(cells(tutorial.startingArmy(Faction.Dwarf).pathTiles)).toEqual(cells(PathFactory.default));
+	});
+
+	it("matches the player against the script's opponents, never the server's", () => {
+		expect(mode().matchMaker()).toBeInstanceOf(TutorialMatchMaker);
 	});
 
 	it("sets the gold of the script instead of adding an income", () => {
@@ -59,14 +61,18 @@ describe("the tutorial mode", () => {
 		expect(tutorial.isRunOver(5, 3)).toBe(true);
 	});
 
-	it("guards the shop with the script: locks, scripted offers and the steps' events", () => {
+	it("guards the shop with the script: locks, and the steps' events from the shop and the game", () => {
 		const tutorial = mode();
 		expect(tutorial.shopGuard.permit({ type: "refresh" })).toBe(false);
 		expect(tutorial.run.deniedAt).not.toBeNull();
+
 		tutorial.roundStarted(2);
 		expect(tutorial.run.currentRound).toBe(2);
+
+		tutorial.run.stepIndex = demoTutorial.steps.findIndex((step) => step.id === "start-battle");
 		tutorial.shopLeft();
+		expect(tutorial.run.step?.id).toBe("battle");
 		tutorial.battleEnded();
-		expect(tutorial.run.stepIndex).toBe(0);
+		expect(tutorial.run.step?.id).not.toBe("battle");
 	});
 });

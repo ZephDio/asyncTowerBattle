@@ -236,6 +236,22 @@ async def start(
 
 
 @mcp.tool()
+async def start_tutorial(width: int = 1600, height: int = 900) -> str:
+    """(Re)load the game page and start the scripted tutorial run, as the menu's Tutorial button does. It plays offline,
+    saves nothing and never touches the server. Returns the tutorial state: the step id, its index, whether the script
+    is complete and the message on screen. Drive it with `drag`, `click_cell` and `click_hud`, and read it with
+    `tutorial_state`."""
+    await session.open("debug", random.randrange(2**31), width, height, None)
+    return dump(await session.call("startTutorial"))
+
+
+@mcp.tool()
+async def tutorial_state() -> str:
+    """The step the tutorial run is at (`null` outside a tutorial run): `{step, index, complete, message}`."""
+    return dump(await session.call("tutorialState"))
+
+
+@mcp.tool()
 async def screenshot(region: str = "canvas", padding: int = 8) -> Image:
     """Screenshot the page. region: "full", "canvas", or a grid of the current phase: "army", "inventory", "retail"
     in the shop, "battle" in a battle or its summary. padding: extra pixels around a grid region."""

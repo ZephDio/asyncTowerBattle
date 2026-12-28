@@ -51,6 +51,7 @@ server unavailable" warning.
 
 ## Tools
 
+- `start_tutorial(width=1600, height=900)` reloads the page and starts the scripted tutorial run (the menu's Tutorial button), offline and unsaved; `tutorial_state()` reads its step (`{step, index, complete, message}`, `null` outside a tutorial). Play it with the usual `drag`, `click_cell` and `click_hud`; the steps advance with the frames. See `docs/tutorial-game.md`.
 - `start(faction="Elf", dev=True, seed=None, menu=False, player=None)` reloads the page and starts a game in the shop.
   - `dev` gives 10025 gold and flat rarity odds. Pass `dev=False` for a real first round (105 gold).
   - `player` plays logged in as that player, registered on first use through the server's fake Google sign-in

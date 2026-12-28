@@ -144,6 +144,9 @@ export class TutorialRun {
 	}
 
 	allows(action: TutorialAction) {
+		// Once the last step is over nothing is left to lock: a script that ends on another step than a battle must not
+		// leave the shop locked for good.
+		if (this.isComplete) return true;
 		const allow = this.step?.allow;
 		if (!allow) return false;
 		switch (action.type) {
