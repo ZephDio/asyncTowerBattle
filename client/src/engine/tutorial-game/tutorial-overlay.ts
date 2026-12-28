@@ -12,6 +12,7 @@ import {
 	TutorialHighlightHud,
 	TutorialMessageHud,
 	TutorialPathArrowsHud,
+	tutorialQuitButton,
 } from "./tutorial-hud";
 import { TutorialRun, activeStarCells } from "./tutorial-run";
 import { TutorialPointer } from "./tutorial-script";
@@ -65,8 +66,9 @@ const POINTERS: Record<TutorialPointer, (view: GameView) => Arrows> = {
 
 // The message box of the step (or of the interrupt panel on screen), its arrows and its highlights, drawn over the phase.
 export const tutorialOverlay = (run: TutorialRun, view: GameView): RenderableState["renderables"] => {
-	if (!run.message) return [];
 	const { shop, army } = view;
+	const quit = [tutorialQuitButton];
+	if (!run.message) return quit;
 	const step = run.step;
 	const interrupt = run.interrupt;
 	const hud: RenderableState["renderables"] = [
@@ -76,6 +78,7 @@ export const tutorialOverlay = (run: TutorialRun, view: GameView): RenderableSta
 		hud.push(new TutorialDimHud());
 	const pointer = interrupt ? interrupt.pointer : step?.pointer;
 	if (pointer) hud.push(...POINTERS[pointer](view));
+	hud.push(...quit);
 	if (interrupt || !shop || !step?.highlight) return hud;
 	const cells = (step.highlight.cells ?? []).map(([x, y]) => new Cell({ x, y }));
 	const offers = (step.highlight.offers ?? []).map((slot) => new Cell(RETAIL_SLOTS[slot] ?? { x: 0, y: 0 }));

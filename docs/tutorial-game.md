@@ -2,7 +2,7 @@
 
 A scripted run started by the **Tutorial** button of the main menu (not the "?" help scroll, `TutorialPanelHud`). It lives in `client/src/engine/tutorial-game/`.
 
-A tutorial run is never saved, never counted and never calls the server: `TutorialMode` turns off `save`, `deleteSavedGame` and the remote match maker, and the player's saved game is untouched (`GameWrapper.startTutorial` does not delete it). The player cannot lose a life; the run ends after the last scripted round, back to the menu.
+A tutorial run is never saved, never counted and never calls the server: `TutorialMode` turns off `save`, `deleteSavedGame` and the remote match maker, and the player's saved game is untouched (`GameWrapper.startTutorial` does not delete it). The player cannot lose a life; the run ends after the last scripted round, back to the menu. A **Quit tutorial** button in the top right corner (drawn by the overlay, taken by `TutorialGuard` in the shop and by `TutorialMode.interceptInput` in a battle or its summary) leaves for the menu at any time.
 
 ## How it plugs into the engine
 

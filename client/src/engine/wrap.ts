@@ -83,8 +83,19 @@ export class GameWrapper {
 
 	// A scripted run: it saves nothing and leaves the player's saved game alone, so no `deleteSavedGame` here.
 	startTutorial(script = demoTutorial) {
-		this.game = new Game(script.faction, this.endGame.bind(this), undefined, new TutorialMode(new TutorialRun(script)));
+		this.game = new Game(
+			script.faction,
+			this.endGame.bind(this),
+			undefined,
+			new TutorialMode(new TutorialRun(script), () => this.quitTutorial()),
+		);
 		this.state = "game";
+	}
+
+	// Leaves a tutorial run for the menu, from the Quit button: the battle that may be running stops with it.
+	private quitTutorial() {
+		this.game?.battle?.stop();
+		this.endGame();
 	}
 
 	endGame() {

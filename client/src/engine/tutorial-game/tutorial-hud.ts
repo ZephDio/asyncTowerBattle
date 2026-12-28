@@ -300,3 +300,43 @@ export class TutorialPathArrowsHud extends Derive(TDrawable, TRenderable) {
 		context.restore();
 	}
 }
+
+// The button in the top right corner that leaves the tutorial for the menu, whatever the step.
+export class TutorialQuitHud extends Derive(TDrawable, TRenderable) {
+	drawPriority = DrawPriority.Menu;
+	readonly size = { width: 13, height: 3.6 };
+	position = new ScreenPosition({ x: 100 - 13 / 2 - 1, y: SCREEN_HEIGHT - 3.6 / 2 - 1 });
+
+	constructor() {
+		super({});
+	}
+
+	contains(point: ScreenPosition) {
+		return (
+			Math.abs(point.x - this.position.x) <= this.size.width / 2 &&
+			Math.abs(point.y - this.position.y) <= this.size.height / 2
+		);
+	}
+
+	draw(context: CanvasRenderingContext2D): void {
+		const size = this.getCanvasSize(context, this.size.width, this.size.height);
+		const center = this.getCanvasPosition(context, this.position);
+		const left = center.x - size.width / 2;
+		const top = center.y - size.height / 2;
+		const border = size.height * 0.1;
+		context.save();
+		context.globalAlpha = 1;
+		context.fillStyle = "#172634";
+		context.fillRect(left, top, size.width, size.height);
+		context.fillStyle = "#e8d9a8";
+		context.fillRect(left + border, top + border, size.width - 2 * border, size.height - 2 * border);
+		context.fillStyle = "#172634";
+		context.font = `${size.height * 0.45}px title`;
+		context.textAlign = "center";
+		context.fillText("Quit tutorial", center.x, center.y + size.height * 0.16);
+		context.restore();
+	}
+}
+
+// The one quit button of the overlay, shared by what draws it and what hit-tests it.
+export const tutorialQuitButton = new TutorialQuitHud();

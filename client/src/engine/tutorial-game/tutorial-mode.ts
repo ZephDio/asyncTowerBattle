@@ -5,9 +5,11 @@ import { GameMode, GameView } from "../game-mode";
 import { Faction } from "../menu/main-menu";
 import { ShopGuard } from "../shop/shop-guard";
 import type { MouseEventType } from "../../control/mouse-event-handler";
+import { ScreenPosition } from "../../shared/position";
 import { RenderableState } from "../../renderer/renderer";
 import { ScriptedEnvironment, TutorialMatchMaker } from "./tutorial-scripted";
 import { TutorialGuard } from "./tutorial-guard";
+import { tutorialQuitButton } from "./tutorial-hud";
 import { tutorialOverlay } from "./tutorial-overlay";
 import { TutorialRun } from "./tutorial-run";
 
@@ -22,9 +24,13 @@ export class TutorialMode extends GameMode {
 	private pinned: Army["grid"]["synergiesEffects"] | null = null;
 	private reserveHeldOpen = false;
 
-	constructor(readonly run: TutorialRun) {
+	// `quit` leaves the tutorial for the menu: the Quit button of the overlay calls it.
+	constructor(
+		readonly run: TutorialRun,
+		private quit: () => void = () => {},
+	) {
 		super();
-		this.shopGuard = new TutorialGuard(run);
+		this.shopGuard = new TutorialGuard(run, quit);
 	}
 
 	override seed() {
@@ -101,8 +107,12 @@ export class TutorialMode extends GameMode {
 	}
 
 	// While a panel interrupts the battle the click that closes it resumes the battle; everything else is ignored.
-	override interceptBattleInput(eventType: MouseEventType) {
+	override interceptInput(eventType: MouseEventType, position: ScreenPosition) {
 		const run = this.run;
+		if (eventType === "down" && tutorialQuitButton.contains(position)) {
+			this.quit();
+			return true;
+		}
 		if (!run.interrupt) return false;
 		if (eventType === "down" && run.canContinue()) {
 			run.interrupt = null;

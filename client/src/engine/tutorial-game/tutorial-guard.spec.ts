@@ -11,6 +11,7 @@ import { OfferReservations } from "../shop/retail/offer-reservations";
 import { ShopPhase } from "../shop/shop";
 import { demoTutorial } from "./demo-tutorial";
 import { TutorialGuard } from "./tutorial-guard";
+import { tutorialQuitButton } from "./tutorial-hud";
 import { TutorialRun } from "./tutorial-run";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -24,6 +25,7 @@ const shopAt = async (id: string) => {
 	const army = ArmyFactory.default(Faction.Dwarf);
 	const start = army.getEconomyHooks().getEconomy().amount;
 	const exits: number[] = [];
+	const quits: number[] = [];
 	const shop = new ShopPhase(
 		army,
 		async () => {
@@ -34,12 +36,14 @@ const shopAt = async (id: string) => {
 		5,
 		1,
 		new OfferReservations(),
-		new TutorialGuard(run),
+		new TutorialGuard(run, () => {
+			quits.push(1);
+		}),
 	);
 	await settle();
 	// The gold spent since the shop opened.
 	const gold = () => start - army.getEconomyHooks().getEconomy().amount;
-	return { run, shop, gold, exits };
+	return { run, shop, gold, exits, quits };
 };
 
 const press = (shop: ShopPhase, position: ScreenPosition) => {
@@ -74,7 +78,7 @@ describe("the tutorial's hold on the shop", () => {
 
 	it("ends a click-to-continue step on a click anywhere, after half a second, and swallows the release", async () => {
 		const { run } = await shopAt("fields-intro");
-		const guard = new TutorialGuard(run);
+		const guard = new TutorialGuard(run, () => {});
 		expect(guard.interceptPointer("down", at(90, 30))).toBe(false);
 		expect(run.step?.id).toBe("fields-intro");
 
@@ -88,12 +92,22 @@ describe("the tutorial's hold on the shop", () => {
 	it("takes a click on the box only, for a step that lets the player edit the board", async () => {
 		const { run } = await shopAt("edit-path");
 		run.currentRound = 2;
-		const guard = new TutorialGuard(run);
+		const guard = new TutorialGuard(run, () => {});
 		guard.interceptPointer("move", at(0, 0));
 		await new Promise((resolve) => setTimeout(resolve, 550));
 		expect(guard.interceptPointer("down", at(90, 30))).toBe(false);
 		expect(run.step?.id).toBe("edit-path");
 		expect(guard.interceptPointer("down", at(29, 7))).toBe(true);
 		expect(run.step?.id).not.toBe("edit-path");
+	});
+
+	it("leaves for the menu from the Quit button, on any step, without acting on what is under it", async () => {
+		const { run, shop, quits } = await shopAt("buy-fields");
+		const button = tutorialQuitButton.position;
+		const translator = new ShopInputToIntentTranslator();
+		translator.handle(button, "down", shop);
+		translator.handle(button, "up", shop);
+		expect(quits).toEqual([1]);
+		expect(run.step?.id).toBe("buy-fields");
 	});
 });

@@ -9,6 +9,7 @@ import { ShopGuard, openShopGuard } from "./shop/shop-guard";
 import { isRunOver } from "./game-rules";
 import { newRunSeed } from "../shared/run-random";
 import { RenderableState } from "../renderer/renderer";
+import type { ScreenPosition } from "../shared/position";
 import type { MouseEventType } from "../control/mouse-event-handler";
 
 // What a mode may look at: the run as it stands.
@@ -59,8 +60,8 @@ export abstract class GameMode {
 	overlay(_view: GameView): RenderableState["renderables"] {
 		return [];
 	}
-	// Returns true when the mode took the pointer event during a battle.
-	interceptBattleInput(_eventType: MouseEventType) {
+	// Returns true when the mode took the pointer event during a battle or its summary.
+	interceptInput(_eventType: MouseEventType, _position: ScreenPosition) {
 		return false;
 	}
 }
