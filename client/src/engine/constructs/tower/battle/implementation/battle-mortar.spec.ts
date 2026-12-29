@@ -170,7 +170,7 @@ describe("Mortar", () => {
 		};
 
 		it("is gained when the shell hits 4 units", () => {
-			expect(explodeOn(4)).toHaveBeenCalledWith("cast-speed", 1);
+			expect(explodeOn(4)).toHaveBeenCalledWith("cast-speed", 1, expect.anything());
 		});
 
 		it("is gained once per shell, whatever the units it hits above 4", () => {

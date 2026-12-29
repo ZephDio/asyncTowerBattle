@@ -1,3 +1,5 @@
+// Loaded first: the engine modules run into the grid <-> render traits import cycle otherwise.
+import "../../match-maker/board-serializer";
 import { ArmyBuff } from "./army-buff";
 import { BattleArmy } from "./battle-army";
 import type { AnyBattleUnit } from "../../units/battle/battle-unit";

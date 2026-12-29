@@ -1,0 +1,33 @@
+// Loaded first: the engine modules run into the grid <-> render traits import cycle otherwise.
+import "../../match-maker/board-serializer";
+import { GridPosition } from "../../../shared/position";
+import { BUFF_POPUP_TICKS, BuffPopup } from "./buff-popup";
+
+describe("BuffPopup", () => {
+	it("adds up the gains of the same buff and keeps the others apart", () => {
+		const popup = new BuffPopup(new GridPosition({ x: 0, y: 0 }), { removeAreaEffect: () => {} });
+
+		popup.add("vitality", 1);
+		popup.add("vitality", 2);
+		popup.add("cast-speed", 1);
+
+		expect(popup.gains).toEqual([
+			{ buff: "vitality", amount: 3 },
+			{ buff: "cast-speed", amount: 1 },
+		]);
+	});
+
+	it("removes itself after 12 ticks", () => {
+		const removed: unknown[] = [];
+		const popup = new BuffPopup(new GridPosition({ x: 0, y: 0 }), {
+			removeAreaEffect: (effect) => removed.push(effect),
+		});
+
+		for (let tick = 0; tick < BUFF_POPUP_TICKS; tick++) popup.tick();
+		expect(removed).toEqual([]);
+		popup.tick();
+
+		expect(BUFF_POPUP_TICKS).toBe(12);
+		expect(removed).toEqual([popup]);
+	});
+});

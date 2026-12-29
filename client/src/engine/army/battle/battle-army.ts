@@ -1,6 +1,8 @@
 import { AnyBattleProjectile } from "../../projectile/battle/battle-projectile";
 import { AnyBattleTower } from "../../constructs/tower/battle/battle-tower";
 import { SearchAreaForUnit, SearchAreaForConstruct, SearchTarget } from "../../battle/battlefield/battlefield";
+import { BuffPopup } from "../../area-effect/implementation/buff-popup";
+import { topCenterHud } from "../../../shared/traits/render/huds/caster-hud-placement";
 import { AreaEffect } from "../../area-effect/area-effect";
 import { GridHooks } from "../../grid/battle-grid";
 import { BattlePath } from "../../path/battle/battle-path";
@@ -11,7 +13,7 @@ import { GridPosition } from "../../../shared/position";
 import { AnyBattleTile } from "../../tile/battle/battle-tile";
 import { AnyBattleTotem } from "../../constructs/totem/battle/battle-totem";
 import { BattleFoodEconomy, FoodHooks } from "../../food/battle-food-economy";
-import { ArmyBuff, ArmyBuffHooks, Buff } from "./army-buff";
+import { ArmyBuff, ArmyBuffHooks, Buff, BuffSource } from "./army-buff";
 import { EconomyHooks } from "../../gold/army-gold-economy";
 import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { BattleStartTrigger } from "../../../shared/traits/engine/battle-start";
@@ -115,9 +117,10 @@ export class BattleArmy {
 
 	surchargeBuffHooks() {
 		const defaultUnitHook = this.alliedArmyBuffHooks.addUnitBuff;
-		this.alliedArmyBuffHooks.addUnitBuff = (buff, amount) => {
+		this.alliedArmyBuffHooks.addUnitBuff = (buff, amount, source) => {
 			this.addUnitBuffs(buff, amount);
 			defaultUnitHook(buff, amount);
+			this.showBuffPopup(buff, amount ?? 1, source);
 		};
 
 		const defaultRemoveUnitHook = this.alliedArmyBuffHooks.removeUnitBuff;
@@ -128,9 +131,10 @@ export class BattleArmy {
 		};
 
 		const defaultTowerHook = this.alliedArmyBuffHooks.addTowerBuff;
-		this.alliedArmyBuffHooks.addTowerBuff = (buff, amount) => {
+		this.alliedArmyBuffHooks.addTowerBuff = (buff, amount, source) => {
 			this.addTowerBuffs(buff, amount);
 			defaultTowerHook(buff, amount);
+			this.showBuffPopup(buff, amount ?? 1, source);
 		};
 
 		const defaultRemoveTowerHook = this.alliedArmyBuffHooks.removeTowerBuff;
@@ -145,6 +149,24 @@ export class BattleArmy {
 			for (const unit of this.units.keys()) giveProjectileDamage(unit, amount);
 			defaultUnitProjectileHook(amount);
 		};
+	}
+
+	private buffPopups = new Map<BuffSource, BuffPopup>();
+
+	// Shows what a building gives over it. Buffs it gives in the same tick join its open popup.
+	private showBuffPopup(buff: Buff, amount: number, source?: BuffSource) {
+		if (!source || amount <= 0 || !(source.position instanceof GridPosition)) return;
+		const open = this.buffPopups.get(source);
+		if (open && open.clock === 0 && this.areaEffects.has(open)) {
+			open.add(buff, amount);
+			return;
+		}
+		const rise =
+			source.gridShape && source.orientation !== undefined ? topCenterHud(source.gridShape, source.orientation) : null;
+		const popup = new BuffPopup(source.position.add(new GridPosition({ x: 0, y: (rise?.y ?? 2.5) + 1.5 })), this);
+		popup.add(buff, amount);
+		this.buffPopups.set(source, popup);
+		this.addAreaEffect(popup, source);
 	}
 
 	// The environment pieces (the trees) of this army's half of the board, set by the Battlefield.

@@ -87,8 +87,8 @@ export class BattleButchery extends Derive(CasterTotem, HTSynergy, TStatsRendera
 			this.hooks.alliedFoodHooks.addFood(this.butchery.blueprint.foodPerSacrifice);
 			for (let i = 0; i < this.butchery.blueprint.buffsPerSacrifice; i++) {
 				const drawn = SACRIFICE_BUFF_POOL[this.pickIndex(SACRIFICE_BUFF_POOL.length)]!;
-				if (drawn.side === "unit") this.hooks.alliedArmyBuffHooks.addUnitBuff(drawn.buff);
-				else this.hooks.alliedArmyBuffHooks.addTowerBuff(drawn.buff);
+				if (drawn.side === "unit") this.hooks.alliedArmyBuffHooks.addUnitBuff(drawn.buff, 1, this);
+				else this.hooks.alliedArmyBuffHooks.addTowerBuff(drawn.buff, 1, this);
 			}
 		}
 		this.finishCast();

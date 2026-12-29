@@ -1,3 +1,6 @@
+import type { GridShape } from "../../../shared/traits/engine/core/grid-element";
+import type { BoardOrientation } from "../../../shared/traits/engine/core/board-orientation";
+
 export type ArmyBuffHooks = {
 	addUnitBuff: ArmyBuff["addUnitBuff"];
 	getUnitBuff: UnitArmyBuff["getBuff"];
@@ -15,6 +18,13 @@ export type ArmyBuffHooks = {
 	getUnitProjectileDamage: () => number;
 };
 export type Buff = UnitBuff | TowerBuff;
+
+// A building that gives buffs: where the popup rises from.
+export type BuffSource = {
+	position: unknown;
+	gridShape?: GridShape;
+	orientation?: BoardOrientation;
+};
 
 export type UnitBuff = "movement-speed" | "vitality";
 export type TowerBuff = "projectile-damage" | "cast-speed";
@@ -54,11 +64,12 @@ export class ArmyBuff {
 		this.unitProjectileDamage += amount;
 	}
 
-	addUnitBuff(buff: UnitBuff, amount = 1) {
+	// `source` is the building that gives the buff, for the popup that shows it (BattleArmy's hooks read it).
+	addUnitBuff(buff: UnitBuff, amount = 1, _source?: BuffSource) {
 		this.unitArmyBuff.addBuff(buff, amount);
 	}
 
-	addTowerBuff(buff: TowerBuff, amount = 1) {
+	addTowerBuff(buff: TowerBuff, amount = 1, _source?: BuffSource) {
 		this.towerArmyBuff.addBuff(buff, amount);
 	}
 

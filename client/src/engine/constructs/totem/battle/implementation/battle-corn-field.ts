@@ -31,7 +31,7 @@ export class BattleCornField extends Derive(BattleTotem, BattleStartTrigger) {
 		this.hooks.onEnemyCastleHit(() => {
 			if (hasTriggered) return;
 			hasTriggered = true;
-			this.hooks.alliedArmyBuffHooks.addUnitBuff("movement-speed", this.cornField.blueprint.speedStacks);
+			this.hooks.alliedArmyBuffHooks.addUnitBuff("movement-speed", this.cornField.blueprint.speedStacks, this);
 		});
 	}
 

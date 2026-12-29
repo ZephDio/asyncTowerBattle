@@ -57,7 +57,7 @@ export class BattleReserveGranary extends Derive(BattleTotem, BattleStartTrigger
 		const buff = BUFFS[Math.floor(this.hooks.random() * BUFFS.length)];
 		if (!buff) return;
 		const hooks = this.hooks.alliedArmyBuffHooks;
-		if (buff === "movement-speed" || buff === "vitality") hooks.addUnitBuff(buff, 1);
-		else hooks.addTowerBuff(buff, 1);
+		if (buff === "movement-speed" || buff === "vitality") hooks.addUnitBuff(buff, 1, this);
+		else hooks.addTowerBuff(buff, 1, this);
 	}
 }

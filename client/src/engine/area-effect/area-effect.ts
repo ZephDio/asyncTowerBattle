@@ -6,6 +6,7 @@ import { HealWave } from "./implementation/heal-wave";
 import { LighthouseBeam } from "./implementation/lighthouse-beam";
 import { PoisonGround } from "./implementation/poison-ground";
 import { PowderTrail } from "./implementation/powder-trail";
+import { BuffPopup } from "./implementation/buff-popup";
 import { SpawnParticle } from "./implementation/spawn-particle";
 
 export type AreaEffect =
@@ -17,4 +18,5 @@ export type AreaEffect =
 	| PowderTrail
 	| LighthouseBeam
 	| HammerSlam
-	| SpawnParticle;
+	| SpawnParticle
+	| BuffPopup;
