@@ -172,11 +172,15 @@ export class MouseEventHandler {
 				const touch = this.touch;
 				if (event.pointerType !== "touch" || !touch || event.pointerId !== touch.id) return;
 				clearTimeout(touch.timer);
-				this.touch = null;
-				if (touch.consumed) return this.settle();
+				if (touch.consumed) {
+					this.touch = null;
+					return this.settle();
+				}
 				const point = { x: event.clientX, y: event.clientY };
 				touch.gesture.move(point.x, point.y);
+				// Released where the piece is drawn, so the gesture is still the current one for `lifted`.
 				this.emit(this.lifted(point), "up");
+				this.touch = null;
 				// A tap leaves the hover under the finger, which is how a piece's descriptor is read; a drag leaves none.
 				this.emit(touch.gesture.dragging ? OFF_SCREEN : point, "move");
 			},

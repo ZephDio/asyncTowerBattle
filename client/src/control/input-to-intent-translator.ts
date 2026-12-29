@@ -60,6 +60,7 @@ export class InputToIntent {
 
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType) {
 		if (eventType === "cancel") {
+			this.swallowingGesture = false;
 			this.gameWrap.game?.shop?.holderControl.hold?.onRelease();
 			return;
 		}
