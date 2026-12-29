@@ -169,7 +169,7 @@ export function LoginScreen({ onSession, onGuest }: { onSession: (session: Sessi
 				</div>
 				<form className="flex flex-col gap-3" onSubmit={submitPassword}>
 					{mode === "register" &&
-						field("Player name", {
+						field("Pseudo (Player name)", {
 							value: name,
 							onValue: setName,
 							maxLength: NAME_LENGTH.max,
