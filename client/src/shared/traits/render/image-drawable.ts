@@ -33,6 +33,33 @@ export enum EnemyRender {
 	FullFlip = "full-flip",
 }
 
+// While a piece casts, the part of its sprite the light has not reached is slightly darkened and the lit part slightly
+// brightened, so the sprite's average lighting stays close to its resource's.
+const CAST_SHADE_ALPHA = 0.2;
+const CAST_LIGHT_ALPHA = 0.22;
+const CAST_EDGE_ALPHA = 0.45;
+
+const silhouettes = new WeakMap<HTMLImageElement, HTMLImageElement>();
+
+// A black copy of the sprite that keeps its alpha, drawn over it to darken only its pixels.
+const silhouetteOf = (image: HTMLImageElement): HTMLImageElement | null => {
+	const known = silhouettes.get(image);
+	if (known) return known;
+	if (!image.complete || image.naturalWidth === 0 || typeof document === "undefined") return null;
+	const canvas = document.createElement("canvas");
+	canvas.width = image.naturalWidth;
+	canvas.height = image.naturalHeight;
+	const context = canvas.getContext("2d");
+	if (!context) return null;
+	context.drawImage(image, 0, 0);
+	context.globalCompositeOperation = "source-in";
+	context.fillStyle = "black";
+	context.fillRect(0, 0, canvas.width, canvas.height);
+	const silhouette = canvas as unknown as HTMLImageElement;
+	silhouettes.set(image, silhouette);
+	return silhouette;
+};
+
 export const TImageDrawable = (
 	image: HTMLImageElement,
 	size: Size,
@@ -96,17 +123,27 @@ export const TImageDrawable = (
 				const cast = (this as { castInProgress?: { progress: number; cost: number } | null }).castInProgress;
 				if (!cast || cast.cost <= 0) return;
 				const ratio = Math.min(1, Math.max(0, cast.progress / cast.cost));
-				if (ratio <= 0) return;
 				const left = position.x - size.width / 2;
 				const bottom = position.y + size.height / 2;
 				const litHeight = size.height * ratio;
 				const edge = Math.max(2, Math.round(size.height * 0.04));
+				const shade = silhouetteOf(image);
+				if (shade && ratio < 1) {
+					context.save();
+					context.beginPath();
+					context.rect(left, bottom - size.height, size.width, size.height - litHeight);
+					context.clip();
+					context.globalAlpha = CAST_SHADE_ALPHA;
+					this.drawImage(context, size, position, shade, theta, frame);
+					context.restore();
+				}
+				if (ratio <= 0) return;
 				context.save();
 				context.globalCompositeOperation = "lighter";
 				context.beginPath();
 				context.rect(left, bottom - litHeight, size.width, litHeight);
 				context.clip();
-				context.globalAlpha = 0.45;
+				context.globalAlpha = CAST_LIGHT_ALPHA;
 				this.drawImage(context, size, position, image, theta, frame);
 				context.restore();
 				context.save();
@@ -114,7 +151,7 @@ export const TImageDrawable = (
 				context.beginPath();
 				context.rect(left, bottom - litHeight, size.width, edge);
 				context.clip();
-				context.globalAlpha = 0.75;
+				context.globalAlpha = CAST_EDGE_ALPHA;
 				this.drawImage(context, size, position, image, theta, frame);
 				context.restore();
 			}
