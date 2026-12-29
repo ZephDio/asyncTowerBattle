@@ -35,7 +35,7 @@ describe("KeywordLibrary", () => {
 	});
 
 	it("knows every icon of the descriptors' text", () => {
-		for (const symbol of ["🌽", "⚔", "💠", "🗡", "💚", "🥾", "⏱", "🪙", "❤", "▣", "☆", "🖤", "👢", "💖", "🏹", "🔮"]) {
+		for (const symbol of ["🌽", "⚔", "💠", "🗡", "💚", "🥾", "⏱", "🪙", "🛡", "▣", "☆", "🖤", "👢", "💖", "🏹", "🔮"]) {
 			expect(keywords.find(symbol)).toHaveLength(1);
 		}
 	});

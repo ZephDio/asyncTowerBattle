@@ -53,7 +53,7 @@ export const GOLD = keywords.define({
 });
 export const CASTLE_LIFE = keywords.define({
 	id: "castle-life",
-	symbols: ["❤"],
+	symbols: ["🛡"],
 	title: "Castle health",
 	lines: ["What your castle can take", "before you lose a life"],
 });

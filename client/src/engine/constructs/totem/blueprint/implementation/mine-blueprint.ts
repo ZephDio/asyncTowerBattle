@@ -41,7 +41,7 @@ export class MineBlueprint extends Derive(
 		"",
 		"Start of battle:",
 		"if ▣ is a Mountain,",
-		`your castle gains ${this.castleLife} ❤`,
+		`your castle gains ${this.castleLife} 🛡`,
 	]);
 
 	patternCondition = (gridElement: ImplementsTrait<typeof GridElement> | undefined) => {
