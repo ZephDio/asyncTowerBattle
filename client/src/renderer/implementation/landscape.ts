@@ -2,6 +2,10 @@
 // a river, over a meadow. It is drawn once, in a small canvas, and scaled up without smoothing so its pixels stay hard.
 // The same seed always gives the same landscape.
 //
+// The sky, the scenery (everything from the mountains down, transparent over the sky) and the castle's flag poles are
+// painted once. The drifting clouds, the flying birds and the castle's flags are drawn each frame between and over
+// them, so the clouds pass behind the mountains and the castle.
+//
 // The canvas is taller than one screen: GROUND_EXTRA more rows of meadow sit under the first screen. The shop shows
 // the landscape from its first row (a high horizon over the meadow where its grids stand); the battle's tall grid
 // is a view from above that starts at the top of the screen, so it shows the landscape GROUND_EXTRA rows lower, the
@@ -149,7 +153,10 @@ function forest(pixels: Pixels, random: () => number, y: number) {
 	pixels.rect(0, y - 1, pixels.width, 4, FOREST[1]!);
 }
 
-function castle(pixels: Pixels, x: number, ground: number) {
+// The top of a flag pole: the flag hangs from it, drawn each frame.
+type Flag = { x: number; y: number };
+
+function castle(pixels: Pixels, x: number, ground: number, flags: Flag[]) {
 	const tower = (left: number, width: number, height: number, roof: boolean) => {
 		pixels.rect(left, ground - height, width, height, STONE.body);
 		pixels.rect(left, ground - height, 1, height, STONE.light);
@@ -159,7 +166,7 @@ function castle(pixels: Pixels, x: number, ground: number) {
 				pixels.rect(left - 1 + r, ground - height - r - 1, width + 2 - 2 * r, 1, STONE.roof);
 			}
 			pixels.rect(left + Math.floor(width / 2), ground - height - width / 2 - 4, 1, 3, "#5b4a3a");
-			pixels.rect(left + Math.floor(width / 2) + 1, ground - height - width / 2 - 4, 3, 2, "#d94a3c");
+			flags.push({ x: left + Math.floor(width / 2) + 1, y: ground - height - width / 2 - 4 });
 		} else {
 			for (let i = 0; i < width; i += 2) pixels.rect(left + i, ground - height - 1, 1, 1, STONE.body);
 		}
@@ -508,26 +515,104 @@ function lowerMeadow(pixels: Pixels) {
 	}
 }
 
-function bird(pixels: Pixels, x: number, y: number) {
-	pixels.set(x, y, "#2b3d63");
-	pixels.set(x + 1, y + 1, "#2b3d63");
-	pixels.set(x + 2, y, "#2b3d63");
-	pixels.set(x + 3, y + 1, "#2b3d63");
-	pixels.set(x + 4, y, "#2b3d63");
+const BIRD_COLOR = "#2b3d63";
+// Wing beats: wings up, level, down, level.
+const BIRD_FRAMES: [number, number][][] = [
+	[[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+	[[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+	[[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+	[[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+];
+const BIRD_SPEED = 14;
+const BIRD_FLAPS_PER_SECOND = 5;
+const BIRD_SPAN = LANDSCAPE_WIDTH + 40;
+const BIRDS = [
+	{ x: 120, y: 16, phase: 0 },
+	{ x: 132, y: 21, phase: 2 },
+	{ x: 300, y: 30, phase: 1 },
+];
+
+// Pixels per second, slow: a cloud takes minutes to cross the sky, the bigger and nearer ones a little faster.
+const CLOUDS = [
+	{ x: 40, y: 10, size: 22, speed: 2.2 },
+	{ x: 150, y: 24, size: 14, speed: 1.4 },
+	{ x: 250, y: 8, size: 26, speed: 2.6 },
+	{ x: 330, y: 22, size: 16, speed: 1.6 },
+	{ x: 90, y: 34, size: 10, speed: 1.1 },
+];
+
+const FLAG_COLOR = "#d94a3c";
+const FLAG_SHADE = "#a8352b";
+const FLAG_LENGTH = 4;
+
+const wrap = (value: number, span: number) => ((value % span) + span) % span;
+
+function paintCanvas(pixels: Pixels) {
+	const canvas = document.createElement("canvas");
+	canvas.width = pixels.width;
+	canvas.height = pixels.height;
+	canvas.getContext("2d")!.putImageData(pixels.data, 0, 0);
+	return canvas;
 }
 
-export function paintLandscape(seed = 7): HTMLCanvasElement {
+export class Landscape {
+	private readonly frame: HTMLCanvasElement;
+	private readonly clouds: HTMLCanvasElement[];
+
+	constructor(
+		private readonly sky: HTMLCanvasElement,
+		private readonly scenery: HTMLCanvasElement,
+		private readonly flags: Flag[],
+	) {
+		this.frame = document.createElement("canvas");
+		this.frame.width = LANDSCAPE_WIDTH;
+		this.frame.height = LANDSCAPE_FULL_HEIGHT;
+		this.clouds = CLOUDS.map(({ size }) => {
+			const pixels = new Pixels(size, 5);
+			cloud(pixels, 0, 0, size);
+			return paintCanvas(pixels);
+		});
+	}
+
+	// The whole landscape at `seconds` (any clock: it only moves things).
+	draw(seconds: number): HTMLCanvasElement {
+		const context = this.frame.getContext("2d")!;
+		context.drawImage(this.sky, 0, 0);
+		CLOUDS.forEach(({ x, y, size, speed }, index) => {
+			const span = LANDSCAPE_WIDTH + size;
+			context.drawImage(this.clouds[index]!, Math.round(wrap(x + size + speed * seconds, span) - size), y);
+		});
+		context.drawImage(this.scenery, 0, 0);
+		context.fillStyle = BIRD_COLOR;
+		for (const { x, y, phase } of BIRDS) {
+			const left = Math.round(wrap(x + BIRD_SPEED * seconds + 10, BIRD_SPAN) - 10);
+			const frame = BIRD_FRAMES[(Math.floor(seconds * BIRD_FLAPS_PER_SECOND) + phase) % BIRD_FRAMES.length]!;
+			const bob = Math.round(Math.sin(seconds * 0.8 + phase) * 1.5);
+			for (const [dx, dy] of frame) context.fillRect(left + dx, y + bob + dy, 1, 1);
+		}
+		for (const flag of this.flags) this.drawFlag(context, flag, seconds);
+		return this.frame;
+	}
+
+	// A two-row flag streaming right from its pole, a wave running down it that grows away from the pole.
+	private drawFlag(context: CanvasRenderingContext2D, { x, y }: Flag, seconds: number) {
+		const gust = 0.75 + 0.25 * Math.sin(seconds * 0.7 + x);
+		for (let i = 0; i < FLAG_LENGTH; i++) {
+			const wave = Math.round(Math.sin(seconds * 6 - i * 1.3 + x) * (i / (FLAG_LENGTH - 1)) * 1.2 * gust);
+			context.fillStyle = FLAG_COLOR;
+			context.fillRect(x + i, y + wave, 1, 1);
+			context.fillStyle = FLAG_SHADE;
+			context.fillRect(x + i, y + wave + 1, 1, 1);
+		}
+	}
+}
+
+export function paintLandscape(seed = 7): Landscape {
 	const random = seeded(seed);
+	const skyPixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_FULL_HEIGHT);
+	drawSky(skyPixels);
 	const pixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_FULL_HEIGHT);
-	drawSky(pixels);
-	cloud(pixels, 40, 10, 22);
-	cloud(pixels, 150, 24, 14);
-	cloud(pixels, 250, 8, 26);
-	cloud(pixels, 330, 22, 16);
-	cloud(pixels, 90, 34, 10);
-	bird(pixels, 120, 16);
-	bird(pixels, 132, 21);
-	bird(pixels, 300, 30);
+	const flags: Flag[] = [];
 	meadow(pixels, random);
 	ridge(
 		pixels,
@@ -556,7 +641,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 		],
 		HORIZON,
 	);
-	castle(pixels, 150, HORIZON - 1);
+	castle(pixels, 150, HORIZON - 1, flags);
 	smallTower(pixels, 56, HORIZON - 1);
 	windmill(pixels, 372, HORIZON - 1);
 	props(pixels, random);
@@ -566,9 +651,5 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 	riverside(pixels, seeded(21), LANDSCAPE_HEIGHT - 3, pixels.height - 3);
 	dock(pixels, random, 213);
 	forest(pixels, random, HORIZON + 1);
-	const canvas = document.createElement("canvas");
-	canvas.width = pixels.width;
-	canvas.height = pixels.height;
-	canvas.getContext("2d")!.putImageData(pixels.data, 0, 0);
-	return canvas;
+	return new Landscape(paintCanvas(skyPixels), paintCanvas(pixels), flags);
 }
