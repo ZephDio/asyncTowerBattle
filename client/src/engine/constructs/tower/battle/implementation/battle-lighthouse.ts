@@ -56,7 +56,7 @@ export class BattleLighthouse extends Derive(BattleTower) {
 	private countHit() {
 		this.hits++;
 		if (this.hits % this.recruit.tower.enemiesPerBuff !== 0) return;
-		this.hooks.alliedArmyBuffHooks.addTowerBuff("projectile-damage", 1);
+		this.hooks.alliedArmyBuffHooks.addTowerBuff("projectile-damage", 1, this);
 	}
 
 	// Where the beams are drawn from: the crystal floating above the tower, on either board. Purely visual: the hit

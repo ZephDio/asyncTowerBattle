@@ -45,15 +45,15 @@ export class BattleBrewery extends Derive(CasterTotem, HTSynergy, BattleStartTri
 		);
 		for (const neighbor of neighbors) {
 			if (this.patternEffect.patternCondition(neighbor)) {
-				this.hooks.alliedArmyBuffHooks.addUnitBuff("movement-speed");
+				this.hooks.alliedArmyBuffHooks.addUnitBuff("movement-speed", 1, this);
 			}
 		}
 	}
 	produceBrew() {
 		const unitAmount = this.hooks.getAlliedUnits().length;
 		const production = Math.min(unitAmount * 0.5, 8);
-		this.hooks.alliedFoodHooks.addFood(production);
-		if (production >= 8) this.hooks.alliedArmyBuffHooks.addUnitBuff("movement-speed");
+		this.hooks.alliedFoodHooks.addFood(production, this);
+		if (production >= 8) this.hooks.alliedArmyBuffHooks.addUnitBuff("movement-speed", 1, this);
 		this.finishCast();
 	}
 

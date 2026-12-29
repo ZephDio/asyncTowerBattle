@@ -1,8 +1,10 @@
+import type { BuffSource } from "../army/battle/army-buff";
 import { secondsToFrame } from "../../shared/seconds";
 
 export type FoodHooks = {
 	getFood: () => number;
-	addFood: (amount: number) => void;
+	// `source` is the building that makes the food, for the popup that shows it (BattleArmy's hooks read it).
+	addFood: (amount: number, source?: BuffSource) => void;
 	consumeFood: (amount: number) => boolean;
 	hasHitFamine: () => boolean;
 	// Called once, the first time the army hits a famine.

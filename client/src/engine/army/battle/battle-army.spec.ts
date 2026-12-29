@@ -1,6 +1,14 @@
+// Loaded first: the engine modules run into the grid <-> render traits import cycle otherwise.
+import "../../match-maker/board-serializer";
 import { ArmyBuff } from "./army-buff";
 import { BattleArmy } from "./battle-army";
 import type { AnyBattleUnit } from "../../units/battle/battle-unit";
+import type { AnyBattleBarrack } from "../../constructs/barrack/battle/battle-barrack";
+import { Cell, GridPosition } from "../../../shared/position";
+import { GridShape } from "../../../shared/traits/engine/core/grid-element";
+import { BoardOrientation } from "../../../shared/traits/engine/core/board-orientation";
+import { BuffPopup } from "../../area-effect/implementation/buff-popup";
+import { SpawnParticle } from "../../area-effect/implementation/spawn-particle";
 
 const unit = () =>
 	({
@@ -198,5 +206,74 @@ describe("BattleArmy buff removal", () => {
 
 		expect(battleArmy.alliedArmyBuffHooks.getTowerBuff("projectile-damage")).toBe(1);
 		expect(calls).toEqual(["+3 projectile-damage", "-2 projectile-damage"]);
+	});
+});
+
+const building = () => ({ position: new GridPosition({ x: 10, y: 20 }) });
+
+describe("BattleArmy gain popups", () => {
+	const popups = (battleArmy: BattleArmy) => [...battleArmy.areaEffects.keys()].filter((e) => e instanceof BuffPopup);
+
+	it("shows what a building gives, and ignores no source and empty amounts", () => {
+		const battleArmy = army();
+		const source = building();
+
+		battleArmy.getHooks().alliedArmyBuffHooks.addUnitBuff("vitality", 2, source);
+		battleArmy.getHooks().alliedArmyBuffHooks.addUnitBuff("vitality", 1);
+		battleArmy.getHooks().alliedArmyBuffHooks.addUnitBuff("vitality", 0, building());
+
+		expect(popups(battleArmy)).toHaveLength(1);
+		expect((popups(battleArmy)[0] as BuffPopup).gains).toEqual([{ kind: "vitality", amount: 2 }]);
+	});
+
+	it("joins what a building gives while its popup shows, and starts a new one once it is gone", () => {
+		const battleArmy = army();
+		battleArmy.towers = [];
+		const source = building();
+		const hooks = battleArmy.getHooks();
+
+		hooks.alliedArmyBuffHooks.addUnitBuff("vitality", 2, source);
+		hooks.alliedArmyBuffHooks.addTowerBuff("cast-speed", 1, source);
+		hooks.showGain("castle-health", 3, source);
+
+		const [popup] = popups(battleArmy) as BuffPopup[];
+		expect(popups(battleArmy)).toHaveLength(1);
+		expect(popup?.gains.map((gain) => gain.kind)).toEqual(["vitality", "cast-speed", "castle-health"]);
+
+		battleArmy.removeAreaEffect(popup as BuffPopup);
+		hooks.alliedArmyBuffHooks.addUnitBuff("vitality", 1, source);
+		expect(popups(battleArmy)).toHaveLength(1);
+		expect(popups(battleArmy)[0]).not.toBe(popup);
+	});
+});
+
+describe("BattleArmy spawn spark", () => {
+	const barrackAt = (cell: Cell) =>
+		({ cell, orientation: BoardOrientation.Normal, gridShape: new GridShape() }) as unknown as AnyBattleBarrack;
+	const unitAt = (position: GridPosition) => ({ ...unit(), position }) as unknown as AnyBattleUnit;
+	const sparks = (battleArmy: BattleArmy) =>
+		[...battleArmy.areaEffects.keys()].filter((e) => e instanceof SpawnParticle);
+
+	it("goes from a barrack to where its unit spawns", () => {
+		const battleArmy = army();
+		const barrack = barrackAt(new Cell({ x: 2, y: 3 }));
+		battleArmy.barracks = [barrack];
+		const spawn = new GridPosition({ x: 40, y: 27 });
+
+		battleArmy.enqueueUnit(unitAt(spawn), barrack);
+
+		const [spark] = sparks(battleArmy) as SpawnParticle[];
+		expect(sparks(battleArmy)).toHaveLength(1);
+		expect(spark?.from).toEqual(barrack.gridShape.getCenterPosition(barrack.cell, barrack.orientation));
+		expect(spark?.to).toEqual(spawn);
+	});
+
+	it("is not sent for a unit that no barrack of the army produced", () => {
+		const battleArmy = army();
+		battleArmy.barracks = [barrackAt(new Cell({ x: 2, y: 3 }))];
+
+		battleArmy.enqueueUnit(unitAt(new GridPosition({ x: 1, y: 1 })), { some: "totem" });
+
+		expect(sparks(battleArmy)).toHaveLength(0);
 	});
 });

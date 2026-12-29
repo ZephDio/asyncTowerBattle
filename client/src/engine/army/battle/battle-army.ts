@@ -1,6 +1,8 @@
 import { AnyBattleProjectile } from "../../projectile/battle/battle-projectile";
 import { AnyBattleTower } from "../../constructs/tower/battle/battle-tower";
 import { SearchAreaForUnit, SearchAreaForConstruct, SearchTarget } from "../../battle/battlefield/battlefield";
+import { SpawnParticle } from "../../area-effect/implementation/spawn-particle";
+import { BuffPopup, PopupKind } from "../../area-effect/implementation/buff-popup";
 import { AreaEffect } from "../../area-effect/area-effect";
 import { GridHooks } from "../../grid/battle-grid";
 import { BattlePath } from "../../path/battle/battle-path";
@@ -11,7 +13,7 @@ import { GridPosition } from "../../../shared/position";
 import { AnyBattleTile } from "../../tile/battle/battle-tile";
 import { AnyBattleTotem } from "../../constructs/totem/battle/battle-totem";
 import { BattleFoodEconomy, FoodHooks } from "../../food/battle-food-economy";
-import { ArmyBuff, ArmyBuffHooks, Buff } from "./army-buff";
+import { ArmyBuff, ArmyBuffHooks, Buff, BuffSource } from "./army-buff";
 import { EconomyHooks } from "../../gold/army-gold-economy";
 import { ImplementsTrait, implementsTrait } from "@ddd-ts/traits";
 import { BattleStartTrigger } from "../../../shared/traits/engine/battle-start";
@@ -47,6 +49,8 @@ export type BattleArmyHooks = {
 	getAlliedCastle: () => AnyBattleCastle;
 	countAlliedWithTag: (tag: Tag) => number;
 	triggerFurry: () => void;
+	// Shows a popup over a building for what it gives the army (a buff, food, castle health).
+	showGain: (kind: PopupKind, amount: number, source: BuffSource) => void;
 	onEnemyCastleHit: (listener: () => void) => void;
 	onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => void;
 	onEnemyUnitDeath: (listener: (unit: AnyBattleUnit) => void) => void;
@@ -115,9 +119,10 @@ export class BattleArmy {
 
 	surchargeBuffHooks() {
 		const defaultUnitHook = this.alliedArmyBuffHooks.addUnitBuff;
-		this.alliedArmyBuffHooks.addUnitBuff = (buff, amount) => {
+		this.alliedArmyBuffHooks.addUnitBuff = (buff, amount, source) => {
 			this.addUnitBuffs(buff, amount);
 			defaultUnitHook(buff, amount);
+			this.showBuffPopup(buff, amount ?? 1, source);
 		};
 
 		const defaultRemoveUnitHook = this.alliedArmyBuffHooks.removeUnitBuff;
@@ -128,9 +133,10 @@ export class BattleArmy {
 		};
 
 		const defaultTowerHook = this.alliedArmyBuffHooks.addTowerBuff;
-		this.alliedArmyBuffHooks.addTowerBuff = (buff, amount) => {
+		this.alliedArmyBuffHooks.addTowerBuff = (buff, amount, source) => {
 			this.addTowerBuffs(buff, amount);
 			defaultTowerHook(buff, amount);
+			this.showBuffPopup(buff, amount ?? 1, source);
 		};
 
 		const defaultRemoveTowerHook = this.alliedArmyBuffHooks.removeTowerBuff;
@@ -145,6 +151,40 @@ export class BattleArmy {
 			for (const unit of this.units.keys()) giveProjectileDamage(unit, amount);
 			defaultUnitProjectileHook(amount);
 		};
+	}
+
+	// A spark from a barrack to where its unit spawns: visual only, whichever barrack produced the unit.
+	private sendSpawnSpark(unit: AnyBattleUnit, source: unknown) {
+		const barrack = this.barracks.find((candidate) => candidate === source);
+		if (!barrack) return;
+		const from = barrack.gridShape.getCenterPosition(barrack.cell, barrack.orientation);
+		this.addAreaEffect(new SpawnParticle(from, unit.position.clone(), this), barrack);
+	}
+
+	private alliedFoodHooks(): FoodHooks {
+		const hooks = this.foodEconomy.getHooks();
+		const addFood = hooks.addFood;
+		hooks.addFood = (amount, source) => {
+			addFood(amount);
+			this.showBuffPopup("food", amount, source);
+		};
+		return hooks;
+	}
+
+	private buffPopups = new WeakMap<BuffSource, BuffPopup>();
+
+	// Shows what a building gives over it. What it gives while its popup is still showing joins that popup.
+	private showBuffPopup(buff: PopupKind, amount: number, source?: BuffSource) {
+		if (!source || amount <= 0) return;
+		const open = this.buffPopups.get(source);
+		if (open && this.areaEffects.has(open)) {
+			open.add(buff, amount);
+			return;
+		}
+		const popup = new BuffPopup(source.position, this);
+		popup.add(buff, amount);
+		this.buffPopups.set(source, popup);
+		this.addAreaEffect(popup, source);
 	}
 
 	// The environment pieces (the trees) of this army's half of the board, set by the Battlefield.
@@ -236,6 +276,7 @@ export class BattleArmy {
 
 	// Units added through the hooks wait in the spawn queue, which makes them join with `addUnit` a few ticks apart.
 	enqueueUnit(entityRecruit: AnyBattleUnit, source: any) {
+		this.sendSpawnSpark(entityRecruit, source);
 		this.spawnQueue.enqueue(entityRecruit, source);
 	}
 
@@ -321,6 +362,7 @@ export class BattleArmy {
 			getAlliedUnits: () => [...this.units.keys()],
 			getEnemyUnits: () => this.getEnemyUnits(),
 			triggerFurry: () => this.furry.increaseFurry(),
+			showGain: (kind, amount, source) => this.showBuffPopup(kind, amount, source),
 			onEnemyCastleHit: this.onEnemyCastleHit.bind(this),
 			onUnitAdded: this.onUnitAdded.bind(this),
 			onEnemyUnitDeath: (listener) => this.onEnemyUnitDeath(listener),
@@ -328,7 +370,7 @@ export class BattleArmy {
 			notifyEnemyCastleHit: this.notifyEnemyCastleHit.bind(this),
 			alliedArmyBuffHooks: this.alliedArmyBuffHooks,
 			enemyArmyBuffHooks: this.enemyArmyBuffHooks,
-			alliedFoodHooks: this.foodEconomy.getHooks(),
+			alliedFoodHooks: this.alliedFoodHooks(),
 			enemyFoodHooks: this.enemyFoodHooks,
 			gridHooks: this.gridHooks,
 			alliedEconomyHooks: this.alliedGoldEconomyHooks,

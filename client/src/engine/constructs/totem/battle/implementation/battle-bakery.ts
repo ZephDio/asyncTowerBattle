@@ -46,7 +46,7 @@ export class BattleBakery extends Derive(CasterTotem, TStatsRenderable) {
 			this.finishCast();
 			return;
 		}
-		this.hooks.alliedArmyBuffHooks.addUnitBuff("vitality", this.vitalityBuffAmount);
+		this.hooks.alliedArmyBuffHooks.addUnitBuff("vitality", this.vitalityBuffAmount, this);
 		this.finishCast();
 	}
 
@@ -57,7 +57,7 @@ export class BattleBakery extends Derive(CasterTotem, TStatsRenderable) {
 	}
 
 	produceBreads() {
-		this.hooks.alliedFoodHooks.addFood(3);
+		this.hooks.alliedFoodHooks.addFood(3, this);
 	}
 
 	casts() {

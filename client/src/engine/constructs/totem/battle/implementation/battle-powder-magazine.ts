@@ -29,11 +29,15 @@ export class BattlePowderMagazine extends Derive(BattleTotem, BattleStartTrigger
 	}
 
 	onBattleStart() {
-		this.hooks.alliedArmyBuffHooks.addTowerBuff("projectile-damage", this.powderMagazine.blueprint.startDamageStacks);
+		this.hooks.alliedArmyBuffHooks.addTowerBuff(
+			"projectile-damage",
+			this.powderMagazine.blueprint.startDamageStacks,
+			this,
+		);
 	}
 
 	onTrigger() {
-		this.hooks.alliedArmyBuffHooks.addTowerBuff("cast-speed", this.powderMagazine.blueprint.lateCastSpeedStacks);
+		this.hooks.alliedArmyBuffHooks.addTowerBuff("cast-speed", this.powderMagazine.blueprint.lateCastSpeedStacks, this);
 	}
 
 	tick() {

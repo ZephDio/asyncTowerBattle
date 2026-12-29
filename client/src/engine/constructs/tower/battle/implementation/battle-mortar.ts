@@ -59,7 +59,7 @@ export class BattleMortar extends Derive(BattleTower, BattleStartTrigger) {
 	// Called when the shell goes off: the army gains a tower cast speed stack if it hit enough units.
 	private onExplode(hit: AnyBattleUnit[]) {
 		if (hit.length < this.recruit.tower.unitsForBuff) return;
-		this.hooks.alliedArmyBuffHooks.addTowerBuff("cast-speed", 1);
+		this.hooks.alliedArmyBuffHooks.addTowerBuff("cast-speed", 1, this);
 	}
 
 	private shoot(target: AnyBattleUnit) {

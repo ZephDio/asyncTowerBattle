@@ -16,15 +16,17 @@ const grid = { width: WIDTH, height: HEIGHT, cellToGrid: (cell: Cell) => new Gri
 // A battle board reduced to a map of cells, read through the same relative-neighbor lookup as BattleGrid.
 const setup = (elements: { cell: Cell; element: object }[]) => {
 	const castle = { stats: new Stats(20, 0, 0, 0, 0, 0, 0, () => {}) };
+	const gains: unknown[][] = [];
 	const board = new Map(elements.map(({ cell, element }) => [`${cell.x},${cell.y}`, element]));
 	const hooks = {
 		getAlliedCastle: () => castle,
+		showGain: (...gain: unknown[]) => gains.push(gain),
 		gridHooks: {
 			getRelativeNeighborsInArmy: (cell: Cell, relatives: Cell[]) =>
 				relatives.map((relative) => board.get(`${cell.x + relative.x},${cell.y + relative.y}`)),
 		},
 	} as unknown as BattleArmyHooks;
-	return { hooks, castle: castle.stats };
+	return { hooks, castle: castle.stats, gains };
 };
 
 const at = (x: number, y: number) => new Cell({ x, y });
@@ -59,6 +61,13 @@ describe("Mine", () => {
 		mine.toAllied(grid as never, hooks).onBattleStart();
 		expect(castle.maxHealth).toBe(23);
 		expect(castle.health).toBe(23);
+	});
+
+	it("shows the castle life it gives over itself", () => {
+		const { hooks, gains } = setup([{ cell: at(3, 3), element: new Rock(at(3, 3)) }]);
+		const battle = mine.toAllied(grid as never, hooks);
+		battle.onBattleStart();
+		expect(gains).toEqual([["castle-health", 3, battle]]);
 	});
 
 	it("gives 3 castle life with another Gold Mine on its star", () => {

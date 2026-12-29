@@ -7,6 +7,8 @@ import { Size } from "../../size";
 import { TImageVariant } from "./image-variant";
 import { TSpriteAnimation } from "./sprite-animation";
 import { TBoardOriented } from "../engine/core/board-orientation";
+import { CastGlowSource, castGlowRatio, drawCastGlow } from "./cast-glow";
+import type { SpriteFrame } from "../../sprite-sheet";
 
 export enum DrawPriority {
 	BackGroundScreen = 0,
@@ -81,22 +83,44 @@ export const TImageDrawable = (
 				this.drawUnflipped(context, position, scale);
 			}
 
+			private drawSprite(
+				context: CanvasRenderingContext2D,
+				size: Size,
+				position: { x: number; y: number },
+				image: HTMLImageElement,
+				theta?: number,
+				frame?: SpriteFrame,
+			) {
+				this.drawImage(context, size, position, image, theta, frame);
+				const ratio = castGlowRatio(this as CastGlowSource);
+				if (ratio === null) return;
+				const box = {
+					left: position.x - size.width / 2,
+					bottom: position.y + size.height / 2,
+					width: size.width,
+					height: size.height,
+				};
+				drawCastGlow(context, box, ratio, image, (sprite) =>
+					this.drawImage(context, size, position, sprite, theta, frame),
+				);
+			}
+
 			private drawUnflipped(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number): void {
 				const size = this.getCanvasSize(context, this.drawable.size.width, this.drawable.size.height, scale);
 				const canvasPosition = this.getCanvasPosition(context, position);
 				const sprite = implementsTrait(this, TSpriteAnimation) ? this.getSpriteFrame() : null;
 				if (sprite) {
-					this.drawImage(context, size, canvasPosition, sprite.image, this.getImageAngle(), sprite.frame);
+					this.drawSprite(context, size, canvasPosition, sprite.image, this.getImageAngle(), sprite.frame);
 					return;
 				}
 				const variant = implementsTrait(this, TImageVariant) ? this.getImageVariant() : null;
 				if (variant) {
-					this.drawImage(context, size, canvasPosition, variant.image, variant.theta);
+					this.drawSprite(context, size, canvasPosition, variant.image, variant.theta);
 					return;
 				}
 				const enemyImage =
 					implementsTrait(this, TBoardOriented) && this.mirrored ? this.drawable.enemyImage : undefined;
-				this.drawImage(context, size, canvasPosition, enemyImage ?? this.drawable.image, this.getImageAngle());
+				this.drawSprite(context, size, canvasPosition, enemyImage ?? this.drawable.image, this.getImageAngle());
 			}
 		}
 		return TImageDrawable;

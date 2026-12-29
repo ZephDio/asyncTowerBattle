@@ -33,6 +33,7 @@ export class BattleMine extends Derive(BattleTotem, BattleStartTrigger) {
 		);
 		if (!this.mine.patternEffect.patternCondition(star)) return;
 		this.hooks.getAlliedCastle().stats.addMaxHealth(this.mine.blueprint.castleLife);
+		this.hooks.showGain("castle-health", this.mine.blueprint.castleLife, this);
 	}
 
 	tick() {}
