@@ -3,6 +3,10 @@ import { useEffect, useRef } from "react";
 // The OAuth client of the game in Google Cloud. The server checks ID tokens against the same id (GOOGLE_CLIENT_ID).
 export const GOOGLE_CLIENT_ID: string | undefined = import.meta.env["VITE_GOOGLE_CLIENT_ID"] || undefined;
 
+// Dev only, with a server started with FAKE_GOOGLE_SIGN_IN=true: a plain button asks for an account id and gives the
+// credential `google:<id>` the server accepts, so the Google flow can be tried without Google.
+const FAKE_GOOGLE = import.meta.env["VITE_FAKE_GOOGLE_SIGN_IN"] === "true";
+
 // The few calls of Google Identity Services the button uses.
 type GoogleIdentityServices = {
 	initialize(config: { client_id: string; callback: (response: { credential: string }) => void }): void;
@@ -49,11 +53,13 @@ export function GoogleButton({
 	onError: (message: string) => void;
 }) {
 	const parent = useRef<HTMLDivElement>(null);
+	const fake = FAKE_GOOGLE;
 	// The latest callbacks, since Google keeps the one given to initialize.
 	const callbacks = useRef({ onCredential, onError });
 	callbacks.current = { onCredential, onError };
 
 	useEffect(() => {
+		if (fake) return;
 		let cancelled = false;
 		loadIdentityServices()
 			.then((google) => {
@@ -68,7 +74,22 @@ export function GoogleButton({
 		return () => {
 			cancelled = true;
 		};
-	}, [clientId, text]);
+	}, [clientId, text, fake]);
+
+	if (fake) {
+		return (
+			<button
+				type="button"
+				className="h-11 w-full cursor-pointer rounded-full bg-neutral-800 font-text text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-300"
+				onClick={() => {
+					const id = window.prompt("Fake Google account id");
+					if (id) onCredential(`google:${id}`);
+				}}
+			>
+				{text === "signin_with" ? "Sign in with fake Google" : "Sign up with fake Google"}
+			</button>
+		);
+	}
 
 	return <div ref={parent} className="flex h-11 justify-center" />;
 }
