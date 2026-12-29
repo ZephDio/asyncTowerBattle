@@ -571,21 +571,49 @@ const WATER_FRAMES = 11;
 const WATER_FRAMES_PER_SECOND = 7;
 
 // Experimental. The river's open water drawn each frame as a set of overlays: light glints and dark dither flowing
-// toward the viewer, only over pixels that are plain water in the finished scenery (not banks, lilies, the dock).
+// along the river's course, only over pixels that are plain water in the finished scenery (not banks, lilies, the
+// dock). Each water pixel is placed by its distance along the course and across it, from its nearest sample.
 function waterFrames(scenery: Pixels): HTMLCanvasElement[] {
 	const [bodyR, bodyG, bodyB] = hex(WATER.body);
 	const mix = (a: number, b: number) => (((a * 374761393 + b * 668265263) ^ (a << 7)) >>> 3) & 1;
+	const samples = riverSamples();
+	const along: number[] = [0];
+	for (let i = 1; i < samples.length; i++) {
+		along.push(along[i - 1]! + Math.hypot(samples[i]!.x - samples[i - 1]!.x, samples[i]!.y - samples[i - 1]!.y));
+	}
+	const cells: { x: number; y: number; u: number; v: number }[] = [];
+	const data = scenery.data.data;
+	for (let y = HORIZON; y < scenery.height; y++) {
+		for (let x = 0; x < scenery.width; x++) {
+			const at = (y * scenery.width + x) * 4;
+			if (data[at] !== bodyR || data[at + 1] !== bodyG || data[at + 2] !== bodyB) continue;
+			let nearest = 0;
+			let best = Number.POSITIVE_INFINITY;
+			samples.forEach((sample, i) => {
+				const distance = (sample.x - x) ** 2 + (sample.y - y) ** 2;
+				if (distance < best) {
+					best = distance;
+					nearest = i;
+				}
+			});
+			const before = samples[Math.max(0, nearest - 1)]!;
+			const after = samples[Math.min(samples.length - 1, nearest + 1)]!;
+			const length = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+			const tx = (after.x - before.x) / length;
+			const ty = (after.y - before.y) / length;
+			const sample = samples[nearest]!;
+			const dx = x - sample.x;
+			const dy = y - sample.y;
+			cells.push({ x, y, u: Math.round(along[nearest]! + dx * tx + dy * ty), v: Math.round(dx * -ty + dy * tx) });
+		}
+	}
 	return Array.from({ length: WATER_FRAMES }, (_, frame) => {
 		const overlay = new Pixels(scenery.width, scenery.height);
-		for (let y = HORIZON; y < scenery.height; y++) {
-			const key = wrap(y - frame, WATER_FRAMES);
-			for (let x = 0; x < scenery.width; x++) {
-				const at = (y * scenery.width + x) * 4;
-				const data = scenery.data.data;
-				if (data[at] !== bodyR || data[at + 1] !== bodyG || data[at + 2] !== bodyB) continue;
-				if ((x * 5 + key * 3 + mix(x, key)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.light);
-				else if ((x * 3 + key * 2 + 5 + mix(key, x)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.deep);
-			}
+		for (const { x, y, u, v } of cells) {
+			const key = wrap(u - frame, WATER_FRAMES);
+			const across = wrap(v, WATER_FRAMES);
+			if ((across * 5 + key * 3 + mix(across, key)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.light);
+			else if ((across * 3 + key * 2 + 5 + mix(key, across)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.deep);
 		}
 		return paintCanvas(overlay);
 	});
