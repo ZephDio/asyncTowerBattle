@@ -22,6 +22,20 @@ const freeCells = (army: Army, count: number) => {
 
 const forests = (army: Army) => army.environment.filter((element) => element instanceof Forest).length;
 
+describe("the side of the armies in battle", () => {
+	it("tells the opponent's army apart, to color its gain popups", () => {
+		const { alliedArmy, enemyArmy } = new Battlefield(
+			ArmyFactory.default(Faction.Elf),
+			LocalMatchMaker.board(1).army,
+			() => {},
+			() => 0.5,
+			{ clock: 0 },
+		);
+
+		expect([alliedArmy.side, enemyArmy.side]).toEqual(["allied", "enemy"]);
+	});
+});
+
 describe("the Forests an army owns in battle", () => {
 	it("counts the trees of its own half only", () => {
 		const allied = ArmyFactory.default(Faction.Elf);

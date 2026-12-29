@@ -276,7 +276,7 @@ describe("BattleArmy unit gain popups", () => {
 		]);
 	});
 
-	it("leaves the buffs and the popups of an enemy army to its own side color", () => {
+	it("colors the popups of an army by its side", () => {
 		const battleArmy = army();
 		battleArmy.side = "enemy";
 		battleArmy.getHooks().alliedArmyBuffHooks.addUnitBuff("vitality", 1, gainAt(new GridPosition({ x: 10, y: 20 })));

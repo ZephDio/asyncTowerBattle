@@ -28,7 +28,7 @@ export const gainAt = (position: GridPosition): BuffSource => {
 	const place = position.clone();
 	return {
 		position: place,
-		joinKey: `${Math.round(place.x / STANDARD_CELL_SIZE)},${Math.round(place.y / STANDARD_CELL_SIZE)}`,
+		joinKey: `${Math.floor(place.x / STANDARD_CELL_SIZE)},${Math.floor(place.y / STANDARD_CELL_SIZE)}`,
 	};
 };
 export type UnitBuff = "movement-speed" | "vitality";
