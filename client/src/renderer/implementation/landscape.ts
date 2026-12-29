@@ -556,7 +556,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 		],
 		HORIZON,
 	);
-	castle(pixels, 305, HORIZON - 1);
+	castle(pixels, 150, HORIZON - 1);
 	smallTower(pixels, 56, HORIZON - 1);
 	windmill(pixels, 372, HORIZON - 1);
 	props(pixels, random);
