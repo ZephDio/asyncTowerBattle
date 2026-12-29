@@ -86,8 +86,7 @@ export function LoginScreen({ onSession, onGuest }: { onSession: (session: Sessi
 			const failure = caught instanceof AuthError ? { status: caught.status, message: caught.message } : {};
 			const next = afterGoogleFailure(attempt, pseudo, failure);
 			if (next.kind === "register") {
-				setPending(false);
-				return signInWithGoogle(google, "register");
+				return await signInWithGoogle(google, "register");
 			}
 			if (next.kind === "ask-pseudo")
 				askPseudo("This Google account has no player yet: pick a pseudo to create one", google);
@@ -252,6 +251,18 @@ export function LoginScreen({ onSession, onGuest }: { onSession: (session: Sessi
 								className="h-11 rounded-full border border-white/10 font-text text-neutral-500"
 							>
 								Sign up with Google
+							</button>
+						)}
+						{credential && (
+							<button
+								type="button"
+								className="cursor-pointer font-text text-sm text-neutral-400 underline hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-amber-300"
+								onClick={() => {
+									setCredential(undefined);
+									setGoogleNote(undefined);
+								}}
+							>
+								Use another Google account
 							</button>
 						)}
 					</form>
