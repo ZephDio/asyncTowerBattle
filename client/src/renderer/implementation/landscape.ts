@@ -571,7 +571,7 @@ const FLAG_LENGTH = 4;
 // pixel that moves one pixel per frame, per two, per three or per four of them all come back to where they began.
 const WATER_PERIOD = 11;
 const WATER_FRAMES = WATER_PERIOD * 4;
-const WATER_FRAMES_PER_SECOND = 7;
+const WATER_FRAMES_PER_SECOND = 5.6;
 
 type WaterFrame = { canvas: HTMLCanvasElement; x: number; y: number };
 
