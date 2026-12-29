@@ -215,7 +215,7 @@ describe("TutorialRun", () => {
 
 		const army = ArmyFactory.default(Faction.Dwarf);
 		tutorial.update(army);
-		expect(tutorial.hint).toBe("click here when done");
+		expect(tutorial.hint).toBe("click or tap here when done");
 		const shownAt = performance.now() + 600;
 		expect(tutorial.canContinue(shownAt)).toBe(true);
 

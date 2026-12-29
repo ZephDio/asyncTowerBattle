@@ -33,7 +33,7 @@ A run does not start on the same path: `startPathTiles(runSeed)` (`engine/path/a
 
 ## Right-click in the shop
 
-Right-click on a path tile in the army grid. While holding a piece, right-click still rotates it instead.
+Right-click on a path tile in the army grid, or long-press it by touch. While holding a piece, right-click still rotates it instead.
 - **On a junction:** cycles through every pair of its neighbors. Some pairs break the path, which is intended: the direction belongs to the tile, not to the route.
 - **On a tile next to a junction that does not point at it:** that junction turns towards the clicked tile. It keeps the direction the path enters it by (or its first direction when the path does not reach it).
 - **On any other tile:** nothing happens.

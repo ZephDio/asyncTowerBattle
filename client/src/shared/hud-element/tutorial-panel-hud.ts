@@ -120,8 +120,8 @@ export class TutorialPanelHud extends Derive(TDrawable, TRenderable) {
 		const startWidth = (startHeight * 224) / 96;
 		context.font = `${TEXT_SIZE * u}px text`;
 		const lineMiddle = y + startHeight / 2 - (TEXT_SIZE * u) / 2;
-		context.fillText("Click", x, lineMiddle);
-		const startX = x + context.measureText("Click ").width;
+		context.fillText("Click or tap", x, lineMiddle);
+		const startX = x + context.measureText("Click or tap ").width;
 		this.drawPicture(context, start, startX, y, startWidth, startHeight);
 		context.fillText("when ready.", startX + startWidth + 0.5 * u, lineMiddle);
 		y += startHeight + 0.5 * u;
@@ -187,7 +187,7 @@ export class TutorialPanelHud extends Derive(TDrawable, TRenderable) {
 		y =
 			this.paragraph(
 				context,
-				"Hover a piece to see its stars ☆. Fill them with the right pieces ▣ to gain some effects.",
+				"Hover or tap a piece to see its stars ☆. Fill them with the right pieces ▣ to gain some effects.",
 				x,
 				y,
 				width,
@@ -200,7 +200,7 @@ export class TutorialPanelHud extends Derive(TDrawable, TRenderable) {
 		y =
 			this.paragraph(
 				context,
-				"Hover a tower to see its bows {grey-bow}. Put them on the path {red-bow} so it can reach the enemies.",
+				"Hover or tap a tower to see its bows {grey-bow}. Put them on the path {red-bow} so it can reach the enemies.",
 				x,
 				y,
 				width,

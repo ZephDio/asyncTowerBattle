@@ -16,7 +16,7 @@ export function GameCanvas({ onStart }: { onStart: (game: GameLink) => void }) {
 		// onStart is only read when the game starts.
 	}, []);
 	return (
-		<div ref={container} className="flex h-full w-full items-center justify-center">
+		<div ref={container} className="flex h-full w-full touch-none select-none items-center justify-center">
 			<canvas ref={canvas} />
 		</div>
 	);

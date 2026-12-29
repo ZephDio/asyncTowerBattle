@@ -10,6 +10,7 @@ import type { GameLink } from "../control/input-to-intent-translator";
 import { LoginScreen } from "./login-screen";
 import { playerSteps } from "./player-steps";
 import { MenuToggle, SideMenu } from "./side-menu";
+import { RotateHint } from "./rotate-hint";
 import { useFullscreen } from "./use-fullscreen";
 
 // "resuming" while the stored session is being checked, "choosing" while the login screen is up.
@@ -73,7 +74,7 @@ export function App() {
 	}, []);
 
 	return (
-		<div className="h-screen w-screen overflow-hidden bg-black">
+		<div className="h-dvh w-screen overflow-hidden bg-black">
 			{/* Mounted from the start and never unmounted: the login screen covers it. */}
 			<GameCanvas onStart={setGame} />
 			{!fullscreen && (
@@ -87,6 +88,7 @@ export function App() {
 				<LoginScreen onSession={onSession} onGuest={() => setAccount({ kind: "guest" })} />
 			)}
 			<FullscreenButton filled={fullscreen} />
+			<RotateHint />
 		</div>
 	);
 }

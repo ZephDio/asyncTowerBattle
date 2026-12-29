@@ -1,4 +1,5 @@
 ---
+
 name: game-testing
 description: Run, play and screenshot the game in a headless browser through the atb-game MCP server - start a seeded game, read the shop or battle state, place or buy pieces, fast-forward or step battles, and capture cropped screenshots. Use when asked to run, start, play, test or screenshot the game, to check a new or changed piece in a real shop or battle, to watch a fight's outcome, or to verify a visual change in the real app rather than in a sprite preview.
 ---
@@ -39,10 +40,12 @@ server's boards. Before such a test:
    Then poll `/health` until it answers (a few seconds).
 4. At the end of the test, stop the server you started, and only that one. Kill the process listening on the port,
    then confirm the port is free:
+
    ```
    pid=$(ss -ltnpH 'sport = :6868' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2); kill $pid
    ss -ltnH 'sport = :6868' | grep -q . && echo "STILL LISTENING" || echo "port 6868 free"
    ```
+
    Don't use `pkill -f "dist/main.js"`: the pattern also matches the shell running the pkill, which kills that shell
    and leaves the server running. The background task then reports exit code 144 (SIGTERM), which is expected.
 
@@ -69,6 +72,7 @@ server unavailable" warning.
     reuse it to reproduce a run.
   - `menu=True` stays on the main menu. Then `click_hud SelectElfButton` / `SelectDwarfButton` and
     `StartGameButton`.
+- Touch: `start(touch=True, width=844, height=390)` opens a phone or tablet page (touch screen, no mouse; try 932x430, 1024x768, 1180x820). Use `tap`, `tap_cell`, `tap_hud`, `touch_hold` (a long press: turns a path tile, reserves an offer) and `touch_drag` (like `drag`, the finger ends a little lower than the anchor, as a held piece is drawn above it). A piece swapped out by a drop is held and rests under the grid, left of the reserve tab: `state.holding` shows it, `touch_drag_rest` drags it to a cell and `tap_cell` places it there. Events are CDP `Input.dispatchTouchEvent`, so they reach the pointer events the real input layer reads; a real phone is still needed for the browser's own gestures, the keyboard and the address bar.
 - Reading:
   - `state` gives the phase as JSON. In the shop: gold, `pathComplete`, offers, army pieces, path tiles and
     inventory. In a battle or summary: tick, castles, units (`pos` in cells, hp, statuses), constructs and
