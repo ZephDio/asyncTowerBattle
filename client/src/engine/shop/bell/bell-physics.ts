@@ -16,11 +16,11 @@ const MAX_STEPS = 15;
 
 // Pendulum: pulled to rest by a gravity-like term, slowed by damping, in rad/s and 1/s.
 const BELL_FREQUENCY = 3.6;
-const BELL_DAMPING = 0.5;
+const BELL_DAMPING = 1.2;
 const MAX_ANGLE = 1.1;
 // The clapper hangs from the same pivot, shorter, so it swings faster and lags behind the bell.
 const CLAPPER_FREQUENCY = 5;
-const CLAPPER_DAMPING = 0.6;
+const CLAPPER_DAMPING = 1.5;
 // How far the clapper can leave the bell's axis before it hits the wall, and how much of its speed it keeps.
 export const CLAPPER_LIMIT = 0.35;
 const CLAPPER_BOUNCE = 0.4;
@@ -46,7 +46,7 @@ export const BELL_BOTTOM_HALF_WIDTH = 2.28;
 export const ROPE_LENGTH = 5;
 const ROPE_SEGMENTS = 6;
 const ROPE_GRAVITY = 40;
-const ROPE_DRAG = 0.985;
+const ROPE_DRAG = 0.97;
 const ROPE_PASSES = 8;
 // How near a point has to be to the rope to grab it: wide enough for a finger.
 export const GRAB_RADIUS = 2.2;
