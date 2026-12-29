@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-// A phone held upright fits a tiny 16:9 canvas: it asks to be turned sideways. A window of a computer, whose pointer is
+// A phone held upright fits a tiny 16:9 canvas: it asks to be turned sideways. It covers the game only (the buttons and
+// the login screen stay above it). A window of a computer, whose pointer is
 // fine, never sees it, whatever its shape.
 const UPRIGHT_TOUCH = "(orientation: portrait) and (pointer: coarse)";
 
@@ -14,7 +15,7 @@ export function RotateHint() {
 	}, []);
 	if (!upright) return null;
 	return (
-		<div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black p-8 text-center">
+		<div className="fixed inset-0 z-[15] flex flex-col items-center justify-center gap-4 bg-black p-8 text-center">
 			<p className="font-title text-2xl text-amber-100">Turn your phone sideways to play</p>
 		</div>
 	);
