@@ -24,10 +24,11 @@ const CLOUD: readonly [number, number][] = [
 ];
 const ICON_SIDE = 2.4;
 
-export type PopupKind = Buff | "food";
+export type PopupKind = Buff | "food" | "castle-health";
 
 const ICONS: Record<PopupKind, HTMLImageElement> = {
 	food: IconResources.food.image,
+	"castle-health": IconResources.heartContainer.image,
 	"movement-speed": IconResources.armyBuffMovespeed.image,
 	vitality: IconResources.armyBuffVitality.image,
 	"projectile-damage": IconResources.armyBuffAttack.image,

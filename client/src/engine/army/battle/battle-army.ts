@@ -48,6 +48,8 @@ export type BattleArmyHooks = {
 	getAlliedCastle: () => AnyBattleCastle;
 	countAlliedWithTag: (tag: Tag) => number;
 	triggerFurry: () => void;
+	// Shows a popup over a building for what it gives the army (a buff, food, castle health).
+	showGain: (kind: PopupKind, amount: number, source: BuffSource) => void;
 	onEnemyCastleHit: (listener: () => void) => void;
 	onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => void;
 	onEnemyUnitDeath: (listener: (unit: AnyBattleUnit) => void) => void;
@@ -350,6 +352,7 @@ export class BattleArmy {
 			getAlliedUnits: () => [...this.units.keys()],
 			getEnemyUnits: () => this.getEnemyUnits(),
 			triggerFurry: () => this.furry.increaseFurry(),
+			showGain: (kind, amount, source) => this.showBuffPopup(kind, amount, source),
 			onEnemyCastleHit: this.onEnemyCastleHit.bind(this),
 			onUnitAdded: this.onUnitAdded.bind(this),
 			onEnemyUnitDeath: (listener) => this.onEnemyUnitDeath(listener),
