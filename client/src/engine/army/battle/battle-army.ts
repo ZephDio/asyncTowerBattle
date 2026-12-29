@@ -112,6 +112,8 @@ export class BattleArmy {
 		public log: ArmyBattleLog = new ArmyBattleLog(),
 		// Subscribes to the deaths of the other army's units (its `onUnitDeath`), set by the Battlefield.
 		public onEnemyUnitDeath: (listener: (unit: AnyBattleUnit) => void) => void = () => {},
+		// Colors its gain popups.
+		public side: "allied" | "enemy" = "allied",
 	) {
 		this.surchargeBuffHooks();
 		this.furry = new Furry(0, 0, this.getTimer);
@@ -172,18 +174,20 @@ export class BattleArmy {
 	}
 
 	private buffPopups = new WeakMap<BuffSource, BuffPopup>();
+	private placedPopups = new Map<string, BuffPopup>();
 
-	// Shows what a building gives over it. What it gives while its popup is still showing joins that popup.
+	// Shows what a building or a unit gives over its place. What is given while the popup is still showing joins it.
 	private showBuffPopup(buff: PopupKind, amount: number, source?: BuffSource) {
 		if (!source || amount <= 0) return;
-		const open = this.buffPopups.get(source);
+		const open = source.joinKey === undefined ? this.buffPopups.get(source) : this.placedPopups.get(source.joinKey);
 		if (open && this.areaEffects.has(open)) {
 			open.add(buff, amount);
 			return;
 		}
-		const popup = new BuffPopup(source.position, this);
+		const popup = new BuffPopup(source.position, this, this.side);
 		popup.add(buff, amount);
-		this.buffPopups.set(source, popup);
+		if (source.joinKey === undefined) this.buffPopups.set(source, popup);
+		else this.placedPopups.set(source.joinKey, popup);
 		this.addAreaEffect(popup, source);
 	}
 

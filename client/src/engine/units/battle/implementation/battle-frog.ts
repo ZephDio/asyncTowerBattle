@@ -1,6 +1,7 @@
 import { Derive } from "@ddd-ts/traits";
 import { GridPosition } from "../../../../shared/position";
 import { BattleArmyHooks } from "../../../army/battle/battle-army";
+import { gainAt } from "../../../army/battle/army-buff";
 import { BattlePath } from "../../../path/battle/battle-path";
 import { Frog } from "../../recruit/implementation/frog";
 import { PathFinder } from "../../../battle/path-finder";
@@ -57,7 +58,7 @@ export class BattleFrog extends Derive(TBattleUnit) {
 
 	private croak() {
 		const { vitalityStacks, poisonSeconds } = this.recruit.blueprint;
-		this.hooks.alliedArmyBuffHooks.addUnitBuff("vitality", vitalityStacks);
+		this.hooks.alliedArmyBuffHooks.addUnitBuff("vitality", vitalityStacks, gainAt(this.position));
 		const enemies = this.hooks.getEnemyUnits().filter((enemy) => enemy.isAlive());
 		const victim = enemies[Math.floor(this.hooks.random() * enemies.length)];
 		victim?.addCondition(Poisoned.by(this.hooks, "add", secondsToFrame(poisonSeconds)));
