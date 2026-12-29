@@ -24,6 +24,8 @@ import { Science } from "../shared/traits/engine/science";
 import { Unit } from "../engine/units/recruit/unit";
 import { BattleArmy } from "../engine/army/battle/battle-army";
 import { ArmyGrid } from "../engine/grid/grid";
+import { TOUCH_LIFT } from "../control/mouse-event-handler";
+import { HELD_REST_POSITION } from "../engine/shop/holder/rest-spot";
 
 type AnyGrid = ImplementsTrait<typeof TGrid>;
 type AnyGridElement = ImplementsTrait<typeof GridElement>;
@@ -82,6 +84,16 @@ export class DebugBridge {
 			x: round(origin.x + (position.x * width) / 100, 1),
 			y: round(origin.y + ((100 - position.y * proportion) * height) / 100, 1),
 		};
+	}
+
+	// Where a piece in hand rests when no finger holds it (page pixels).
+	restPoint() {
+		return this.screenToPage(HELD_REST_POSITION);
+	}
+
+	// How far above the finger a dragged piece is drawn and lands (page pixels).
+	touchLift() {
+		return round(this.renderer.pageSize().height * TOUCH_LIFT, 1);
 	}
 
 	// The reserve is only there while hovered: asking for a point on it opens it until the next release.

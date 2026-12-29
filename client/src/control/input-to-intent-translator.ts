@@ -59,6 +59,10 @@ export class InputToIntent {
 	private swallowingGesture = false;
 
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType) {
+		if (eventType === "cancel") {
+			this.gameWrap.game?.shop?.holderControl.hold?.onRelease();
+			return;
+		}
 		// The open tutorial covers the game: any click on the canvas closes it and does nothing else.
 		if (this.gameWrap.tutorial || this.swallowingGesture) {
 			if (eventType === "down" || eventType === "right-click") {
@@ -89,6 +93,18 @@ export class InputToIntent {
 			this.mainMenuTranslator.handle(screenPosition, eventType, phase);
 		}
 	}
+	isHolding() {
+		return !!this.gameWrap.game?.shop?.holderControl.hold;
+	}
+
+	// For a finger: the piece in hand rests at `rest` when no finger holds it, and its descriptor is shown.
+	holdForTouch(rest: ScreenPosition | null) {
+		const shop = this.gameWrap.game?.shop;
+		if (!shop?.holderControl.hold) return;
+		if (rest) shop.holderControl.rest(rest);
+		this.shopTranslator.describeHeld(shop);
+	}
+
 	// Keeps the descriptor under the mouse on screen, in the shop. Returns whether it is locked now.
 	lockDescription() {
 		const { game } = this.gameWrap;

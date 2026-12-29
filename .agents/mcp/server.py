@@ -80,6 +80,7 @@ class Session:
         self.page = None
         self.vite = None
         self.console: list[str] = []
+        self.cdp = None
 
     async def ensure_browser(self):
         if self.browser:
@@ -95,12 +96,22 @@ class Session:
         self.playwright = await async_playwright().start()
         self.browser = await self.playwright.chromium.launch()
 
-    async def open(self, query: str, seed: int | None, width: int, height: int, tokens: dict | None = None):
+    async def open(
+        self, query: str, seed: int | None, width: int, height: int, tokens: dict | None = None, touch: bool = False
+    ):
         await self.ensure_browser()
         await wait_for_server()
         if self.page:
-            await self.page.close()
-        page = await self.browser.new_page(viewport={"width": width, "height": height})
+            await self.page.context.close()
+        # A touch device: a touch screen with no mouse, a coarse pointer and no hover, like a phone or a tablet.
+        context = await self.browser.new_context(
+            viewport={"width": width, "height": height},
+            has_touch=touch,
+            is_mobile=touch,
+            device_scale_factor=2 if touch else 1,
+        )
+        page = await context.new_page()
+        self.cdp = await context.new_cdp_session(page) if touch else None
         await page.add_init_script(SESSION_SCRIPT % json.dumps(tokens))
         if seed is not None:
             await page.add_init_script(SEED_SCRIPT % seed)
@@ -215,8 +226,10 @@ async def start(
     player: str | None = None,
     width: int = 1600,
     height: int = 900,
+    touch: bool = False,
 ) -> str:
-    """(Re)load the game page and start a new game.
+    """(Re)load the game page and start a new game. touch: open it as a phone or tablet would, with a touch screen and
+    no mouse (use `tap`, `tap_cell`, `touch_drag`, `touch_hold`, not the mouse tools), e.g. 844x390.
 
     faction: "Elf" or "Dwarf". dev: open with `?dev` (lots of gold, flat rarity odds). seed: seed Math.random so the
     shop offers and environment are reproducible (battles are already deterministic). menu: stay on the main menu.
@@ -229,7 +242,7 @@ async def start(
     seed = seed if seed is not None else random.randrange(2**31)
     account = player_session(player) if player else None
     tokens = {key: account[key] for key in ("accessToken", "refreshToken")} if account else None
-    await session.open("debug" + ("&dev" if dev else ""), seed, width, height, tokens)
+    await session.open("debug" + ("&dev" if dev else ""), seed, width, height, tokens, touch)
     result = await session.call("state") if menu else await session.call("startGame", faction)
     saves_boards = account is not None and not dev
     return dump({"seed": seed, "player": account and account["player"], "savesBoards": saves_boards, **result})
@@ -406,6 +419,92 @@ async def drag(id: str, from_grid: str, to_grid: str, x: int, y: int) -> str:
     await mouse.move(end_point["x"], end_point["y"], steps=12)
     await mouse.up()
     await session.page.wait_for_timeout(50)
+    return dump(await session.call("state"))
+
+
+# --- Touch input (a page opened with start(touch=True)) ----------------------------------------------------------------
+
+
+async def touch_send(kind: str, x: float | None = None, y: float | None = None):
+    if not session.cdp:
+        raise RuntimeError("Not a touch page: call start with touch=True")
+    points = [] if x is None else [{"x": x, "y": y, "id": 1}]
+    await session.cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+
+
+async def touch_path(points: list[dict], hold_ms: int = 0):
+    """One finger down at the first point, moving through the others, held for hold_ms at the last, then up."""
+    first = points[0]
+    await touch_send("touchStart", first["x"], first["y"])
+    for point in points[1:]:
+        await touch_send("touchMove", point["x"], point["y"])
+        await session.page.wait_for_timeout(16)
+    if hold_ms:
+        await session.page.wait_for_timeout(hold_ms)
+    await touch_send("touchEnd")
+    await session.page.wait_for_timeout(60)
+
+
+def line(a: dict, b: dict, steps: int = 12):
+    return [
+        {"x": a["x"] + (b["x"] - a["x"]) * i / steps, "y": a["y"] + (b["y"] - a["y"]) * i / steps}
+        for i in range(steps + 1)
+    ]
+
+
+@mcp.tool()
+async def tap(x: float, y: float) -> str:
+    """Tap at page pixel x, y with a finger (a touch page)."""
+    await touch_path([{"x": x, "y": y}])
+    return "ok"
+
+
+@mcp.tool()
+async def tap_cell(grid: str, x: int, y: int) -> str:
+    """Tap the centre of cell (x, y) of a grid. A tap on a piece shows its description; with a piece in hand
+    (resting under the grid) it places it there."""
+    point = await page_point(grid, x, y)
+    await touch_path([point])
+    return dump(point)
+
+
+@mcp.tool()
+async def tap_hud(name: str) -> str:
+    """Tap a HUD element by class name, as `click_hud` does with the mouse."""
+    elements = await session.call("hudElements")
+    match = next((e for e in elements if e["name"].lower() == name.lower()), None)
+    if not match:
+        raise ValueError(f"No HUD element {name} now, choose from {[e['name'] for e in elements]}")
+    await touch_path([{"x": match["x"], "y": match["y"]}])
+    return dump(await session.call("state"))
+
+
+@mcp.tool()
+async def touch_hold(grid: str, x: int, y: int, ms: int = 700) -> str:
+    """Keep a finger still on cell (x, y) for ms: a long press, which on a path tile turns it and on an offer reserves it."""
+    point = await page_point(grid, x, y)
+    await touch_path([point], hold_ms=ms)
+    return dump(await session.call("state"))
+
+
+@mcp.tool()
+async def touch_drag(id: str, from_grid: str, to_grid: str, x: int, y: int) -> str:
+    """Drag a piece with one finger so that its anchor lands on (x, y) of `to_grid`, as `drag` does with the mouse. A
+    piece dragged by a finger is drawn a little above it and lands there, so the finger ends lower by that lift."""
+    start_point = await session.call("pressPoint", from_grid, id)
+    end_point = await session.call("dropPoint", to_grid, id, {"x": x, "y": y, "type": "cell"})
+    lift = await session.call("touchLift")
+    await touch_path(line(start_point, {"x": end_point["x"], "y": end_point["y"] + lift}))
+    return dump(await session.call("state"))
+
+
+@mcp.tool()
+async def touch_drag_rest(to_grid: str, x: int, y: int) -> str:
+    """Drag the piece resting under the grid (in hand with no finger on it) onto cell (x, y) of `to_grid`."""
+    start_point = await session.call("restPoint")
+    end_point = await page_point(to_grid, x, y)
+    lift = await session.call("touchLift")
+    await touch_path(line(start_point, {"x": end_point["x"], "y": end_point["y"] + lift}))
     return dump(await session.call("state"))
 
 

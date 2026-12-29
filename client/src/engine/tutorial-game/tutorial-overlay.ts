@@ -74,7 +74,13 @@ export const tutorialOverlay = (run: TutorialRun, view: GameView): RenderableSta
 	const step = run.step;
 	const interrupt = run.interrupt;
 	const hud: RenderableState["renderables"] = [
-		new TutorialMessageHud(run.message, interrupt ? "click to continue" : run.hint, run.deniedAt, !!shop, step?.narrow),
+		new TutorialMessageHud(
+			run.message,
+			interrupt ? "click or tap to continue" : run.hint,
+			run.deniedAt,
+			!!shop,
+			step?.narrow,
+		),
 	];
 	if (!interrupt && step?.until.type === "next" && !step.pointer && !step.highlight && !step.allow)
 		hud.push(new TutorialDimHud());

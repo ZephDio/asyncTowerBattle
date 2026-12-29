@@ -94,7 +94,7 @@ export class TutorialRun {
 		const step = this.step;
 		if (!step || step.until.type !== "next") return null;
 		if (step.requirePath && !this.pathOk) return "join the door to the castle";
-		return step.clickBox ? "click here when done" : "click to continue";
+		return step.clickBox ? "click or tap here when done" : "click or tap to continue";
 	}
 
 	get isComplete() {

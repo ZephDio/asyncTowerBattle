@@ -63,6 +63,15 @@ export class ShopInputToIntentTranslator {
 		}
 	}
 
+	// By touch there is no hover: what is in hand shows its descriptor.
+	describeHeld(shop: ShopPhase) {
+		const held = shop.holderControl.hold?.holded;
+		if (!held || !implementsTrait(held, TDescriptor)) return;
+		shop.setDescriptionHud(
+			held instanceof Buyable ? new DescriptionHud(held, undefined, SHOP_OFFER_SCROLL_RIGHT) : new DescriptionHud(held),
+		);
+	}
+
 	// Where a held piece lands, as the shop's guard allows it: every cell of its footprint must be a cell the step allows (the
 	// footprint follows the piece, not just the cell under the mouse), or the reserve.
 	isDropPermitted(shop: ShopPhase, grid: ImplementsTrait<typeof TGrid>, screenPosition: ScreenPosition) {

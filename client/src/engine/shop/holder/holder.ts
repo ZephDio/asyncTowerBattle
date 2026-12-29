@@ -90,6 +90,11 @@ export class Holder {
 		}
 	}
 
+	// The piece in hand rests at `position`: no pointer is on screen to hold it under.
+	rest(position: ScreenPosition) {
+		if (this._hold) this._hold.position = position;
+	}
+
 	moveHold(position: ScreenPosition) {
 		if (this.hold) {
 			this.hold.position = position;
