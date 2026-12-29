@@ -18,7 +18,7 @@ Usage: pnpm deploy:prod [--yes] [--dry-run] [--skip-checks] [--any-branch] [--re
 Configuration (environment, or the untracked .deploy.env at the repository root):
   DEPLOY_SSH   ssh target, host alias or user@host (default zeph@elieslou.com)
   DEPLOY_DIR   directory on the server, relative to its home or absolute (default /srv/asynctowerbattle)
-  DEPLOY_URL   where the game is served (default https://elieslou.com)
+  DEPLOY_URL   where the game is served (default https://tower.elieslou.com)
 USAGE
 }
 
@@ -75,7 +75,7 @@ fi
 
 ssh_target="${DEPLOY_SSH:-zeph@elieslou.com}"
 deploy_dir="${DEPLOY_DIR:-/srv/asynctowerbattle}"
-deploy_url="${DEPLOY_URL:-https://elieslou.com}"
+deploy_url="${DEPLOY_URL:-https://tower.elieslou.com}"
 deploy_url="${deploy_url%/}"
 project="async-tower-battle"
 
