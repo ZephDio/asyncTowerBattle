@@ -23,6 +23,8 @@ const CLOUD: readonly [number, number][] = [
 	[0, -1.8],
 ];
 const ICON_SIDE = 2.4;
+// The text of the gains of each army: a light pastel green for the player's, an alert orange for the opponent's.
+const TEXT_COLOR = { allied: "#b9f2b1", enemy: "#ffa94d" };
 
 export type PopupKind = Buff | "food" | "castle-health";
 
@@ -39,7 +41,7 @@ export type BuffGain = { kind: PopupKind; amount: number };
 
 const formatAmount = (amount: number) => `+${Number.isInteger(amount) ? amount : Number(amount.toFixed(1))}`;
 
-// What a building just gave the army (a buff or food): "+X" and its icon rising over it, fading out. What it gives at the same
+// What a building or a unit just gave the army (a buff or food): "+X" and its icon rising over it, fading out. What it gives at the same
 // moment join one popup, which spreads them as a cloud. Only a visual: it changes no stat and is not saved.
 export class BuffPopup extends Derive(TDrawable, TRenderable) {
 	type = "buff-popup" as const;
@@ -50,6 +52,7 @@ export class BuffPopup extends Derive(TDrawable, TRenderable) {
 	constructor(
 		public position: GridPosition,
 		public hooks: { removeAreaEffect: (effect: BuffPopup) => void },
+		public side: "allied" | "enemy" = "allied",
 	) {
 		super({});
 	}
@@ -92,7 +95,7 @@ export class BuffPopup extends Derive(TDrawable, TRenderable) {
 			const fontSize = iconSize.height * 0.68;
 			const textWidth = text.length * fontSize * 0.55;
 			const left = center.x - (textWidth + iconSize.width) / 2;
-			drawOutlinedText(context, text, left, center.y, fontSize, undefined, "left");
+			drawOutlinedText(context, text, left, center.y, fontSize, TEXT_COLOR[this.side], "left");
 			this.drawImage(context, iconSize, { x: left + textWidth + iconSize.width / 2, y: center.y }, ICONS[gain.kind]);
 		});
 		context.globalAlpha = 1;

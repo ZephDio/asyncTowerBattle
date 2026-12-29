@@ -79,6 +79,17 @@ describe("Frog", () => {
 		expect(victim.stats.conditions.has("poisoned")).toBe(false);
 	});
 
+	it("shows its vitality stack where it died", () => {
+		const { frog, hooks } = setup([]);
+		const sources: unknown[] = [];
+		hooks.alliedArmyBuffHooks.addUnitBuff = (_buff, _amount, source) => void sources.push(source?.position);
+		frog.position.x = 30;
+		frog.stats.takeDamage(100);
+		frog.position.x = 90;
+
+		expect(sources).toEqual([new GridPosition({ x: 30, y: 0 })]);
+	});
+
 	it("still gives its vitality stack when no enemy is left to poison", () => {
 		const { frog, buffs } = setup([new Enemy(false)]);
 		frog.stats.takeDamage(100);

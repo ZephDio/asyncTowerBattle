@@ -1,4 +1,5 @@
 import type { GridPosition } from "../../../shared/position";
+import { STANDARD_CELL_SIZE } from "../../grid/grid-scale";
 
 export type ArmyBuffHooks = {
 	addUnitBuff: ArmyBuff["addUnitBuff"];
@@ -18,8 +19,18 @@ export type ArmyBuffHooks = {
 };
 export type Buff = UnitBuff | TowerBuff;
 
-// A building that gives the army something: the popup rises from its position.
-export type BuffSource = { position: GridPosition };
+// What gives the army something: the popup rises from its position. A building passes itself. A unit moves and may
+// leave the battle, so it passes `gainAt`: a copy of the place, which is where the popup stays.
+// Gains of the same cell (a `joinKey`) join the same popup while it shows.
+export type BuffSource = { position: GridPosition; joinKey?: string };
+
+export const gainAt = (position: GridPosition): BuffSource => {
+	const place = position.clone();
+	return {
+		position: place,
+		joinKey: `${Math.floor(place.x / STANDARD_CELL_SIZE)},${Math.floor(place.y / STANDARD_CELL_SIZE)}`,
+	};
+};
 export type UnitBuff = "movement-speed" | "vitality";
 export type TowerBuff = "projectile-damage" | "cast-speed";
 

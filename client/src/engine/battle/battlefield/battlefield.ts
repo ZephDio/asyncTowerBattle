@@ -109,6 +109,7 @@ export class Battlefield {
 			(): AnyBattleUnit[] => [...alliedBattleArmy.units.keys()],
 			this.log.enemy,
 			(listener) => alliedBattleArmy.onUnitDeath(listener),
+			"enemy",
 		);
 		alliedArmy.refreshPathConnections();
 		enemyArmy.refreshPathConnections();

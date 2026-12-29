@@ -1,6 +1,6 @@
 // Loaded first: the engine modules run into the grid <-> render traits import cycle otherwise.
 import "../../match-maker/board-serializer";
-import { ArmyBuff } from "./army-buff";
+import { ArmyBuff, gainAt } from "./army-buff";
 import { BattleArmy } from "./battle-army";
 import type { AnyBattleUnit } from "../../units/battle/battle-unit";
 import type { AnyBattleBarrack } from "../../constructs/barrack/battle/battle-barrack";
@@ -244,6 +244,43 @@ describe("BattleArmy gain popups", () => {
 		hooks.alliedArmyBuffHooks.addUnitBuff("vitality", 1, source);
 		expect(popups(battleArmy)).toHaveLength(1);
 		expect(popups(battleArmy)[0]).not.toBe(popup);
+	});
+});
+
+describe("BattleArmy unit gain popups", () => {
+	const popups = (battleArmy: BattleArmy) => [...battleArmy.areaEffects.keys()].filter((e) => e instanceof BuffPopup);
+
+	it("shows a unit's gain where it was, even once the unit moved on", () => {
+		const battleArmy = army();
+		const walker = new GridPosition({ x: 10, y: 20 });
+
+		battleArmy.getHooks().alliedArmyBuffHooks.addUnitBuff("vitality", 1, gainAt(walker));
+		walker.x = 80;
+
+		const [popup] = popups(battleArmy) as BuffPopup[];
+		expect(popup?.position.x).toBe(10);
+	});
+
+	it("joins the gains of the same cell and keeps the other cells apart", () => {
+		const battleArmy = army();
+		const hooks = battleArmy.getHooks().alliedArmyBuffHooks;
+
+		hooks.addUnitBuff("vitality", 1, gainAt(new GridPosition({ x: 10, y: 20 })));
+		hooks.addUnitBuff("vitality", 1, gainAt(new GridPosition({ x: 10.5, y: 20 })));
+		hooks.addUnitBuff("vitality", 1, gainAt(new GridPosition({ x: 60, y: 20 })));
+
+		const shown = popups(battleArmy) as BuffPopup[];
+		expect(shown.map((popup) => popup.gains)).toEqual([
+			[{ kind: "vitality", amount: 2 }],
+			[{ kind: "vitality", amount: 1 }],
+		]);
+	});
+
+	it("colors the popups of an army by its side", () => {
+		const battleArmy = army();
+		battleArmy.side = "enemy";
+		battleArmy.getHooks().alliedArmyBuffHooks.addUnitBuff("vitality", 1, gainAt(new GridPosition({ x: 10, y: 20 })));
+		expect((popups(battleArmy)[0] as BuffPopup).side).toBe("enemy");
 	});
 });
 
