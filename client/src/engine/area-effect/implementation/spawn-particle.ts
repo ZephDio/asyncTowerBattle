@@ -55,7 +55,7 @@ export class SpawnParticle extends Derive(TDrawable, TRenderable) {
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number): void {
 		const head = this.getCanvasPosition(context, position);
-		const pixel = Math.max(2, Math.round(((context.canvas.width / 100) * 0.6 * scale) / 2) * 2);
+		const pixel = Math.max(2, Math.round(((context.canvas.width / 100) * 0.36 * scale) / 2) * 2);
 		const arrived = this.clock > SPARK_TRAVEL_TICKS;
 		const smoothing = context.imageSmoothingEnabled;
 		context.imageSmoothingEnabled = false;
