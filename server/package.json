@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "build": "nest build",
-    "start": "prisma generate && prisma migrate deploy && nest start --watch",
+    "start": "prisma generate && { prisma migrate deploy || { echo \"Cannot migrate the database: if Postgres is not running, run pnpm start:infra from the repository root\" >&2; exit 1; }; } && nest start --watch",
     "start:prod": "node dist/main.js",
     "typecheck": "tsc --noEmit",
     "format": "biome format src --write",

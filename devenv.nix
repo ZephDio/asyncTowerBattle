@@ -15,7 +15,7 @@
   # Biome from nixpkgs: the npm package ships a generic-linux binary that NixOS can't run
   # Prisma from nixpkgs too: it has no prebuilt engines for NixOS. Keep the server's prisma packages at its version.
   # Docker with its rootless daemon, run by the docker process below, and Compose for the server's Postgres.
-  packages = [ pkgs.biome pkgs.prisma-engines pkgs.docker pkgs.docker-compose ];
+  packages = [ pkgs.biome pkgs.prisma-engines pkgs.openssl pkgs.docker pkgs.docker-compose ];
 
   env = {
     PRISMA_SCHEMA_ENGINE_BINARY = "${pkgs.prisma-engines}/bin/schema-engine";
