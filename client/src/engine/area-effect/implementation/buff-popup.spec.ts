@@ -17,7 +17,7 @@ describe("BuffPopup", () => {
 		]);
 	});
 
-	it("removes itself after 12 ticks", () => {
+	it("removes itself after 16 ticks", () => {
 		const removed: unknown[] = [];
 		const popup = new BuffPopup(new GridPosition({ x: 0, y: 0 }), {
 			removeAreaEffect: (effect) => removed.push(effect),
@@ -27,7 +27,7 @@ describe("BuffPopup", () => {
 		expect(removed).toEqual([]);
 		popup.tick();
 
-		expect(BUFF_POPUP_TICKS).toBe(12);
+		expect(BUFF_POPUP_TICKS).toBe(16);
 		expect(removed).toEqual([popup]);
 	});
 });

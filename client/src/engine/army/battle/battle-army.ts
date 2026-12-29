@@ -2,7 +2,6 @@ import { AnyBattleProjectile } from "../../projectile/battle/battle-projectile";
 import { AnyBattleTower } from "../../constructs/tower/battle/battle-tower";
 import { SearchAreaForUnit, SearchAreaForConstruct, SearchTarget } from "../../battle/battlefield/battlefield";
 import { BuffPopup } from "../../area-effect/implementation/buff-popup";
-import { topCenterHud } from "../../../shared/traits/render/huds/caster-hud-placement";
 import { AreaEffect } from "../../area-effect/area-effect";
 import { GridHooks } from "../../grid/battle-grid";
 import { BattlePath } from "../../path/battle/battle-path";
@@ -161,9 +160,7 @@ export class BattleArmy {
 			open.add(buff, amount);
 			return;
 		}
-		const rise =
-			source.gridShape && source.orientation !== undefined ? topCenterHud(source.gridShape, source.orientation) : null;
-		const popup = new BuffPopup(source.position.add(new GridPosition({ x: 0, y: (rise?.y ?? 2.5) + 1.5 })), this);
+		const popup = new BuffPopup(source.position, this);
 		popup.add(buff, amount);
 		this.buffPopups.set(source, popup);
 		this.addAreaEffect(popup, source);
