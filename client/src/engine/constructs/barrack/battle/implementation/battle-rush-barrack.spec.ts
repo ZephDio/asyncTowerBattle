@@ -8,7 +8,6 @@ import { RushBarrack } from "../../recruit/implementation/rush-barrack";
 import { BasicBarrack } from "../../recruit/implementation/basic-barrack";
 import type { BattleArmyHooks } from "../../../../army/battle/battle-army";
 import type { AnyBattleUnit } from "../../../../units/battle/battle-unit";
-import { SpawnParticle } from "../../../../area-effect/implementation/spawn-particle";
 import type { AnyBarrack } from "../../recruit/barrack";
 
 // An army with just what a barrack and its units read: the path, the castle, the food and the spawned units, which
@@ -16,7 +15,6 @@ import type { AnyBarrack } from "../../recruit/barrack";
 const setup = (options: { food?: number; barrack?: AnyBarrack } = {}) => {
 	const food = new BattleFoodEconomy(options.food ?? 1000, () => ({ clock: 0 }));
 	const spawned: AnyBattleUnit[] = [];
-	const effects: unknown[] = [];
 	const unitAddedListeners: ((unit: AnyBattleUnit) => void)[] = [];
 	const far = new GridPosition({ x: 1000, y: 0 });
 	const hooks = {
@@ -30,8 +28,6 @@ const setup = (options: { food?: number; barrack?: AnyBarrack } = {}) => {
 			spawned.push(unit);
 			for (const listener of unitAddedListeners) listener(unit);
 		},
-		addAreaEffect: (effect: unknown) => effects.push(effect),
-		removeAreaEffect: () => {},
 		getAlliedUnits: () => spawned,
 		onUnitAdded: (listener: (unit: AnyBattleUnit) => void) => unitAddedListeners.push(listener),
 		removeUnit: () => {},
@@ -40,7 +36,7 @@ const setup = (options: { food?: number; barrack?: AnyBarrack } = {}) => {
 	recruit.setUnit(UnitRecruitFixture.dragon);
 	const grid = { cellToGrid: (cell: Cell) => new GridPosition({ x: cell.x, y: cell.y }) };
 	const barrack = recruit.toAllied(grid as never, hooks);
-	return { barrack, spawned, food, hooks, effects };
+	return { barrack, spawned, food, hooks };
 };
 
 const ticksToFirstSummon = (barrack: AnyBarrack) => {
@@ -58,17 +54,6 @@ const upkeep = UnitRecruitFixture.dragon.stats.foodConsumption;
 const extra = new RushBarrack(new Cell({ x: 0, y: 0 })).blueprint.extraFoodPerUnit;
 
 describe("RushBarrack", () => {
-	it("sends a spark from itself to the castle's spawn point with each unit", () => {
-		const { barrack, spawned, effects } = setup();
-		while (spawned.length === 0) barrack.tick();
-
-		expect(effects).toHaveLength(1);
-		const spark = effects[0] as SpawnParticle;
-		expect(spark).toBeInstanceOf(SpawnParticle);
-		expect(spark.from).toEqual(barrack.gridShape.getCenterPosition(barrack.cell, barrack.orientation));
-		expect(spark.to).toEqual(new GridPosition({ x: 0, y: 0 }));
-	});
-
 	it("is a horizontal 2x1 piece anchored on its left cell", () => {
 		const recruit = new RushBarrack(new Cell({ x: 2, y: 1 }));
 

@@ -1,6 +1,7 @@
 import { AnyBattleProjectile } from "../../projectile/battle/battle-projectile";
 import { AnyBattleTower } from "../../constructs/tower/battle/battle-tower";
 import { SearchAreaForUnit, SearchAreaForConstruct, SearchTarget } from "../../battle/battlefield/battlefield";
+import { SpawnParticle } from "../../area-effect/implementation/spawn-particle";
 import { BuffPopup, PopupKind } from "../../area-effect/implementation/buff-popup";
 import { AreaEffect } from "../../area-effect/area-effect";
 import { GridHooks } from "../../grid/battle-grid";
@@ -152,6 +153,14 @@ export class BattleArmy {
 		};
 	}
 
+	// A spark from a barrack to where its unit spawns: visual only, whichever barrack produced the unit.
+	private sendSpawnSpark(unit: AnyBattleUnit, source: unknown) {
+		const barrack = this.barracks.find((candidate) => candidate === source);
+		if (!barrack) return;
+		const from = barrack.gridShape.getCenterPosition(barrack.cell, barrack.orientation);
+		this.addAreaEffect(new SpawnParticle(from, unit.position.clone(), this), barrack);
+	}
+
 	private alliedFoodHooks(): FoodHooks {
 		const hooks = this.foodEconomy.getHooks();
 		const addFood = hooks.addFood;
@@ -267,6 +276,7 @@ export class BattleArmy {
 
 	// Units added through the hooks wait in the spawn queue, which makes them join with `addUnit` a few ticks apart.
 	enqueueUnit(entityRecruit: AnyBattleUnit, source: any) {
+		this.sendSpawnSpark(entityRecruit, source);
 		this.spawnQueue.enqueue(entityRecruit, source);
 	}
 

@@ -17,8 +17,6 @@ import { TStatsRenderable } from "../../../../shared/traits/render/huds/stat-ren
 import { BattleArmyHooks } from "../../../army/battle/battle-army";
 import { barrackLines } from "../barrack-lines";
 import { AnyBarrack } from "../recruit/barrack";
-import { SpawnParticle } from "../../../area-effect/implementation/spawn-particle";
-import { GridPosition } from "../../../../shared/position";
 import { HTTag } from "../../../../shared/traits/engine/tags/tagged";
 import { HTRarity } from "../../../../shared/traits/engine/rarity";
 
@@ -51,18 +49,6 @@ export const BattleBarrack = Subtrait(
 			abstract unitRecruit: AnyUnit | null;
 			abstract hooks: BattleArmyHooks;
 			abstract barrack: AnyBarrack;
-
-			// A spark from the barrack to the point its unit spawns at. Visual only.
-			launchSpawnParticle(spawnPoint: GridPosition) {
-				this.hooks.addAreaEffect(
-					new SpawnParticle(
-						this.gridShape.getCenterPosition(this.cell, this.orientation),
-						spawnPoint.clone(),
-						this.hooks,
-					),
-					this,
-				);
-			}
 
 			tick() {
 				super.tickCast();

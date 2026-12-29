@@ -58,7 +58,6 @@ export class BasicBattleBarrack extends Derive(BattleBarrack, HTSynergy, BattleS
 			? this.unitRecruit.toBattle(spawnPoint, path, this.hooks)
 			: this.hooks.getDefaultUnit().toBattle(spawnPoint, path, this.hooks);
 		this.hooks.addUnits(unit, this);
-		this.launchSpawnParticle(spawnPoint);
 		this.finishCast();
 	}
 }

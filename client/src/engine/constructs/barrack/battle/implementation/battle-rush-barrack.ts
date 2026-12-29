@@ -62,7 +62,6 @@ export class RushBattleBarrack extends Derive(BattleBarrack, HTSynergy, BattleSt
 		const unit = this.bondedUnit.toBattle(spawnPoint, path, this.hooks);
 		this.summonedUpkeep.target(unit);
 		this.hooks.addUnits(unit, this);
-		this.launchSpawnParticle(spawnPoint);
 		this.finishCast();
 	}
 }
