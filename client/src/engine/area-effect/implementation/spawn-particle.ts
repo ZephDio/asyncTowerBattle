@@ -9,7 +9,7 @@ import { DrawPriority } from "../../../shared/traits/render/image-drawable";
 // it stays after arriving, as a flash.
 export const SPARK_TRAVEL_TICKS = 12;
 const SPARK_FLASH_TICKS = 3;
-const TRAIL_STEPS = 9;
+const TRAIL_STEPS = 6;
 const TRAIL_STEP = 0.04;
 const SPARK_GREEN = "#6ee04a";
 
@@ -55,7 +55,7 @@ export class SpawnParticle extends Derive(TDrawable, TRenderable) {
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number): void {
 		const head = this.getCanvasPosition(context, position);
-		const pixel = Math.max(2, Math.round(((context.canvas.width / 100) * 0.8 * scale) / 2) * 2);
+		const pixel = Math.max(2, Math.round(((context.canvas.width / 100) * 0.6 * scale) / 2) * 2);
 		const arrived = this.clock > SPARK_TRAVEL_TICKS;
 		const smoothing = context.imageSmoothingEnabled;
 		context.imageSmoothingEnabled = false;
@@ -71,7 +71,7 @@ export class SpawnParticle extends Derive(TDrawable, TRenderable) {
 				const y = head.y + this.dy * back * unit;
 				context.fillStyle = SPARK_GREEN;
 				context.globalAlpha = 0.15 * fade;
-				this.square(context, x, y, pixel * 2);
+				this.square(context, x, y, pixel * 1.5);
 				context.globalAlpha = 0.75 * fade;
 				this.square(context, x, y, Math.max(2, Math.round(pixel * (0.4 + fade))));
 			}
@@ -95,9 +95,9 @@ export class SpawnParticle extends Derive(TDrawable, TRenderable) {
 		if (!arrived || this.clock === SPARK_TRAVEL_TICKS + 1) {
 			context.fillStyle = SPARK_GREEN;
 			for (const [side, alpha] of [
-				[6, 0.1],
-				[4.5, 0.2],
-				[3, 0.35],
+				[3.5, 0.12],
+				[2.5, 0.25],
+				[1.6, 0.4],
 			] as const) {
 				context.globalAlpha = alpha;
 				this.square(context, head.x, head.y, pixel * side);
