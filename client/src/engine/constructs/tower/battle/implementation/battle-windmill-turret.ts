@@ -40,7 +40,7 @@ export class WindmillTurretBattle extends Derive(BattleTower) {
 		this.hooks.onEnemyCastleHit(() => {
 			if (hasTriggered) return;
 			hasTriggered = true;
-			this.hooks.alliedFoodHooks.addFood(FOOD_ON_FIRST_CASTLE_HIT);
+			this.hooks.alliedFoodHooks.addFood(FOOD_ON_FIRST_CASTLE_HIT, this);
 		});
 	}
 

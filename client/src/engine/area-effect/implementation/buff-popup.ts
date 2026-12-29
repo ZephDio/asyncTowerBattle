@@ -24,16 +24,21 @@ const CLOUD: readonly [number, number][] = [
 ];
 const ICON_SIDE = 2.4;
 
-const ICONS: Record<Buff, HTMLImageElement> = {
+export type PopupKind = Buff | "food";
+
+const ICONS: Record<PopupKind, HTMLImageElement> = {
+	food: IconResources.food.image,
 	"movement-speed": IconResources.armyBuffMovespeed.image,
 	vitality: IconResources.armyBuffVitality.image,
 	"projectile-damage": IconResources.armyBuffAttack.image,
 	"cast-speed": IconResources.armyBuffTowerCastSpeed.image,
 };
 
-export type BuffGain = { buff: Buff; amount: number };
+export type BuffGain = { kind: PopupKind; amount: number };
 
-// What a building just gave the army: "+X" and the buff's icon rising over it, fading out. Buffs it gives at the same
+const formatAmount = (amount: number) => `+${Number.isInteger(amount) ? amount : Number(amount.toFixed(1))}`;
+
+// What a building just gave the army (a buff or food): "+X" and its icon rising over it, fading out. What it gives at the same
 // moment join one popup, which spreads them as a cloud. Only a visual: it changes no stat and is not saved.
 export class BuffPopup extends Derive(TDrawable, TRenderable) {
 	type = "buff-popup" as const;
@@ -48,11 +53,11 @@ export class BuffPopup extends Derive(TDrawable, TRenderable) {
 		super({});
 	}
 
-	// A gain of a buff the popup already shows adds to it.
-	add(buff: Buff, amount: number) {
-		const shown = this.gains.find((gain) => gain.buff === buff);
+	// A gain of a kind the popup already shows adds to it.
+	add(kind: PopupKind, amount: number) {
+		const shown = this.gains.find((gain) => gain.kind === kind);
 		if (shown) shown.amount += amount;
-		else this.gains.push({ buff, amount });
+		else this.gains.push({ kind, amount });
 	}
 
 	tick() {
@@ -80,12 +85,12 @@ export class BuffPopup extends Derive(TDrawable, TRenderable) {
 				context,
 				position.add(new ScreenPosition({ x: x * spread * scale, y: (y * spread + rise) * scale })),
 			);
-			const text = `+${gain.amount}`;
+			const text = formatAmount(gain.amount);
 			const fontSize = iconSize.height * 0.68;
 			const textWidth = text.length * fontSize * 0.55;
 			const left = center.x - (textWidth + iconSize.width) / 2;
 			drawOutlinedText(context, text, left, center.y, fontSize, undefined, "left");
-			this.drawImage(context, iconSize, { x: left + textWidth + iconSize.width / 2, y: center.y }, ICONS[gain.buff]);
+			this.drawImage(context, iconSize, { x: left + textWidth + iconSize.width / 2, y: center.y }, ICONS[gain.kind]);
 		});
 		context.globalAlpha = 1;
 		context.imageSmoothingEnabled = smoothing;

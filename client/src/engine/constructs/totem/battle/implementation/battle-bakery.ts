@@ -57,7 +57,7 @@ export class BattleBakery extends Derive(CasterTotem, TStatsRenderable) {
 	}
 
 	produceBreads() {
-		this.hooks.alliedFoodHooks.addFood(3);
+		this.hooks.alliedFoodHooks.addFood(3, this);
 	}
 
 	casts() {

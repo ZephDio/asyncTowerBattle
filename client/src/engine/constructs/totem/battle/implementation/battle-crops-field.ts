@@ -46,7 +46,7 @@ export class BattleCropsField extends Derive(CasterTotem, TStatsRenderable) {
 	}
 
 	produceFood() {
-		this.hooks.alliedFoodHooks.addFood(this.foodProduction);
+		this.hooks.alliedFoodHooks.addFood(this.foodProduction, this);
 	}
 
 	casts() {

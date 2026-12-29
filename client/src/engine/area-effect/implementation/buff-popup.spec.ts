@@ -10,10 +10,13 @@ describe("BuffPopup", () => {
 		popup.add("vitality", 1);
 		popup.add("vitality", 2);
 		popup.add("cast-speed", 1);
+		popup.add("food", 0.5);
+		popup.add("food", 1);
 
 		expect(popup.gains).toEqual([
-			{ buff: "vitality", amount: 3 },
-			{ buff: "cast-speed", amount: 1 },
+			{ kind: "vitality", amount: 3 },
+			{ kind: "cast-speed", amount: 1 },
+			{ kind: "food", amount: 1.5 },
 		]);
 	});
 

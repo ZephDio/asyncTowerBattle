@@ -1,7 +1,7 @@
 import { AnyBattleProjectile } from "../../projectile/battle/battle-projectile";
 import { AnyBattleTower } from "../../constructs/tower/battle/battle-tower";
 import { SearchAreaForUnit, SearchAreaForConstruct, SearchTarget } from "../../battle/battlefield/battlefield";
-import { BuffPopup } from "../../area-effect/implementation/buff-popup";
+import { BuffPopup, PopupKind } from "../../area-effect/implementation/buff-popup";
 import { AreaEffect } from "../../area-effect/area-effect";
 import { GridHooks } from "../../grid/battle-grid";
 import { BattlePath } from "../../path/battle/battle-path";
@@ -150,10 +150,20 @@ export class BattleArmy {
 		};
 	}
 
+	private alliedFoodHooks(): FoodHooks {
+		const hooks = this.foodEconomy.getHooks();
+		const addFood = hooks.addFood;
+		hooks.addFood = (amount, source) => {
+			addFood(amount);
+			this.showBuffPopup("food", amount, source);
+		};
+		return hooks;
+	}
+
 	private buffPopups = new Map<BuffSource, BuffPopup>();
 
 	// Shows what a building gives over it. Buffs it gives in the same tick join its open popup.
-	private showBuffPopup(buff: Buff, amount: number, source?: BuffSource) {
+	private showBuffPopup(buff: PopupKind, amount: number, source?: BuffSource) {
 		if (!source || amount <= 0 || !(source.position instanceof GridPosition)) return;
 		const open = this.buffPopups.get(source);
 		if (open && open.clock === 0 && this.areaEffects.has(open)) {
@@ -347,7 +357,7 @@ export class BattleArmy {
 			notifyEnemyCastleHit: this.notifyEnemyCastleHit.bind(this),
 			alliedArmyBuffHooks: this.alliedArmyBuffHooks,
 			enemyArmyBuffHooks: this.enemyArmyBuffHooks,
-			alliedFoodHooks: this.foodEconomy.getHooks(),
+			alliedFoodHooks: this.alliedFoodHooks(),
 			enemyFoodHooks: this.enemyFoodHooks,
 			gridHooks: this.gridHooks,
 			alliedEconomyHooks: this.alliedGoldEconomyHooks,

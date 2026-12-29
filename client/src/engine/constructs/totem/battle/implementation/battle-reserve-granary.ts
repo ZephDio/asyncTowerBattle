@@ -39,7 +39,7 @@ export class BattleReserveGranary extends Derive(BattleTotem, BattleStartTrigger
 		this.hooks.enemyArmyBuffHooks.addHungerDamagePercent(blueprint.hungerDamagePercent);
 		// Each enemy unit that dies (not one reaching the castle) moves food from the enemy to this army
 		this.hooks.onEnemyUnitDeath(() => {
-			this.hooks.alliedFoodHooks.addFood(blueprint.foodPerEnemyDeath);
+			this.hooks.alliedFoodHooks.addFood(blueprint.foodPerEnemyDeath, this);
 			this.hooks.enemyFoodHooks.removeFood(blueprint.foodPerEnemyDeath);
 		});
 	}
