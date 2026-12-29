@@ -212,8 +212,8 @@ export class DebugBridge {
 		};
 	}
 
-	// Test only: pushes the bell as if clicked on its left (`strength` > 0 swings it right) or ring it by hand with
-	// `ring` set. A stronger push swings further; the ring rules apply as for the player.
+	// Test only: with `ring` set (default), pushes the bell as a click on it does, and the ring goes through the shop's ring rules. Without it,
+	// only pushes the bell by `strength` rad/s (positive swings it right), with no ring unless the swing makes one.
 	ringBell(strength = 1, ring = true) {
 		const shop = this.game?.shop;
 		if (!shop) throw new Error("No shop open");

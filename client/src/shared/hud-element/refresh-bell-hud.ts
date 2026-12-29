@@ -20,6 +20,8 @@ const TAG_PIXEL = 0.168;
 const ARM_HOOK = { x: 35, y: 5 };
 const BELL_SPRITE = { width: 19, height: 15 };
 const CLAPPER_SPRITE = { width: 5, height: 19 };
+// Where the rope's end hangs at rest.
+export const REST_ROPE_END = new ScreenPosition({ x: BELL_PIVOT.x, y: BELL_PIVOT.y - BELL_LENGTH - ROPE_LENGTH });
 // The tag hangs under the bracket, left of the bell.
 const TAG_CENTER = { x: 83.7, y: 50.3 };
 const TAG_BOARD = 13;
@@ -58,11 +60,6 @@ export class RefreshBellHud extends Derive(
 	// The bell's body at rest, for what points at it.
 	public position = new ScreenPosition({ x: BELL_PIVOT.x, y: BELL_PIVOT.y - (BELL_TOP + BELL_LENGTH) / 2 });
 	size = { width: 4.6, height: BELL_LENGTH - BELL_TOP };
-
-	// Where the rope's end hangs at rest.
-	get restRopeEnd() {
-		return new ScreenPosition({ x: BELL_PIVOT.x, y: BELL_PIVOT.y - BELL_LENGTH - ROPE_LENGTH });
-	}
 
 	override contains(point: { x: number; y: number }) {
 		return this.bell.bodyContains(point) || this.bell.ropeContains(point);

@@ -28,6 +28,11 @@ import { TTrapHolder } from "../../shared/traits/engine/trap-holder";
 
 export class ShopInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
+		// Letting go always reaches the rope, whatever else would swallow the event.
+		if (shop.bell.isHeld && (eventType === "up" || eventType === "cancel")) {
+			this.handleBellDrag(shop, screenPosition, eventType);
+			return;
+		}
 		// The shop is locked while its entrance plays: a click skips what is left, hovering still works.
 		if (shop.isLocked && eventType !== "move") {
 			if (eventType === "down") shop.skipEntrance();

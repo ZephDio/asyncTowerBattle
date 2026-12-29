@@ -1,7 +1,7 @@
 import { ScreenPosition, Cell } from "../../shared/position";
 import { RenderableState } from "../../renderer/renderer";
 import { MeterOffset, MeterSize } from "../../shared/hud-element/battle/army-resume/pixel-meter";
-import { RefreshBellHud } from "../../shared/hud-element/refresh-bell-hud";
+import { REST_ROPE_END } from "../../shared/hud-element/refresh-bell-hud";
 import { StartBattleButton } from "../../shared/hud-element/start-battle-button";
 import { STANDARD_CELL_SIZE } from "../grid/tgrid";
 import { GameView } from "../game-mode";
@@ -37,8 +37,7 @@ const POINTERS: Record<TutorialPointer, (view: GameView) => Arrows> = {
 	},
 	refreshBell: ({ shop }) => {
 		if (!shop) return [];
-		const bell = new RefreshBellHud();
-		return [below(bell.restRopeEnd, 0)];
+		return [below(REST_ROPE_END, 0)];
 	},
 	reserveTab: ({ shop }) => (shop ? [above(shop.reserveTab.position, shop.reserveTab.size.height)] : []),
 	path: ({ shop, army }) => (shop ? [new TutorialPathArrowsHud(army.grid, army.partialPath)] : []),
