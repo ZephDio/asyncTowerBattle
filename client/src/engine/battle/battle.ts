@@ -18,6 +18,8 @@ import { TranslateAnimation } from "../translate-animation/translate-animation";
 // The ribbons hang beside the banners, from this far right (or left) of their middle and this far above it.
 const RIBBON_OFFSET = 12.4;
 const RIBBON_RISE = 8;
+// How long the armies face each other, after the intro animations, before the battle begins.
+export const BATTLE_START_PAUSE_MS = 1500;
 
 export class Battle {
 	battlefield: Battlefield;
@@ -96,11 +98,19 @@ export class Battle {
 			this.enemyArmyResume.position,
 			this.enemyArmyResume.position.clone(),
 			PercentToReal({ x: 120, y: 34.8 }),
-			this.start.bind(this),
+			() => this.startAfterPause(),
 		);
 		armyGridAnimation.startAnimation();
 		alliedArmyResumeAnimation.startAnimation();
 		enemyArmyResumeAnimation.startAnimation();
+	}
+
+	// The armies face each other for a moment before the battle-start effects trigger and the battle begins.
+	private startAfterPause() {
+		setTimeout(() => {
+			if (this.stopped) return;
+			this.start();
+		}, BATTLE_START_PAUSE_MS);
 	}
 
 	start() {
