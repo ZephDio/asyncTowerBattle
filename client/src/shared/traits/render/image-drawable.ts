@@ -35,9 +35,9 @@ export enum EnemyRender {
 
 // While a piece casts, the part of its sprite the light has not reached is slightly darkened and the lit part slightly
 // brightened, so the sprite's average lighting stays close to its resource's.
-const CAST_SHADE_ALPHA = 0.2;
-const CAST_LIGHT_ALPHA = 0.22;
-const CAST_EDGE_ALPHA = 0.45;
+const CAST_SHADE_ALPHA = 0.14;
+const CAST_LIGHT_ALPHA = 0.16;
+const CAST_EDGE_ALPHA = 0.35;
 
 const silhouettes = new WeakMap<HTMLImageElement, HTMLImageElement>();
 
