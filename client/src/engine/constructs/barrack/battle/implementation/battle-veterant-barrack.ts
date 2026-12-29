@@ -63,6 +63,7 @@ export class VeterantBattleBarrack extends Derive(BattleBarrack, HTSynergy, Batt
 		unit.addBoon(buff);
 		unit.addSize(0.3);
 		this.hooks.addUnits(unit, this);
+		this.launchSpawnParticle(spawnPoint);
 		this.finishCast();
 	}
 }

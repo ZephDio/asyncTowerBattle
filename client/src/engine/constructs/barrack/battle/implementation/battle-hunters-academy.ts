@@ -56,6 +56,7 @@ export class HuntersAcademyBattleBarrack extends Derive(BattleBarrack, HTSynergy
 		const spawnPoint = this.hooks.getAlliedCastle().spawnPosition.clone();
 		const unit = this.bondedUnit.toBattle(spawnPoint, path, this.hooks);
 		this.hooks.addUnits(unit, this);
+		this.launchSpawnParticle(spawnPoint);
 		this.finishCast();
 	}
 }

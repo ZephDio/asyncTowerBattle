@@ -10,6 +10,8 @@ import {
 	TLiveDescriptionText,
 } from "../../../../shared/traits/render/huds/item-descriptor";
 import { Caster } from "../../../../shared/traits/engine/cast";
+import { TCasterHudRenderable } from "../../../../shared/traits/render/huds/caster-camembert-renderable";
+import { topCenterHud } from "../../../../shared/traits/render/huds/caster-hud-placement";
 import { HTTag } from "../../../../shared/traits/engine/tags/tagged";
 import { HTRarity } from "../../../../shared/traits/engine/rarity";
 
@@ -38,8 +40,12 @@ export const BattleTotem = Subtrait(
 );
 
 // A totem that acts on a timer. Its description's cast time follows its cast speed during the battle.
-export const CasterTotem = Subtrait([BattleTotem, Caster, TLiveDescriptionText], (base) => {
+export const CasterTotem = Subtrait([BattleTotem, Caster, TLiveDescriptionText, TCasterHudRenderable], (base) => {
 	abstract class TCasterTotem extends base {
+		override casterHudPosition() {
+			return topCenterHud(this.gridShape, this.orientation);
+		}
+
 		liveDescription(): DescriptionLine[] {
 			if (!(this.description instanceof CasterDescription)) return this.description.description;
 			return this.description.liveDescription(this.castSpeed);

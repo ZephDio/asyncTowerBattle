@@ -88,6 +88,8 @@ Clicking the chart's time line shows the battle's board at that tick behind the 
 To add a metric: add its id to `BATTLE_METRICS`, a label in `METRIC_LABELS` and an icon in `METRIC_ICONS` of the HUD, and call `hooks.log("metric", amount)` where the event happens.
 
 ### Cage trap and caged units
+Pieces that cast show a black progress circle (`TCasterHudRenderable`, `CasterCamembert`) while a cast is in progress: towers, the timed totems (`CasterTotem`) and the barracks. Its place comes from `casterHudPosition()` (`caster-hud-placement.ts`: over a tower, top center of a totem's footprint, top right corner of a barrack so it stays clear of the unit preview). A barrack also sends a `SpawnParticle` (`engine/area-effect/implementation/spawn-particle.ts`, a green pixel spark added as an area effect, visual only, no random and not saved) from itself to its castle's spawn point when a unit is produced, through `launchSpawnParticle`.
+
 The Crow Cage (`engine/trap/`) puts the `Caged` status (`engine/stats/status/caged.ts`) on the first enemy unit under it: `Stats.canMove` is false, `Stats.takeDamage` is ignored (hunger goes through `takeHungerDamage`, which `consumeFood` uses instead of eating), and the Battlefield's unit searches skip it, so towers, projectiles and area effects of the other army don't reach it, while `die()` (sacrifices) still kills it. Its images come from the path under it (`crow-cage-shape.ts`), never rotated, and a caged unit is drawn at half size at the image's cage position.
 
 ### Reserve Granary and hunger
