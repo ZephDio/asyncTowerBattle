@@ -18,7 +18,7 @@ Usage: pnpm deploy:prod [--yes] [--dry-run] [--skip-checks] [--any-branch] [--re
 Configuration (environment, or the untracked .deploy.env at the repository root):
   DEPLOY_SSH   ssh target, host alias or user@host (default zeph@elieslou.com)
   DEPLOY_DIR   directory on the server, relative to its home or absolute (default /srv/asynctowerbattle)
-  DEPLOY_URL   where the game is served (default http://elieslou.com:8080)
+  DEPLOY_URL   where the game is served (default https://elieslou.com)
 USAGE
 }
 
@@ -75,7 +75,7 @@ fi
 
 ssh_target="${DEPLOY_SSH:-zeph@elieslou.com}"
 deploy_dir="${DEPLOY_DIR:-/srv/asynctowerbattle}"
-deploy_url="${DEPLOY_URL:-http://elieslou.com:8080}"
+deploy_url="${DEPLOY_URL:-https://elieslou.com}"
 deploy_url="${deploy_url%/}"
 project="async-tower-battle"
 
@@ -220,10 +220,18 @@ echo "Waiting for $deploy_url/api/health..."
 ok=0
 body=""
 for _ in $(seq 1 36); do
-	if body="$(curl -fsS -m 10 "$deploy_url/api/health" 2>/dev/null)" && [[ "$body" == *'"status":"ok"'* ]]; then
+	rc=0
+	body="$(curl -fsS -m 10 "$deploy_url/api/health" 2>/dev/null)" || rc=$?
+	if [ "$rc" -eq 0 ] && [[ "$body" == *'"status":"ok"'* ]]; then
 		ok=1
 		break
 	fi
+	# 35 TLS handshake, 51/60/83 certificate: retrying will not fix those, the proxy or certificate is wrong.
+	case "$rc" in
+	35 | 51 | 58 | 59 | 60 | 66 | 77 | 80 | 83 | 90 | 91)
+		die "TLS problem on $deploy_url (curl exit $rc): check the certificate and the reverse proxy on the server (docs/deploy.md); the containers themselves may be fine, and curl is never run with -k"
+		;;
+	esac
 	sleep 5
 done
 if [ "$ok" -eq 0 ] || ! curl -fsS -m 10 -o /dev/null "$deploy_url/"; then

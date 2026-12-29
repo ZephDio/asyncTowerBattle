@@ -1,6 +1,6 @@
 # Deploying to production
 
-`pnpm deploy:prod` deploys a commit of this repository to the server (game on `http://elieslou.com:8080`) from your machine, over ssh. It ships `git archive <commit>` into `/srv/asynctowerbattle/releases/<hash>` on the server and runs `docker compose -p async-tower-battle up -d --build` there, then checks `/api/health` and `/`. Nothing is built or pulled from GitHub on the server's behalf: the server needs no GitHub access.
+`pnpm deploy:prod` deploys a commit of this repository to the server (game on `https://elieslou.com`) from your machine, over ssh. It ships `git archive <commit>` into `/srv/asynctowerbattle/releases/<hash>` on the server and runs `docker compose -p async-tower-battle up -d --build` there, then checks `/api/health` and `/`. Nothing is built or pulled from GitHub on the server's behalf: the server needs no GitHub access.
 
 ## First-time setup
 
@@ -16,7 +16,27 @@
 - `/srv/asynctowerbattle/.env` (never in the repository, mode 640, group `users`): `JWT_SECRET`, `POSTGRES_PASSWORD` (must match the existing database), `GOOGLE_CLIENT_ID`, `APP_PORT=8080`.
 - Done on 2026-12-28: the deploy directory started as `~/asynctowerbattle` and was redone from scratch in `/srv/asynctowerbattle` (the `.env` copied with `install -m 640`, then a normal deploy), so every file there is created group-writable. If you ever move an existing tree, run `chgrp -R users` and `chmod -R g+rwX` on it first.
 - The compose project name is `async-tower-battle`, so the existing `async-tower-battle_postgres-data` volume (the players' data) is reused. The database service is only recreated if its definition changes.
-- Optional local `.deploy.env` (untracked): `DEPLOY_SSH` (default `zeph@elieslou.com`; use your own ssh user), `DEPLOY_DIR` (default `/srv/asynctowerbattle`, relative paths are under the ssh user's home), `DEPLOY_URL` (default `http://elieslou.com:8080`).
+- Optional local `.deploy.env` (untracked): `DEPLOY_SSH` (default `zeph@elieslou.com`; use your own ssh user), `DEPLOY_DIR` (default `/srv/asynctowerbattle`, relative paths are under the ssh user's home), `DEPLOY_URL` (default `https://elieslou.com`).
+
+## HTTPS
+
+TLS ends on the host, not in the containers. On helium a Caddy container (host network, project `share`, Caddyfile `/home/aetherall/share/Caddyfile` on the server, not in this repository; it also serves `share.elieslou.com`, so add the block, do not replace the file) gets and renews the Let's Encrypt certificate and proxies to the published port of the `client` service. Caddyfile block:
+
+```
+elieslou.com {
+	header Strict-Transport-Security "max-age=300"
+	reverse_proxy 127.0.0.1:8080
+}
+```
+
+Caddy redirects port 80 to HTTPS by itself, sets `Host` and `X-Forwarded-Proto https`, and `client/nginx.conf` forwards that header to the server. Raise the HSTS `max-age` (for example 86400, then 31536000) once everything works; no `includeSubDomains` or preload without a decision.
+
+- Add the Caddy block before a deploy that uses the `https://` default `DEPLOY_URL`: the health check stops with a TLS message otherwise, though the containers may already be up.
+- `client/nginx.conf` trusts the incoming `X-Forwarded-Proto`, so while 8080 is public a direct client can spoof it. The server does not read it today; bind the port to `127.0.0.1` (below) before anything starts to.
+- Google sign-in: add `https://elieslou.com` to the OAuth client's authorized JavaScript origins in Google's console, and remove `http://elieslou.com:8080` once the switch is done. The server has no cookies and its CORS is open, so nothing else depends on the origin.
+- Once HTTPS works, `docker-compose.yml` publishes the game on `127.0.0.1:${APP_PORT:-8080}` only, and port 8080 can leave the firewall list (`networking.firewall.allowedTCPPorts` in the dotfiles). Rollback: put the bind back to `${APP_PORT:-8080}:80`, re-add 8080 to the firewall and set `DEPLOY_URL=http://elieslou.com:8080` in `.deploy.env`.
+- Checks: `curl -I https://elieslou.com` (200, `strict-transport-security`), `curl -I http://elieslou.com` (redirect to https), `curl https://elieslou.com/api/health`, and the certificate dates: `echo | openssl s_client -connect elieslou.com:443 -servername elieslou.com 2>/dev/null | openssl x509 -noout -dates`.
+- Rollback of the proxy: remove the site block and reload Caddy; the game is then on `http://elieslou.com:8080` again as long as the port is still published publicly.
 
 ## Deploy
 
