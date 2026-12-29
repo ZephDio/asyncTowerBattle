@@ -23,7 +23,7 @@ const CLOUD: readonly [number, number][] = [
 	[0, -1.8],
 ];
 const ICON_SIDE = 2.4;
-// The text of the gains of each army: a light pastel green for the player's, a orange for the opponent's.
+// The text of the gains of each army: a light pastel green for the player's, an alert orange for the opponent's.
 const TEXT_COLOR = { allied: "#b9f2b1", enemy: "#ffa94d" };
 
 export type PopupKind = Buff | "food" | "castle-health";
