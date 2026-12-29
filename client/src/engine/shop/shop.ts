@@ -19,7 +19,9 @@ import { AnyUnit } from "../units/recruit/unit";
 import { ArmyGrid } from "../grid/grid";
 import { AnyRecruit } from "../../shared/traits/engine/recruit";
 import { Buyable } from "./retail/buyable";
-import { RefreshBellHud } from "../../shared/hud-element/refresh-bell-hud";
+import { BELL_PIVOT, RefreshBellHud } from "../../shared/hud-element/refresh-bell-hud";
+import { BellPhysics } from "./bell/bell-physics";
+import { REFRESH_COST } from "./refresh-cost";
 import { Holder } from "./holder/holder";
 import { EconomyHooks } from "../gold/army-gold-economy";
 import { PathPreview } from "../path/army/path-preview";
@@ -80,8 +82,12 @@ export class ShopPhase {
 	signHovered = false;
 	public retail: Retail;
 	public holderControl = new Holder();
-	// When the refresh bell was last pressed, for its press animation
+	// The bell hung from the sign. A ring (a click on it, or a swing that makes the clapper hit hard) rerolls the offers
+	// once. `bellPressedAt` is when it last rang and `bellDeniedAt` when a ring was refused, for the bell's feedback.
+	readonly bell = new BellPhysics(BELL_PIVOT);
 	bellPressedAt: number | null = null;
+	bellDeniedAt: number | null = null;
+	private bellClock: number | null = null;
 	economyHooks: EconomyHooks;
 	// The science scroll kept open by a click on its seal, and the one previewed while its seal is hovered.
 	pinnedScience: Science | null = null;
@@ -205,15 +211,29 @@ export class ShopPhase {
 		this.retail.toggleReservation(buyable);
 	}
 
+	// Moves the bell along to `now` and rerolls for the ring it made, if any. Called with every frame and every pointer
+	// event on the bell.
+	tickBell(now = performance.now()) {
+		// The clock only goes forward.
+		if (this.bellClock !== null && now < this.bellClock) now = this.bellClock;
+		if (this.bellClock !== null && !this.bell.isResting) this.bell.advance((now - this.bellClock) / 1000);
+		this.bellClock = now;
+		if (this.bell.takeRing()) this.ringBell(now);
+	}
+
+	// The bell rang: one reroll, if the shop allows it. A refused ring leaves the bell ringing and shakes its tag.
+	ringBell(now = performance.now()) {
+		this.bellPressedAt = now;
+		if (!this.guard.permit({ type: "refresh" }) || !this.refresh()) this.bellDeniedAt = now;
+	}
+
 	// The offers cannot be redrawn while the player holds one: it has to be placed or put back first.
 	refresh() {
-		if (this.holderControl.hold) return;
-		this.bellPressedAt = performance.now();
-		if (this.economyHooks.canPurchase(5)) {
-			this.retail.refresh();
-			this.economyHooks.spendGold(5);
-			this.guard.notify({ type: "refreshed" });
-		}
+		if (this.holderControl.hold || !this.economyHooks.canPurchase(REFRESH_COST)) return false;
+		this.retail.refresh();
+		this.economyHooks.spendGold(REFRESH_COST);
+		this.guard.notify({ type: "refreshed" });
+		return true;
 	}
 
 	selectItemFromRetail(buyable: Buyable, position: ScreenPosition) {
@@ -333,6 +353,7 @@ export class ShopPhase {
 		const network = this.army.pathNetwork;
 		const unroll = this.advanceReserve();
 		this.advanceEntrance();
+		this.tickBell();
 		return {
 			backdrops: [this.signFeet],
 			grids: [
@@ -359,7 +380,7 @@ export class ShopPhase {
 				new StartBattleButton({}),
 				this.sign,
 				...(this.signHovered ? [new RarityOddsHud(rarityOdds(this.round), this.sign)] : []),
-				new RefreshBellHud(this.bellPressedAt),
+				new RefreshBellHud(this.bell, this.bellPressedAt, this.bellDeniedAt),
 				this.getArmyHud(),
 				this.reserveTab,
 				...this.activeTosses(),
@@ -447,7 +468,7 @@ export class ShopPhase {
 			type: "shop",
 			retail: this.retail,
 			hold: this.holderControl.hold,
-			hudElements: [new StartBattleButton({}), new RefreshBellHud(), this.getArmyHud(), this.getScienceHud()],
+			hudElements: [new StartBattleButton({}), new RefreshBellHud(this.bell), this.getArmyHud(), this.getScienceHud()],
 			towers: this.army.towers,
 			castle: this.army.castle,
 			grid: this.army.grid,

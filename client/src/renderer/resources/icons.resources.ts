@@ -1,5 +1,4 @@
 import { createImage } from "../../shared/image";
-import { SpriteSheet } from "../../shared/sprite-sheet";
 import { Science } from "../../shared/traits/engine/science";
 
 export type IconResource = {
@@ -67,8 +66,4 @@ export class IconResources {
 	static purse: IconResource = {
 		image: createImage("/resources/economy/purse.png"),
 	};
-	static bell: IconResource = {
-		image: createImage("/resources/button/bell.png"),
-	};
-	static bellPressSheet = SpriteSheet.fromJson("/resources/button/bell.sheet.png", "/resources/button/bell.sheet.json");
 }

@@ -192,6 +192,44 @@ export class DebugBridge {
 		});
 	}
 
+	// The shop's bell: its angle, clapper, rope end, rings so far and whether it is spent, in screen units.
+	bellState() {
+		const shop = this.game?.shop;
+		if (!shop) throw new Error("No shop open");
+		shop.tickBell();
+		const { bell } = shop;
+		const end = bell.ropeEnd;
+		return {
+			angle: round(bell.angle, 3),
+			clapper: round(bell.clapper - bell.angle, 3),
+			energy: round(bell.energy, 3),
+			resting: bell.isResting,
+			held: bell.isHeld,
+			armed: bell.isArmed,
+			rings: bell.rings,
+			ropeEnd: { screen: { x: round(end.x), y: round(end.y) }, page: this.screenToPage(new ScreenPosition(end)) },
+			pivot: bell.pivot,
+		};
+	}
+
+	// Test only: pushes the bell as if clicked on its left (`strength` > 0 swings it right) or ring it by hand with
+	// `ring` set. A stronger push swings further; the ring rules apply as for the player.
+	ringBell(strength = 1, ring = true) {
+		const shop = this.game?.shop;
+		if (!shop) throw new Error("No shop open");
+		shop.tickBell();
+		const { bell } = shop;
+		if (ring) {
+			bell.impulse(bell.pivot.x - Math.sign(strength) * 2);
+		} else {
+			bell.grab(bell.ropeEnd);
+			bell.release();
+			bell.velocity += strength;
+		}
+		shop.tickBell();
+		return this.bellState();
+	}
+
 	// --- Reading -----------------------------------------------------------------------------------------------------
 
 	describe(object: object) {

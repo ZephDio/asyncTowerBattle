@@ -38,7 +38,7 @@ const POINTERS: Record<TutorialPointer, (view: GameView) => Arrows> = {
 	refreshBell: ({ shop }) => {
 		if (!shop) return [];
 		const bell = new RefreshBellHud();
-		return [below(bell.position, bell.size.height)];
+		return [below(bell.restRopeEnd, 0)];
 	},
 	reserveTab: ({ shop }) => (shop ? [above(shop.reserveTab.position, shop.reserveTab.size.height)] : []),
 	path: ({ shop, army }) => (shop ? [new TutorialPathArrowsHud(army.grid, army.partialPath)] : []),

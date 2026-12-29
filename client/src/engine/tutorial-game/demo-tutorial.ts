@@ -10,6 +10,7 @@ import { TowerBuilder } from "../constructs/tower/recruit/tower-fixtures";
 import { Cell } from "../../shared/position";
 import { ArmyGrid } from "../grid/grid";
 import { armyGridSize } from "../grid/grid-sizes";
+import { REFRESH_COST } from "../shop/refresh-cost";
 import { Inventory } from "../grid/inventory/unit-inventory";
 import { PathFactory } from "../path/army/path-fixtures";
 import { RushBarrackBlueprint } from "../constructs/barrack/blueprint/implementation/rush-barrack-blueprint";
@@ -324,7 +325,7 @@ export const demoTutorial: TutorialScript = {
 		{
 			id: "bell",
 			round: 3,
-			message: "Not what you need? Press the bell to reset your shop, for 5 gold.",
+			message: `Not what you need? Ring the bell to reset your shop, for ${REFRESH_COST} gold. Click it, or swing its rope.`,
 			pointer: "refreshBell",
 			allow: { refresh: true, drop: "any", move: true, reserve: true },
 			until: { type: "refreshed" },

@@ -52,7 +52,7 @@ How a battle plays out:
 
 ### Gold (between battles)
 
-Gold buys pieces and refreshes the shop (5 gold). Most pieces cost 10 or 15 gold, the White Stag 20. Unspent gold carries over, and some pieces reward hoarding (the Dragon gains health per 5 gold owned).
+Gold buys pieces and refreshes the shop (5 gold, `REFRESH_COST`): the shop's reroll is a golden bell hanging from the SHOP sign, rung by clicking it or by swinging its rope hard enough, one reroll per ring (see the AGENTS.md note on the ring bell). Most pieces cost 10 or 15 gold, the White Stag 20. Unspent gold carries over, and some pieces reward hoarding (the Dragon gains health per 5 gold owned).
 
 ### Food (during battles)
 

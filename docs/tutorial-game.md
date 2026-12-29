@@ -22,7 +22,7 @@ TutorialScript
 ├─ name, faction, completeMessage
 ├─ rounds[]            one per shop/battle of the run
 │   ├─ offers[6]       blueprint class per shop slot (null = empty): 0 1 / 2 3 / 4 5, top row first
-│   ├─ refreshes[]     optional: the offers each press of the refresh bell brings (the last stays once used up)
+│   ├─ refreshes[]     optional: the offers each ring of the shop's bell brings (the last stays once used up)
 │   ├─ gold            the gold of the shop (no income formula)
 │   ├─ trees[], rocks[] fixed cells [x, y]
 │   └─ opponent()      the enemy Army and its battle seed
@@ -37,7 +37,7 @@ TutorialScript
     ├─ openReserve     optional: the reserve stays open under the step
     ├─ narrow          optional: a narrower box that leaves the reserve panel's tiles free
     ├─ pinStars        optional: the synergy stars lit when the step starts stay on the grid whatever the mouse does (a faked hover); only a click (not releasing the piece) ends a click-to-continue step
-    ├─ pointer         "defaultUnit" | "speedSlider" | "startButton" | "activeStar" | "foodBar" | "castle" | "path" | "reserveTab" | "refreshBell": a pixel arrow at the default unit of the left banner, at the battle speed slider, at the Start Battle button, or above each gold synergy star on the army grid, at the player's food bar in the battle, over the castle or the reserve tab, or (`path`) red arrows gliding along the enemy route
+    ├─ pointer         "defaultUnit" | "speedSlider" | "startButton" | "activeStar" | "foodBar" | "castle" | "path" | "reserveTab" | "refreshBell": a pixel arrow (under the bell's rope), at the default unit of the left banner, at the battle speed slider, at the Start Battle button, or above each gold synergy star on the army grid, at the player's food bar in the battle, over the castle or the reserve tab, or (`path`) red arrows gliding along the enemy route
     ├─ allow           what is NOT locked during the step
     └─ until           what ends the step
 ```
