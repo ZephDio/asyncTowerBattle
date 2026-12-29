@@ -98,11 +98,13 @@ export class InputToIntent {
 		return !!this.gameWrap.game?.shop?.holderControl.hold;
 	}
 
-	// For a finger: the piece in hand rests at `rest` when no finger holds it, and its descriptor is shown.
+	// For a finger: the piece in hand rests at `rest` when no finger holds it, and its descriptor is shown. While a finger
+	// drags it there is no descriptor, so the grid stays in view.
 	holdForTouch(rest: ScreenPosition | null) {
 		const shop = this.gameWrap.game?.shop;
 		if (!shop?.holderControl.hold) return;
-		if (rest) shop.holderControl.rest(rest);
+		if (!rest) return shop.setDescriptionHud(null);
+		shop.holderControl.rest(rest);
 		this.shopTranslator.describeHeld(shop);
 	}
 
