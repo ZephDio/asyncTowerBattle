@@ -350,8 +350,8 @@ function river(pixels: Pixels, first: () => number) {
 			if (!isWater(x, y)) continue;
 			const edgeLeft = !isWater(x - 1, y);
 			const edgeRight = !isWater(x + 1, y);
-			const ripple = (x * 5 + y * 3 + Math.floor(random() * 2)) % 11 === 0;
-			pixels.set(x, y, ripple ? WATER.light : edgeLeft || !isWater(x - 2, y) ? WATER.deep : WATER.body);
+			random();
+			pixels.set(x, y, edgeLeft || !isWater(x - 2, y) ? WATER.deep : WATER.body);
 			if (edgeLeft) pixels.set(x - 1, y, y % 2 === 0 ? WATER.sand : WATER.bank);
 			if (edgeRight) pixels.set(x + 1, y, y % 2 === 0 ? WATER.sand : WATER.bank);
 			if (edgeLeft) pixels.set(x - 2, y, GRASS.dark);
@@ -567,6 +567,30 @@ const FLAG_COLOR = "#d94a3c";
 const FLAG_SHADE = "#a8352b";
 const FLAG_LENGTH = 4;
 
+const WATER_FRAMES = 11;
+const WATER_FRAMES_PER_SECOND = 7;
+
+// Experimental. The river's open water drawn each frame as a set of overlays: light glints and dark dither flowing
+// toward the viewer, only over pixels that are plain water in the finished scenery (not banks, lilies, the dock).
+function waterFrames(scenery: Pixels): HTMLCanvasElement[] {
+	const [bodyR, bodyG, bodyB] = hex(WATER.body);
+	const mix = (a: number, b: number) => (((a * 374761393 + b * 668265263) ^ (a << 7)) >>> 3) & 1;
+	return Array.from({ length: WATER_FRAMES }, (_, frame) => {
+		const overlay = new Pixels(scenery.width, scenery.height);
+		for (let y = HORIZON; y < scenery.height; y++) {
+			const key = wrap(y - frame, WATER_FRAMES);
+			for (let x = 0; x < scenery.width; x++) {
+				const at = (y * scenery.width + x) * 4;
+				const data = scenery.data.data;
+				if (data[at] !== bodyR || data[at + 1] !== bodyG || data[at + 2] !== bodyB) continue;
+				if ((x * 5 + key * 3 + mix(x, key)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.light);
+				else if ((x * 3 + key * 2 + 5 + mix(key, x)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.deep);
+			}
+		}
+		return paintCanvas(overlay);
+	});
+}
+
 const wrap = (value: number, span: number) => ((value % span) + span) % span;
 
 function paintCanvas(pixels: Pixels) {
@@ -586,6 +610,7 @@ export class Landscape {
 		private readonly scenery: HTMLCanvasElement,
 		private readonly flags: Flag[],
 		private readonly fishermen: Fisherman[],
+		private readonly water: HTMLCanvasElement[],
 	) {
 		this.frame = document.createElement("canvas");
 		this.frame.width = LANDSCAPE_WIDTH;
@@ -606,6 +631,7 @@ export class Landscape {
 			context.drawImage(this.clouds[index]!, Math.round(wrap(x + size + speed * seconds, span) - size), y);
 		});
 		context.drawImage(this.scenery, 0, 0);
+		context.drawImage(this.water[Math.floor(seconds * WATER_FRAMES_PER_SECOND) % WATER_FRAMES]!, 0, 0);
 		context.fillStyle = BIRD_COLOR;
 		for (const { x, y, phase } of BIRDS) {
 			const left = Math.round(wrap(x + BIRD_SPEED * seconds + 10, BIRD_SPAN) - 10);
@@ -682,5 +708,5 @@ export function paintLandscape(seed = 7): Landscape {
 	riverside(pixels, seeded(21), LANDSCAPE_HEIGHT - 3, pixels.height - 3);
 	dock(pixels, random, 213, fishermen);
 	forest(pixels, random, HORIZON + 1);
-	return new Landscape(paintCanvas(skyPixels), paintCanvas(pixels), flags, fishermen);
+	return new Landscape(paintCanvas(skyPixels), paintCanvas(pixels), flags, fishermen, waterFrames(pixels));
 }
