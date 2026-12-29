@@ -567,13 +567,18 @@ const FLAG_COLOR = "#d94a3c";
 const FLAG_SHADE = "#a8352b";
 const FLAG_LENGTH = 4;
 
-const WATER_FRAMES = 11;
+// The glint pattern repeats every WATER_PERIOD pixels along the river; the loop is four periods of frames long so a
+// pixel that moves one pixel per frame, per two, per three or per four of them all come back to where they began.
+const WATER_PERIOD = 11;
+const WATER_FRAMES = WATER_PERIOD * 4;
 const WATER_FRAMES_PER_SECOND = 7;
+
+type WaterFrame = { canvas: HTMLCanvasElement; x: number; y: number };
 
 // Experimental. The river's open water drawn each frame as a set of overlays: light glints and dark dither flowing
 // along the river's course, only over pixels that are plain water in the finished scenery (not banks, lilies, the
 // dock). Each water pixel is placed by its distance along the course and across it, from its nearest sample.
-function waterFrames(scenery: Pixels): HTMLCanvasElement[] {
+function waterFrames(scenery: Pixels): WaterFrame[] {
 	const [bodyR, bodyG, bodyB] = hex(WATER.body);
 	const mix = (a: number, b: number) => (((a * 374761393 + b * 668265263) ^ (a << 7)) >>> 3) & 1;
 	const samples = riverSamples();
@@ -581,7 +586,7 @@ function waterFrames(scenery: Pixels): HTMLCanvasElement[] {
 	for (let i = 1; i < samples.length; i++) {
 		along.push(along[i - 1]! + Math.hypot(samples[i]!.x - samples[i - 1]!.x, samples[i]!.y - samples[i - 1]!.y));
 	}
-	const cells: { x: number; y: number; u: number; v: number }[] = [];
+	const cells: { x: number; y: number; u: number; v: number; speed: number }[] = [];
 	const data = scenery.data.data;
 	for (let y = HORIZON; y < scenery.height; y++) {
 		for (let x = 0; x < scenery.width; x++) {
@@ -604,18 +609,26 @@ function waterFrames(scenery: Pixels): HTMLCanvasElement[] {
 			const sample = samples[nearest]!;
 			const dx = x - sample.x;
 			const dy = y - sample.y;
-			cells.push({ x, y, u: Math.round(along[nearest]! + dx * tx + dy * ty), v: Math.round(dx * -ty + dy * tx) });
+			cells.push({ x, y, u: Math.round(along[nearest]! + dx * tx + dy * ty), v: Math.round(dx * -ty + dy * tx),
+				speed: Math.max(1, Math.min(4, Math.round(1 + ((y - HORIZON) / (LANDSCAPE_HEIGHT - HORIZON)) * 3))),
+			});
 		}
 	}
+	const left = Math.min(...cells.map((cell) => cell.x));
+	const top = Math.min(...cells.map((cell) => cell.y));
+	const width = Math.max(...cells.map((cell) => cell.x)) - left + 1;
+	const height = Math.max(...cells.map((cell) => cell.y)) - top + 1;
 	return Array.from({ length: WATER_FRAMES }, (_, frame) => {
-		const overlay = new Pixels(scenery.width, scenery.height);
-		for (const { x, y, u, v } of cells) {
-			const key = wrap(u - frame, WATER_FRAMES);
-			const across = wrap(v, WATER_FRAMES);
-			if ((across * 5 + key * 3 + mix(across, key)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.light);
-			else if ((across * 3 + key * 2 + 5 + mix(key, across)) % WATER_FRAMES === 0) overlay.set(x, y, WATER.deep);
+		const overlay = new Pixels(width, height);
+		for (const { x, y, u, v, speed } of cells) {
+			const key = wrap(u - Math.floor((frame * speed) / 4), WATER_PERIOD);
+			const across = wrap(v, WATER_PERIOD);
+			if ((across * 5 + key * 3 + mix(across, key)) % WATER_PERIOD === 0) overlay.set(x - left, y - top, WATER.light);
+			else if ((across * 3 + key * 2 + 5 + mix(key, across)) % WATER_PERIOD === 0) {
+				overlay.set(x - left, y - top, WATER.deep);
+			}
 		}
-		return paintCanvas(overlay);
+		return { canvas: paintCanvas(overlay), x: left, y: top };
 	});
 }
 
@@ -638,7 +651,7 @@ export class Landscape {
 		private readonly scenery: HTMLCanvasElement,
 		private readonly flags: Flag[],
 		private readonly fishermen: Fisherman[],
-		private readonly water: HTMLCanvasElement[],
+		private readonly water: WaterFrame[],
 	) {
 		this.frame = document.createElement("canvas");
 		this.frame.width = LANDSCAPE_WIDTH;
@@ -659,7 +672,8 @@ export class Landscape {
 			context.drawImage(this.clouds[index]!, Math.round(wrap(x + size + speed * seconds, span) - size), y);
 		});
 		context.drawImage(this.scenery, 0, 0);
-		context.drawImage(this.water[Math.floor(seconds * WATER_FRAMES_PER_SECOND) % WATER_FRAMES]!, 0, 0);
+		const water = this.water[Math.floor(seconds * WATER_FRAMES_PER_SECOND) % WATER_FRAMES]!;
+		context.drawImage(water.canvas, water.x, water.y);
 		context.fillStyle = BIRD_COLOR;
 		for (const { x, y, phase } of BIRDS) {
 			const left = Math.round(wrap(x + BIRD_SPEED * seconds + 10, BIRD_SPAN) - 10);
