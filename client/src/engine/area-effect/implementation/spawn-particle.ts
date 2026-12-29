@@ -9,7 +9,8 @@ import { DrawPriority } from "../../../shared/traits/render/image-drawable";
 // it stays after arriving, as a flash.
 export const SPARK_TRAVEL_TICKS = 12;
 const SPARK_FLASH_TICKS = 3;
-const TRAIL = [0.07, 0.15, 0.24];
+const TRAIL_STEPS = 9;
+const TRAIL_STEP = 0.04;
 const SPARK_GREEN = "#6ee04a";
 
 // A green pixel spark sent from a piece to a point, to show the piece at work (a barrack sending its unit to the
@@ -54,19 +55,26 @@ export class SpawnParticle extends Derive(TDrawable, TRenderable) {
 
 	draw(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number): void {
 		const head = this.getCanvasPosition(context, position);
-		const pixel = Math.max(2, Math.round(((context.canvas.width / 100) * 0.55 * scale) / 2) * 2);
+		const pixel = Math.max(2, Math.round(((context.canvas.width / 100) * 0.8 * scale) / 2) * 2);
 		const arrived = this.clock > SPARK_TRAVEL_TICKS;
 		const smoothing = context.imageSmoothingEnabled;
 		context.imageSmoothingEnabled = false;
 		context.globalAlpha = 1;
+		const glowing = context.globalCompositeOperation;
+		context.globalCompositeOperation = "lighter";
 		if (!arrived) {
 			const unit = (context.canvas.width / 100) * scale;
-			TRAIL.forEach((back, index) => {
-				context.globalAlpha = 0.85 - index * 0.25;
+			for (let step = TRAIL_STEPS; step >= 1; step--) {
+				const back = Math.min(step * TRAIL_STEP, this.progress);
+				const fade = 1 - step / (TRAIL_STEPS + 1);
+				const x = head.x - this.dx * back * unit;
+				const y = head.y + this.dy * back * unit;
 				context.fillStyle = SPARK_GREEN;
-				this.square(context, head.x - this.dx * back * unit, head.y + this.dy * back * unit, pixel);
-			});
-			context.globalAlpha = 1;
+				context.globalAlpha = 0.15 * fade;
+				this.square(context, x, y, pixel * 2);
+				context.globalAlpha = 0.75 * fade;
+				this.square(context, x, y, Math.max(2, Math.round(pixel * (0.4 + fade))));
+			}
 		}
 		const flash = this.clock <= 2 || arrived;
 		if (flash) {
@@ -86,10 +94,21 @@ export class SpawnParticle extends Derive(TDrawable, TRenderable) {
 		}
 		if (!arrived || this.clock === SPARK_TRAVEL_TICKS + 1) {
 			context.fillStyle = SPARK_GREEN;
+			for (const [side, alpha] of [
+				[6, 0.1],
+				[4.5, 0.2],
+				[3, 0.35],
+			] as const) {
+				context.globalAlpha = alpha;
+				this.square(context, head.x, head.y, pixel * side);
+			}
+			context.globalAlpha = 1;
 			this.square(context, head.x, head.y, pixel * 2);
 			context.fillStyle = "#d8ffc0";
 			this.square(context, head.x, head.y, pixel);
 		}
+		context.globalCompositeOperation = glowing;
+		context.globalAlpha = 1;
 		context.imageSmoothingEnabled = smoothing;
 	}
 }
