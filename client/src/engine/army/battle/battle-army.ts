@@ -162,11 +162,11 @@ export class BattleArmy {
 
 	private buffPopups = new Map<BuffSource, BuffPopup>();
 
-	// Shows what a building gives over it. Buffs it gives in the same tick join its open popup.
+	// Shows what a building gives over it. What it gives while its popup is still showing joins that popup.
 	private showBuffPopup(buff: PopupKind, amount: number, source?: BuffSource) {
 		if (!source || amount <= 0 || !(source.position instanceof GridPosition)) return;
 		const open = this.buffPopups.get(source);
-		if (open && open.clock === 0 && this.areaEffects.has(open)) {
+		if (open && this.areaEffects.has(open)) {
 			open.add(buff, amount);
 			return;
 		}

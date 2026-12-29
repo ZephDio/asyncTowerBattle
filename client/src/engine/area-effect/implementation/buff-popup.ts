@@ -7,8 +7,8 @@ import { IconResources } from "../../../renderer/resources/icons.resources";
 import { drawOutlinedText } from "../../../shared/hud-element/battle/army-resume/pixel-meter";
 import type { Buff } from "../../army/battle/army-buff";
 
-// Ticks a popup stays on screen (0.5 s at 32 ticks per second).
-export const BUFF_POPUP_TICKS = 16;
+// Ticks a popup stays on screen (0.625 s at 32 ticks per second).
+export const BUFF_POPUP_TICKS = 20;
 // How high it rises, in grid units.
 const RISE = 2;
 // Where the entries of a cloud sit around its center, in grid units, each spreading further as the popup rises.
@@ -54,7 +54,9 @@ export class BuffPopup extends Derive(TDrawable, TRenderable) {
 	}
 
 	// A gain of a kind the popup already shows adds to it.
+	// Restarts the popup, so what a building gives while it is still showing joins the same cloud.
 	add(kind: PopupKind, amount: number) {
+		this.clock = 0;
 		const shown = this.gains.find((gain) => gain.kind === kind);
 		if (shown) shown.amount += amount;
 		else this.gains.push({ kind, amount });

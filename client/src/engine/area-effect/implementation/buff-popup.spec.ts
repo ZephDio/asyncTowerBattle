@@ -20,7 +20,17 @@ describe("BuffPopup", () => {
 		]);
 	});
 
-	it("removes itself after 16 ticks", () => {
+	it("starts over when something joins it", () => {
+		const popup = new BuffPopup(new GridPosition({ x: 0, y: 0 }), { removeAreaEffect: () => {} });
+		popup.add("food", 1);
+		for (let tick = 0; tick < 5; tick++) popup.tick();
+
+		popup.add("vitality", 1);
+
+		expect(popup.clock).toBe(0);
+	});
+
+	it("removes itself after 20 ticks", () => {
 		const removed: unknown[] = [];
 		const popup = new BuffPopup(new GridPosition({ x: 0, y: 0 }), {
 			removeAreaEffect: (effect) => removed.push(effect),
@@ -30,7 +40,7 @@ describe("BuffPopup", () => {
 		expect(removed).toEqual([]);
 		popup.tick();
 
-		expect(BUFF_POPUP_TICKS).toBe(16);
+		expect(BUFF_POPUP_TICKS).toBe(20);
 		expect(removed).toEqual([popup]);
 	});
 });
