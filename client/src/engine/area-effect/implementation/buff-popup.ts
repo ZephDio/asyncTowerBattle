@@ -28,7 +28,7 @@ export type PopupKind = Buff | "food" | "castle-health";
 
 const ICONS: Record<PopupKind, HTMLImageElement> = {
 	food: IconResources.food.image,
-	"castle-health": IconResources.heartContainer.image,
+	"castle-health": IconResources.castleShield.image,
 	"movement-speed": IconResources.armyBuffMovespeed.image,
 	vitality: IconResources.armyBuffVitality.image,
 	"projectile-damage": IconResources.armyBuffAttack.image,
