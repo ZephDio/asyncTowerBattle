@@ -147,9 +147,10 @@ export class BellPhysics {
 		this.ring(CLICK_PUSH);
 	}
 
-	// Takes the rope by its end: the pointer pulls it from now on.
+	// Takes the rope by its end: the pointer pulls it from now on. A new grab is a new gesture, so it can ring again.
 	grab(point: Point) {
 		this.wake();
+		this.armed = true;
 		this.target = { x: point.x, y: point.y };
 	}
 

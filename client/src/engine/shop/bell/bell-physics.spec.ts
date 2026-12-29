@@ -115,6 +115,22 @@ describe("BellPhysics", () => {
 		expect(armedAt).toBeLessThan(REARM_ENERGY);
 	});
 
+	it("rings again when the rope is grabbed anew and swung hard, even while the bell is still swinging", () => {
+		const bell = new BellPhysics(PIVOT);
+		const swing = () => {
+			const end = { ...bell.ropeEnd };
+			bell.grab(end);
+			run(bell, 1.5, 60, (time) => bell.drag({ x: end.x + 4 * Math.sin(time * 9), y: end.y }));
+			bell.release();
+		};
+		swing();
+		expect(bell.rings).toBe(1);
+		run(bell, 0.3);
+		expect(bell.energy).toBeGreaterThan(REARM_ENERGY);
+		swing();
+		expect(bell.rings).toBe(2);
+	});
+
 	it("keeps the rope's length and follows the pointer within its reach", () => {
 		const bell = new BellPhysics(PIVOT);
 		bell.grab(bell.ropeEnd);
