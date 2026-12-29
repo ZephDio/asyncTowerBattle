@@ -31,6 +31,8 @@ elieslou.com {
 
 Caddy redirects port 80 to HTTPS by itself, sets `Host` and `X-Forwarded-Proto https`, and `client/nginx.conf` forwards that header to the server. Raise the HSTS `max-age` (for example 86400, then 31536000) once everything works; no `includeSubDomains` or preload without a decision.
 
+- Add the Caddy block before a deploy that uses the `https://` default `DEPLOY_URL`: the health check stops with a TLS message otherwise, though the containers may already be up.
+- `client/nginx.conf` trusts the incoming `X-Forwarded-Proto`, so while 8080 is public a direct client can spoof it. The server does not read it today; bind the port to `127.0.0.1` (below) before anything starts to.
 - Google sign-in: add `https://elieslou.com` to the OAuth client's authorized JavaScript origins in Google's console, and remove `http://elieslou.com:8080` once the switch is done. The server has no cookies and its CORS is open, so nothing else depends on the origin.
 - Once HTTPS works, `docker-compose.yml` publishes the game on `127.0.0.1:${APP_PORT:-8080}` only, and port 8080 can leave the firewall list (`networking.firewall.allowedTCPPorts` in the dotfiles). Rollback: put the bind back to `${APP_PORT:-8080}:80`, re-add 8080 to the firewall and set `DEPLOY_URL=http://elieslou.com:8080` in `.deploy.env`.
 - Checks: `curl -I https://elieslou.com` (200, `strict-transport-security`), `curl -I http://elieslou.com` (redirect to https), `curl https://elieslou.com/api/health`, and the certificate dates: `echo | openssl s_client -connect elieslou.com:443 -servername elieslou.com 2>/dev/null | openssl x509 -noout -dates`.
