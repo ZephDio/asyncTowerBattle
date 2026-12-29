@@ -22,6 +22,8 @@ export const TBattleCastle = Subtrait(
 			abstract doorPosition: GridPosition;
 			// Where the units of this castle's army spawn and enter the opponent's board, above (or, mirrored, below) the door.
 			abstract spawnPosition: GridPosition;
+			// The castle casts all battle long: its sprite doesn't show the cast glow.
+			showsCastGlow = false;
 			abstract produceFood(): void;
 			public hooks: BattleArmyHooks;
 			initHooks(hooks: BattleArmyHooks) {

@@ -120,7 +120,9 @@ export const TImageDrawable = (
 				frame?: SpriteFrame,
 			) {
 				this.drawImage(context, size, position, image, theta, frame);
-				const cast = (this as { castInProgress?: { progress: number; cost: number } | null }).castInProgress;
+				const piece = this as { castInProgress?: { progress: number; cost: number } | null; showsCastGlow?: boolean };
+				if (piece.showsCastGlow === false) return;
+				const cast = piece.castInProgress;
 				if (!cast || cast.cost <= 0) return;
 				const ratio = Math.min(1, Math.max(0, cast.progress / cast.cost));
 				const left = position.x - size.width / 2;
