@@ -437,7 +437,7 @@ function fisherman(brush: Brush, { x, y, facing }: Fisherman, seconds: number) {
 	const sink = Math.sin(seconds * 1.3) > 0.55 ? 1 : 0;
 	const sway = Math.round(Math.sin(seconds * 1.1) * 0.5 + 0.5);
 	const nibble = wrap(seconds, 7);
-	const dip = nibble > 5.5 && nibble < 6.4 ? 1 + Math.round(Math.sin(nibble * 25)) : 0;
+	const dip = nibble > 5.5 && nibble < 6.4 ? 1 + (Math.sin(nibble * 25) > 0 ? 1 : 0) : 0;
 	const bob = Math.round(Math.sin(seconds * 2.2) * 0.5 + 0.5);
 	brush.rect(left(0, 2), y - 5 + sink, 3, 2, "#e8c76a");
 	brush.rect(left(-1, 3), y - 4 + sink, 5, 1, "#c9a449");
@@ -609,7 +609,11 @@ function waterFrames(scenery: Pixels): WaterFrame[] {
 			const sample = samples[nearest]!;
 			const dx = x - sample.x;
 			const dy = y - sample.y;
-			cells.push({ x, y, u: Math.round(along[nearest]! + dx * tx + dy * ty), v: Math.round(dx * -ty + dy * tx),
+			cells.push({
+				x,
+				y,
+				u: Math.round(along[nearest]! + dx * tx + dy * ty),
+				v: Math.round(dx * -ty + dy * tx),
 				speed: Math.max(2, Math.min(4, Math.round(2 + ((y - HORIZON) / (LANDSCAPE_HEIGHT - HORIZON)) * 2))),
 			});
 		}
