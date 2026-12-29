@@ -123,7 +123,7 @@ describe("BellPhysics", () => {
 		for (let i = 1; i < bell.rope.length; i++) {
 			const a = at(bell.rope, i - 1);
 			const b = at(bell.rope, i);
-			expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(4.6 / 6, 0);
+			expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(5 / 6, 0);
 		}
 	});
 

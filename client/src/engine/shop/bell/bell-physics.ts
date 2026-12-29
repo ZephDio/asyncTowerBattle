@@ -39,17 +39,17 @@ const REST_ENERGY = 0.002;
 const REST_ROPE_SPEED = 0.0004;
 
 // Geometry, from the pivot along the bell's axis.
-export const BELL_TOP = 0.4;
-export const BELL_LENGTH = 2.9;
-export const BELL_TOP_HALF_WIDTH = 0.9;
-export const BELL_BOTTOM_HALF_WIDTH = 1.9;
-export const ROPE_LENGTH = 4.6;
+export const BELL_TOP = 0.48;
+export const BELL_LENGTH = 3.48;
+export const BELL_TOP_HALF_WIDTH = 1.08;
+export const BELL_BOTTOM_HALF_WIDTH = 2.28;
+export const ROPE_LENGTH = 5;
 const ROPE_SEGMENTS = 6;
 const ROPE_GRAVITY = 40;
 const ROPE_DRAG = 0.985;
 const ROPE_PASSES = 8;
 // How near a point has to be to the rope to grab it: wide enough for a finger.
-export const GRAB_RADIUS = 1.8;
+export const GRAB_RADIUS = 2.2;
 
 export class BellPhysics {
 	angle = 0;

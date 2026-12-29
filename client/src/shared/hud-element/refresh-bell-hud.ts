@@ -12,16 +12,16 @@ import { BELL_LENGTH, at, BELL_TOP, BellPhysics, ROPE_LENGTH } from "../../engin
 import { REFRESH_COST } from "../../engine/shop/refresh-cost";
 
 // Where the bell hangs: the hook at the end of the bracket that sticks out of the SHOP sign's top right corner.
-export const BELL_PIVOT = { x: 87.2, y: 51.9 };
+export const BELL_PIVOT = { x: 88.4, y: 51.8 };
 // Screen units per art pixel of the bell and its bracket (the army banner's), and of the tag (the price signs').
-const ART_PIXEL = 0.2;
-const TAG_PIXEL = 0.14;
+const ART_PIXEL = 0.24;
+const TAG_PIXEL = 0.168;
 // Where the arm's hook is in its sprite, in art pixels (scripts/generate-ring-bell.py).
 const ARM_HOOK = { x: 35, y: 5 };
 const BELL_SPRITE = { width: 19, height: 15 };
 const CLAPPER_SPRITE = { width: 5, height: 19 };
 // The tag hangs under the bracket, left of the bell.
-const TAG_CENTER = { x: 83.0, y: 50.6 };
+const TAG_CENTER = { x: 83.7, y: 50.3 };
 const TAG_BOARD = 13;
 const TAG_FACE = { top: 2, bottom: 11 };
 const TAG_ICON = 9;
@@ -40,7 +40,7 @@ const RING_MS = 350;
 // are performance.now() times.
 export class RefreshBellHud extends Derive(
 	TCollider,
-	THitbox(new HitBox([[new Rectangle({ width: 3.8, height: 3 }), new ScreenPosition({ x: 0, y: 0 })]])),
+	THitbox(new HitBox([[new Rectangle({ width: 4.6, height: 3.6 }), new ScreenPosition({ x: 0, y: 0 })]])),
 	TDrawable,
 	TRenderable,
 ) {
@@ -57,7 +57,7 @@ export class RefreshBellHud extends Derive(
 	public type = "bell";
 	// The bell's body at rest, for what points at it.
 	public position = new ScreenPosition({ x: BELL_PIVOT.x, y: BELL_PIVOT.y - (BELL_TOP + BELL_LENGTH) / 2 });
-	size = { width: 3.8, height: BELL_LENGTH - BELL_TOP };
+	size = { width: 4.6, height: BELL_LENGTH - BELL_TOP };
 
 	// Where the rope's end hangs at rest.
 	get restRopeEnd() {
