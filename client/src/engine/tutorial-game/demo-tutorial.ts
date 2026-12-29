@@ -181,7 +181,7 @@ export const demoTutorial: TutorialScript = {
 		},
 		{
 			id: "unit-on-barrack",
-			message: "Its production can be overridden: drop the Go-Goat on the barrack and it trains the Go-Goat instead.",
+			message: "Its production can be overridden: drop the Go-Goat on the barrack and it produces the Go-Goat instead.",
 			highlight: { cells: [[3, 5]], offers: [2] },
 			allow: { buy: [2], drop: [[3, 5]] },
 			until: { type: "bought", slot: 2 },
