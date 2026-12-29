@@ -425,22 +425,44 @@ function riverside(pixels: Pixels, random: () => number, from = HORIZON + 6, to 
 
 // A fisherman sitting at the end of the dock, with a straw hat, a rod and a line to a bobber on the water. `facing` is
 // -1 toward the left and 1 toward the right.
-function fisherman(pixels: Pixels, x: number, y: number, facing: -1 | 1) {
+type Brush = { rect(x: number, y: number, width: number, height: number, color: string): void };
+
+type Fisherman = { x: number; y: number; facing: -1 | 1 };
+
+// Drawn each frame. Idle: he breathes (hat and head sink a pixel now and then), the rod tip sways with the line and
+// the bobber riding it, ripples spread round the bobber, and every few seconds a fish nibbles and drags it under.
+function fisherman(brush: Brush, { x, y, facing }: Fisherman, seconds: number) {
 	const at = (dx: number) => x + facing * dx;
-	pixels.rect(Math.min(at(0), at(2)), y - 5, 3, 2, "#e8c76a");
-	pixels.rect(Math.min(at(-1), at(3)), y - 4, 5, 1, "#c9a449");
-	pixels.rect(Math.min(at(1), at(2)), y - 3, 2, 2, "#f1c9a0");
-	pixels.rect(Math.min(at(0), at(2)), y - 1, 3, 3, "#c0463c");
-	pixels.rect(Math.min(at(0), at(3)), y + 2, 4, 1, "#3d4a78");
-	pixels.set(at(3), y + 3, "#3d4a78");
-	for (let i = 0; i < 9; i++) pixels.set(at(3 + i), y - 3 - Math.floor(i / 2), "#5a3d22");
-	for (let i = 0; i < 9; i++) pixels.set(at(11), y - 7 + i, "#e9eef5");
-	pixels.set(at(11), y + 2, "#e04b3c");
-	pixels.set(at(11), y + 3, "#fff4dc");
+	const left = (a: number, b: number) => Math.min(at(a), at(b));
+	const sink = Math.sin(seconds * 1.3) > 0.55 ? 1 : 0;
+	const sway = Math.round(Math.sin(seconds * 1.1) * 0.5 + 0.5);
+	const nibble = wrap(seconds, 7);
+	const dip = nibble > 5.5 && nibble < 6.4 ? 1 + Math.round(Math.sin(nibble * 25)) : 0;
+	const bob = Math.round(Math.sin(seconds * 2.2) * 0.5 + 0.5);
+	brush.rect(left(0, 2), y - 5 + sink, 3, 2, "#e8c76a");
+	brush.rect(left(-1, 3), y - 4 + sink, 5, 1, "#c9a449");
+	brush.rect(left(1, 2), y - 3 + sink, 2, 2 - sink, "#f1c9a0");
+	brush.rect(left(0, 2), y - 1, 3, 3, "#c0463c");
+	brush.rect(left(0, 3), y + 2, 4, 1, "#3d4a78");
+	brush.rect(at(3), y + 3, 1, 1, "#3d4a78");
+	let tip = y - 3;
+	for (let i = 0; i < 9; i++) {
+		const bend = i >= 6 ? Math.round(sway * ((i - 5) / 3)) : 0;
+		tip = y - 3 - Math.floor(i / 2) + bend;
+		brush.rect(at(3 + i), tip, 1, 1, "#5a3d22");
+	}
+	const water = y + 2;
+	const bobber = water + bob + dip;
+	brush.rect(at(11), tip + 1, 1, Math.max(1, bobber - tip - 1), "#e9eef5");
+	brush.rect(at(11), bobber, 1, 1, "#e04b3c");
+	brush.rect(at(11), bobber + 1, 1, 1, "#fff4dc");
+	const ring = Math.floor(seconds * 1.5) % 2;
+	brush.rect(at(11 - 2 - ring), water + 2, 2 + 2 * ring + 1, 1, "#8fd0f4");
+	if (dip) brush.rect(at(11 - 1), water + 3, 3, 1, "#8fd0f4");
 }
 
 // A wooden dock jutting into the river from its right bank, with posts, a fisherman at its end and a few lily pads.
-function dock(pixels: Pixels, random: () => number, y: number) {
+function dock(pixels: Pixels, random: () => number, y: number, fishermen: Fisherman[]) {
 	const sample = riverSamples().reduce((best, s) => (Math.abs(s.y - y) < Math.abs(best.y - y) ? s : best));
 	const bank = Math.round(sample.x + sample.half + 3);
 	const end = Math.round(sample.x + sample.half * 0.3);
@@ -452,7 +474,7 @@ function dock(pixels: Pixels, random: () => number, y: number) {
 		pixels.rect(post, y + 1, 1, 4, WOOD.dark);
 		pixels.set(post, y + 1, WOOD.shade);
 	}
-	fisherman(pixels, end + 2, y - 2, -1);
+	fishermen.push({ x: end + 2, y: y - 2, facing: -1 });
 	lily(pixels, end - 3, y + 3, true);
 	lily(pixels, end + 4, y + 5, false);
 	reeds(pixels, bank + 4, y + 3, 3, random);
@@ -563,6 +585,7 @@ export class Landscape {
 		private readonly sky: HTMLCanvasElement,
 		private readonly scenery: HTMLCanvasElement,
 		private readonly flags: Flag[],
+		private readonly fishermen: Fisherman[],
 	) {
 		this.frame = document.createElement("canvas");
 		this.frame.width = LANDSCAPE_WIDTH;
@@ -591,6 +614,13 @@ export class Landscape {
 			for (const [dx, dy] of frame) context.fillRect(left + dx, y + bob + dy, 1, 1);
 		}
 		for (const flag of this.flags) this.drawFlag(context, flag, seconds);
+		const brush: Brush = {
+			rect: (rx, ry, width, height, color) => {
+				context.fillStyle = color;
+				context.fillRect(rx, ry, width, height);
+			},
+		};
+		for (const man of this.fishermen) fisherman(brush, man, seconds);
 		return this.frame;
 	}
 
@@ -613,6 +643,7 @@ export function paintLandscape(seed = 7): Landscape {
 	drawSky(skyPixels);
 	const pixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_FULL_HEIGHT);
 	const flags: Flag[] = [];
+	const fishermen: Fisherman[] = [];
 	meadow(pixels, random);
 	ridge(
 		pixels,
@@ -649,7 +680,7 @@ export function paintLandscape(seed = 7): Landscape {
 	river(pixels, random);
 	riverside(pixels, random);
 	riverside(pixels, seeded(21), LANDSCAPE_HEIGHT - 3, pixels.height - 3);
-	dock(pixels, random, 213);
+	dock(pixels, random, 213, fishermen);
 	forest(pixels, random, HORIZON + 1);
-	return new Landscape(paintCanvas(skyPixels), paintCanvas(pixels), flags);
+	return new Landscape(paintCanvas(skyPixels), paintCanvas(pixels), flags, fishermen);
 }
