@@ -2,6 +2,10 @@
 // a river, over a meadow. It is drawn once, in a small canvas, and scaled up without smoothing so its pixels stay hard.
 // The same seed always gives the same landscape.
 //
+// The sky, the scenery (everything from the mountains down, transparent over the sky) and the castle's flag poles are
+// painted once. The drifting clouds, the flying birds and the castle's flags are drawn each frame between and over
+// them, so the clouds pass behind the mountains and the castle.
+//
 // The canvas is taller than one screen: GROUND_EXTRA more rows of meadow sit under the first screen. The shop shows
 // the landscape from its first row (a high horizon over the meadow where its grids stand); the battle's tall grid
 // is a view from above that starts at the top of the screen, so it shows the landscape GROUND_EXTRA rows lower, the
@@ -149,7 +153,10 @@ function forest(pixels: Pixels, random: () => number, y: number) {
 	pixels.rect(0, y - 1, pixels.width, 4, FOREST[1]!);
 }
 
-function castle(pixels: Pixels, x: number, ground: number) {
+// The top of a flag pole: the flag hangs from it, drawn each frame.
+type Flag = { x: number; y: number };
+
+function castle(pixels: Pixels, x: number, ground: number, flags: Flag[]) {
 	const tower = (left: number, width: number, height: number, roof: boolean) => {
 		pixels.rect(left, ground - height, width, height, STONE.body);
 		pixels.rect(left, ground - height, 1, height, STONE.light);
@@ -159,7 +166,7 @@ function castle(pixels: Pixels, x: number, ground: number) {
 				pixels.rect(left - 1 + r, ground - height - r - 1, width + 2 - 2 * r, 1, STONE.roof);
 			}
 			pixels.rect(left + Math.floor(width / 2), ground - height - width / 2 - 4, 1, 3, "#5b4a3a");
-			pixels.rect(left + Math.floor(width / 2) + 1, ground - height - width / 2 - 4, 3, 2, "#d94a3c");
+			flags.push({ x: left + Math.floor(width / 2) + 1, y: ground - height - width / 2 - 4 });
 		} else {
 			for (let i = 0; i < width; i += 2) pixels.rect(left + i, ground - height - 1, 1, 1, STONE.body);
 		}
@@ -343,8 +350,8 @@ function river(pixels: Pixels, first: () => number) {
 			if (!isWater(x, y)) continue;
 			const edgeLeft = !isWater(x - 1, y);
 			const edgeRight = !isWater(x + 1, y);
-			const ripple = (x * 5 + y * 3 + Math.floor(random() * 2)) % 11 === 0;
-			pixels.set(x, y, ripple ? WATER.light : edgeLeft || !isWater(x - 2, y) ? WATER.deep : WATER.body);
+			random();
+			pixels.set(x, y, edgeLeft || !isWater(x - 2, y) ? WATER.deep : WATER.body);
 			if (edgeLeft) pixels.set(x - 1, y, y % 2 === 0 ? WATER.sand : WATER.bank);
 			if (edgeRight) pixels.set(x + 1, y, y % 2 === 0 ? WATER.sand : WATER.bank);
 			if (edgeLeft) pixels.set(x - 2, y, GRASS.dark);
@@ -418,22 +425,44 @@ function riverside(pixels: Pixels, random: () => number, from = HORIZON + 6, to 
 
 // A fisherman sitting at the end of the dock, with a straw hat, a rod and a line to a bobber on the water. `facing` is
 // -1 toward the left and 1 toward the right.
-function fisherman(pixels: Pixels, x: number, y: number, facing: -1 | 1) {
+type Brush = { rect(x: number, y: number, width: number, height: number, color: string): void };
+
+type Fisherman = { x: number; y: number; facing: -1 | 1 };
+
+// Drawn each frame. Idle: he breathes (hat and head sink a pixel now and then), the rod tip sways with the line and
+// the bobber riding it, ripples spread round the bobber, and every few seconds a fish nibbles and drags it under.
+function fisherman(brush: Brush, { x, y, facing }: Fisherman, seconds: number) {
 	const at = (dx: number) => x + facing * dx;
-	pixels.rect(Math.min(at(0), at(2)), y - 5, 3, 2, "#e8c76a");
-	pixels.rect(Math.min(at(-1), at(3)), y - 4, 5, 1, "#c9a449");
-	pixels.rect(Math.min(at(1), at(2)), y - 3, 2, 2, "#f1c9a0");
-	pixels.rect(Math.min(at(0), at(2)), y - 1, 3, 3, "#c0463c");
-	pixels.rect(Math.min(at(0), at(3)), y + 2, 4, 1, "#3d4a78");
-	pixels.set(at(3), y + 3, "#3d4a78");
-	for (let i = 0; i < 9; i++) pixels.set(at(3 + i), y - 3 - Math.floor(i / 2), "#5a3d22");
-	for (let i = 0; i < 9; i++) pixels.set(at(11), y - 7 + i, "#e9eef5");
-	pixels.set(at(11), y + 2, "#e04b3c");
-	pixels.set(at(11), y + 3, "#fff4dc");
+	const left = (a: number, b: number) => Math.min(at(a), at(b));
+	const sink = Math.sin(seconds * 1.3) > 0.55 ? 1 : 0;
+	const sway = Math.round(Math.sin(seconds * 1.1) * 0.5 + 0.5);
+	const nibble = wrap(seconds, 7);
+	const dip = nibble > 5.5 && nibble < 6.4 ? 1 + (Math.sin(nibble * 25) > 0 ? 1 : 0) : 0;
+	const bob = Math.round(Math.sin(seconds * 2.2) * 0.5 + 0.5);
+	brush.rect(left(0, 2), y - 5 + sink, 3, 2, "#e8c76a");
+	brush.rect(left(-1, 3), y - 4 + sink, 5, 1, "#c9a449");
+	brush.rect(left(1, 2), y - 3 + sink, 2, 2 - sink, "#f1c9a0");
+	brush.rect(left(0, 2), y - 1, 3, 3, "#c0463c");
+	brush.rect(left(0, 3), y + 2, 4, 1, "#3d4a78");
+	brush.rect(at(3), y + 3, 1, 1, "#3d4a78");
+	let tip = y - 3;
+	for (let i = 0; i < 9; i++) {
+		const bend = i >= 6 ? Math.round(sway * ((i - 5) / 3)) : 0;
+		tip = y - 3 - Math.floor(i / 2) + bend;
+		brush.rect(at(3 + i), tip, 1, 1, "#5a3d22");
+	}
+	const water = y + 2;
+	const bobber = water + bob + dip;
+	brush.rect(at(11), tip + 1, 1, Math.max(1, bobber - tip - 1), "#e9eef5");
+	brush.rect(at(11), bobber, 1, 1, "#e04b3c");
+	brush.rect(at(11), bobber + 1, 1, 1, "#fff4dc");
+	const ring = Math.floor(seconds * 1.5) % 2;
+	brush.rect(at(11 - 2 - ring), water + 2, 2 + 2 * ring + 1, 1, "#8fd0f4");
+	if (dip) brush.rect(at(11 - 1), water + 3, 3, 1, "#8fd0f4");
 }
 
 // A wooden dock jutting into the river from its right bank, with posts, a fisherman at its end and a few lily pads.
-function dock(pixels: Pixels, random: () => number, y: number) {
+function dock(pixels: Pixels, random: () => number, y: number, fishermen: Fisherman[]) {
 	const sample = riverSamples().reduce((best, s) => (Math.abs(s.y - y) < Math.abs(best.y - y) ? s : best));
 	const bank = Math.round(sample.x + sample.half + 3);
 	const end = Math.round(sample.x + sample.half * 0.3);
@@ -445,7 +474,7 @@ function dock(pixels: Pixels, random: () => number, y: number) {
 		pixels.rect(post, y + 1, 1, 4, WOOD.dark);
 		pixels.set(post, y + 1, WOOD.shade);
 	}
-	fisherman(pixels, end + 2, y - 2, -1);
+	fishermen.push({ x: end + 2, y: y - 2, facing: -1 });
 	lily(pixels, end - 3, y + 3, true);
 	lily(pixels, end + 4, y + 5, false);
 	reeds(pixels, bank + 4, y + 3, 3, random);
@@ -508,26 +537,185 @@ function lowerMeadow(pixels: Pixels) {
 	}
 }
 
-function bird(pixels: Pixels, x: number, y: number) {
-	pixels.set(x, y, "#2b3d63");
-	pixels.set(x + 1, y + 1, "#2b3d63");
-	pixels.set(x + 2, y, "#2b3d63");
-	pixels.set(x + 3, y + 1, "#2b3d63");
-	pixels.set(x + 4, y, "#2b3d63");
+const BIRD_COLOR = "#2b3d63";
+// Wing beats: wings up, level, down, level.
+const BIRD_FRAMES: [number, number][][] = [
+	[[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+	[[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+	[[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+	[[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+];
+const BIRD_SPEED = 14;
+const BIRD_FLAPS_PER_SECOND = 5;
+const BIRD_SPAN = LANDSCAPE_WIDTH + 40;
+const BIRDS = [
+	{ x: 120, y: 16, phase: 0 },
+	{ x: 132, y: 21, phase: 2 },
+	{ x: 300, y: 30, phase: 1 },
+];
+
+// Pixels per second, slow: a cloud takes minutes to cross the sky, the bigger and nearer ones a little faster.
+const CLOUDS = [
+	{ x: 40, y: 10, size: 22, speed: 2.2 },
+	{ x: 150, y: 24, size: 14, speed: 1.4 },
+	{ x: 250, y: 8, size: 26, speed: 2.6 },
+	{ x: 330, y: 22, size: 16, speed: 1.6 },
+	{ x: 90, y: 34, size: 10, speed: 1.1 },
+];
+
+const FLAG_COLOR = "#d94a3c";
+const FLAG_SHADE = "#a8352b";
+const FLAG_LENGTH = 4;
+
+// The glint pattern repeats every WATER_PERIOD pixels along the river; the loop is eight periods of frames long so a
+// pixel that moves 2, 3 or 4 eighths of a pixel per frame comes back to where it began.
+const WATER_PERIOD = 11;
+const WATER_FRAMES = WATER_PERIOD * 8;
+const WATER_FRAMES_PER_SECOND = 5.6;
+
+type WaterFrame = { canvas: HTMLCanvasElement; x: number; y: number };
+
+// Experimental. The river's open water drawn each frame as a set of overlays: light glints and dark dither flowing
+// along the river's course, only over pixels that are plain water in the finished scenery (not banks, lilies, the
+// dock). Each water pixel is placed by its distance along the course and across it, from its nearest sample.
+function waterFrames(scenery: Pixels): WaterFrame[] {
+	const [bodyR, bodyG, bodyB] = hex(WATER.body);
+	const mix = (a: number, b: number) => (((a * 374761393 + b * 668265263) ^ (a << 7)) >>> 3) & 1;
+	const samples = riverSamples();
+	const along: number[] = [0];
+	for (let i = 1; i < samples.length; i++) {
+		along.push(along[i - 1]! + Math.hypot(samples[i]!.x - samples[i - 1]!.x, samples[i]!.y - samples[i - 1]!.y));
+	}
+	const cells: { x: number; y: number; u: number; v: number; speed: number }[] = [];
+	const data = scenery.data.data;
+	for (let y = HORIZON; y < scenery.height; y++) {
+		for (let x = 0; x < scenery.width; x++) {
+			const at = (y * scenery.width + x) * 4;
+			if (data[at] !== bodyR || data[at + 1] !== bodyG || data[at + 2] !== bodyB) continue;
+			let nearest = 0;
+			let best = Number.POSITIVE_INFINITY;
+			samples.forEach((sample, i) => {
+				const distance = (sample.x - x) ** 2 + (sample.y - y) ** 2;
+				if (distance < best) {
+					best = distance;
+					nearest = i;
+				}
+			});
+			const before = samples[Math.max(0, nearest - 1)]!;
+			const after = samples[Math.min(samples.length - 1, nearest + 1)]!;
+			const length = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+			const tx = (after.x - before.x) / length;
+			const ty = (after.y - before.y) / length;
+			const sample = samples[nearest]!;
+			const dx = x - sample.x;
+			const dy = y - sample.y;
+			cells.push({
+				x,
+				y,
+				u: Math.round(along[nearest]! + dx * tx + dy * ty),
+				v: Math.round(dx * -ty + dy * tx),
+				speed: Math.max(2, Math.min(4, Math.round(2 + ((y - HORIZON) / (LANDSCAPE_HEIGHT - HORIZON)) * 2))),
+			});
+		}
+	}
+	const left = Math.min(...cells.map((cell) => cell.x));
+	const top = Math.min(...cells.map((cell) => cell.y));
+	const width = Math.max(...cells.map((cell) => cell.x)) - left + 1;
+	const height = Math.max(...cells.map((cell) => cell.y)) - top + 1;
+	return Array.from({ length: WATER_FRAMES }, (_, frame) => {
+		const overlay = new Pixels(width, height);
+		for (const { x, y, u, v, speed } of cells) {
+			const key = wrap(u - Math.floor((frame * speed) / 8), WATER_PERIOD);
+			const across = wrap(v, WATER_PERIOD);
+			if ((across * 5 + key * 3 + mix(across, key)) % WATER_PERIOD === 0) overlay.set(x - left, y - top, WATER.light);
+			else if ((across * 3 + key * 2 + 5 + mix(key, across)) % WATER_PERIOD === 0) {
+				overlay.set(x - left, y - top, WATER.deep);
+			}
+		}
+		return { canvas: paintCanvas(overlay), x: left, y: top };
+	});
 }
 
-export function paintLandscape(seed = 7): HTMLCanvasElement {
+const wrap = (value: number, span: number) => ((value % span) + span) % span;
+
+function paintCanvas(pixels: Pixels) {
+	const canvas = document.createElement("canvas");
+	canvas.width = pixels.width;
+	canvas.height = pixels.height;
+	canvas.getContext("2d")!.putImageData(pixels.data, 0, 0);
+	return canvas;
+}
+
+export class Landscape {
+	private readonly frame: HTMLCanvasElement;
+	private readonly clouds: HTMLCanvasElement[];
+
+	constructor(
+		private readonly sky: HTMLCanvasElement,
+		private readonly scenery: HTMLCanvasElement,
+		private readonly flags: Flag[],
+		private readonly fishermen: Fisherman[],
+		private readonly water: WaterFrame[],
+	) {
+		this.frame = document.createElement("canvas");
+		this.frame.width = LANDSCAPE_WIDTH;
+		this.frame.height = LANDSCAPE_FULL_HEIGHT;
+		this.clouds = CLOUDS.map(({ size }) => {
+			const pixels = new Pixels(size, 5);
+			cloud(pixels, 0, 0, size);
+			return paintCanvas(pixels);
+		});
+	}
+
+	// The whole landscape at `seconds` (any clock: it only moves things).
+	draw(seconds: number): HTMLCanvasElement {
+		const context = this.frame.getContext("2d")!;
+		context.drawImage(this.sky, 0, 0);
+		CLOUDS.forEach(({ x, y, size, speed }, index) => {
+			const span = LANDSCAPE_WIDTH + size;
+			context.drawImage(this.clouds[index]!, Math.round(wrap(x + size + speed * seconds, span) - size), y);
+		});
+		context.drawImage(this.scenery, 0, 0);
+		const water = this.water[Math.floor(seconds * WATER_FRAMES_PER_SECOND) % WATER_FRAMES]!;
+		context.drawImage(water.canvas, water.x, water.y);
+		context.fillStyle = BIRD_COLOR;
+		for (const { x, y, phase } of BIRDS) {
+			const left = Math.round(wrap(x + BIRD_SPEED * seconds + 10, BIRD_SPAN) - 10);
+			const frame = BIRD_FRAMES[(Math.floor(seconds * BIRD_FLAPS_PER_SECOND) + phase) % BIRD_FRAMES.length]!;
+			const bob = Math.round(Math.sin(seconds * 0.8 + phase) * 1.5);
+			for (const [dx, dy] of frame) context.fillRect(left + dx, y + bob + dy, 1, 1);
+		}
+		for (const flag of this.flags) this.drawFlag(context, flag, seconds);
+		const brush: Brush = {
+			rect: (rx, ry, width, height, color) => {
+				context.fillStyle = color;
+				context.fillRect(rx, ry, width, height);
+			},
+		};
+		for (const man of this.fishermen) fisherman(brush, man, seconds);
+		return this.frame;
+	}
+
+	// A two-row flag streaming right from its pole, a wave running down it that grows away from the pole.
+	private drawFlag(context: CanvasRenderingContext2D, { x, y }: Flag, seconds: number) {
+		const gust = 0.75 + 0.25 * Math.sin(seconds * 0.7 + x);
+		for (let i = 0; i < FLAG_LENGTH; i++) {
+			const wave = Math.round(Math.sin(seconds * 6 - i * 1.3 + x) * (i / (FLAG_LENGTH - 1)) * 1.2 * gust);
+			context.fillStyle = FLAG_COLOR;
+			context.fillRect(x + i, y + wave, 1, 1);
+			context.fillStyle = FLAG_SHADE;
+			context.fillRect(x + i, y + wave + 1, 1, 1);
+		}
+	}
+}
+
+export function paintLandscape(seed = 7): Landscape {
 	const random = seeded(seed);
+	const skyPixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_FULL_HEIGHT);
+	drawSky(skyPixels);
 	const pixels = new Pixels(LANDSCAPE_WIDTH, LANDSCAPE_FULL_HEIGHT);
-	drawSky(pixels);
-	cloud(pixels, 40, 10, 22);
-	cloud(pixels, 150, 24, 14);
-	cloud(pixels, 250, 8, 26);
-	cloud(pixels, 330, 22, 16);
-	cloud(pixels, 90, 34, 10);
-	bird(pixels, 120, 16);
-	bird(pixels, 132, 21);
-	bird(pixels, 300, 30);
+	const flags: Flag[] = [];
+	const fishermen: Fisherman[] = [];
 	meadow(pixels, random);
 	ridge(
 		pixels,
@@ -556,7 +744,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 		],
 		HORIZON,
 	);
-	castle(pixels, 150, HORIZON - 1);
+	castle(pixels, 150, HORIZON - 1, flags);
 	smallTower(pixels, 56, HORIZON - 1);
 	windmill(pixels, 372, HORIZON - 1);
 	props(pixels, random);
@@ -564,11 +752,7 @@ export function paintLandscape(seed = 7): HTMLCanvasElement {
 	river(pixels, random);
 	riverside(pixels, random);
 	riverside(pixels, seeded(21), LANDSCAPE_HEIGHT - 3, pixels.height - 3);
-	dock(pixels, random, 213);
+	dock(pixels, random, 213, fishermen);
 	forest(pixels, random, HORIZON + 1);
-	const canvas = document.createElement("canvas");
-	canvas.width = pixels.width;
-	canvas.height = pixels.height;
-	canvas.getContext("2d")!.putImageData(pixels.data, 0, 0);
-	return canvas;
+	return new Landscape(paintCanvas(skyPixels), paintCanvas(pixels), flags, fishermen, waterFrames(pixels));
 }

@@ -2,7 +2,7 @@ import { GameWrapper } from "../../engine/wrap";
 import { Cell, ScreenPosition } from "../../shared/position";
 import { Size } from "../../shared/size";
 import { Renderer } from "../renderer";
-import { GROUND_EXTRA, LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, paintLandscape } from "./landscape";
+import { GROUND_EXTRA, LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, type Landscape, paintLandscape } from "./landscape";
 
 export const proportion = 16 / 9;
 // The screen's height in units (a hundredth of its width, y going up from the bottom).
@@ -74,8 +74,8 @@ export class CanvasRenderer implements Renderer {
 			.map((drawable) => drawable.render(this.context));
 	}
 
-	// The landscape, painted once in a small canvas and scaled up with hard pixels.
-	private landscape: HTMLCanvasElement | null = null;
+	// The landscape, painted once in a small canvas (its clouds, birds and flags move each frame) and scaled up with hard pixels.
+	private landscape: Landscape | null = null;
 
 	// The landscape row at the top of the screen: 0 in the shop, GROUND_EXTRA in battle, eased between the two.
 	private scroll = { from: 0, to: 0, start: 0 };
@@ -101,7 +101,7 @@ export class CanvasRenderer implements Renderer {
 		this.context.imageSmoothingEnabled = false;
 		const top = this.landscapeTop(performance.now());
 		this.context.drawImage(
-			this.landscape,
+			this.landscape.draw(performance.now() / 1000),
 			0,
 			top,
 			LANDSCAPE_WIDTH,
