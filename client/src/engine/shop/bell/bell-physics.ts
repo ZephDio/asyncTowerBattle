@@ -26,6 +26,8 @@ export const CLAPPER_LIMIT = 0.35;
 const CLAPPER_BOUNCE = 0.4;
 // Slowest hit of the clapper on the wall that is a ring (rad/s).
 export const RING_SPEED = 1.2;
+// A swing rings when the clapper hits both walls, one after the other, within this long (seconds).
+export const DOUBLE_HIT_WINDOW = 1.2;
 // While the rope is held, the bell is pulled to the angle of the pointer like a spring.
 const PULL_STIFFNESS = 70;
 const PULL_DAMPING = 9;
@@ -66,6 +68,10 @@ export class BellPhysics {
 	// Strength of the last clapper hit, for the feedback.
 	lastHit = 0;
 	private armed = true;
+	private clock = 0;
+	// The wall the clapper hit last (-1 left, 1 right, 0 none) and when, for the double hit a swing needs.
+	private hitSide = 0;
+	private hitAt = 0;
 	private resting = true;
 	private target: Point | null = null;
 	private leftover = 0;
@@ -125,11 +131,15 @@ export class BellPhysics {
 	}
 
 	step(dt: number) {
+		this.clock += dt;
 		if (this.target) this.pull(dt);
 		else this.swing(dt);
 		this.swingClapper(dt);
 		this.moveRope(dt);
-		if (!this.target && !this.armed && this.energy < REARM_ENERGY) this.armed = true;
+		if (!this.target && !this.armed && this.energy < REARM_ENERGY) {
+			this.armed = true;
+			this.hitSide = 0;
+		}
 		if (!this.target && this.isQuiet()) {
 			this.hang();
 			this.resting = true;
@@ -151,6 +161,7 @@ export class BellPhysics {
 	grab(point: Point) {
 		this.wake();
 		this.armed = true;
+		this.hitSide = 0;
 		this.target = { x: point.x, y: point.y };
 	}
 
@@ -241,7 +252,11 @@ export class BellPhysics {
 		this.clapper = this.angle + side * CLAPPER_LIMIT;
 		if (speed <= 0) return;
 		this.clapperVelocity = this.velocity - CLAPPER_BOUNCE * (this.clapperVelocity - this.velocity);
-		if (speed >= RING_SPEED) this.ring(speed);
+		if (speed < RING_SPEED || !this.armed) return;
+		const answered = this.hitSide === -side && this.clock - this.hitAt <= DOUBLE_HIT_WINDOW;
+		this.hitSide = side;
+		this.hitAt = this.clock;
+		if (answered) this.ring(speed);
 	}
 
 	private moveRope(dt: number) {

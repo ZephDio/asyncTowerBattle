@@ -115,12 +115,22 @@ describe("BellPhysics", () => {
 		expect(armedAt).toBeLessThan(REARM_ENERGY);
 	});
 
+	it("does not ring for a swing that hits the clapper only once", () => {
+		const bell = new BellPhysics(PIVOT);
+		const end = { ...bell.ropeEnd };
+		bell.grab(end);
+		run(bell, 1, 60, () => bell.drag({ x: end.x + 4, y: end.y }));
+		bell.release();
+		run(bell, 20);
+		expect(bell.rings).toBe(0);
+	});
+
 	it("rings again when the rope is grabbed anew and swung hard, even while the bell is still swinging", () => {
 		const bell = new BellPhysics(PIVOT);
 		const swing = () => {
 			const end = { ...bell.ropeEnd };
 			bell.grab(end);
-			run(bell, 1.5, 60, (time) => bell.drag({ x: end.x + 4 * Math.sin(time * 9), y: end.y }));
+			run(bell, 1.5, 60, (time) => bell.drag({ x: PIVOT.x + 6 * Math.sin(time * 9), y: end.y }));
 			bell.release();
 		};
 		swing();
