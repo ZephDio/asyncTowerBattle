@@ -20,7 +20,7 @@
 
 ## HTTPS
 
-TLS ends on the host, not in the containers. On helium a Caddy container (host network, `~/share/compose.yaml`, not in this repository) gets and renews the Let's Encrypt certificate and proxies to the published port of the `client` service. Caddyfile block:
+TLS ends on the host, not in the containers. On helium a Caddy container (host network, project `share`, Caddyfile `/home/aetherall/share/Caddyfile` on the server, not in this repository; it also serves `share.elieslou.com`, so add the block, do not replace the file) gets and renews the Let's Encrypt certificate and proxies to the published port of the `client` service. Caddyfile block:
 
 ```
 elieslou.com {
