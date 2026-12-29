@@ -567,10 +567,10 @@ const FLAG_COLOR = "#d94a3c";
 const FLAG_SHADE = "#a8352b";
 const FLAG_LENGTH = 4;
 
-// The glint pattern repeats every WATER_PERIOD pixels along the river; the loop is four periods of frames long so a
-// pixel that moves one pixel per frame, per two, per three or per four of them all come back to where they began.
+// The glint pattern repeats every WATER_PERIOD pixels along the river; the loop is eight periods of frames long so a
+// pixel that moves 2, 3 or 4 eighths of a pixel per frame comes back to where it began.
 const WATER_PERIOD = 11;
-const WATER_FRAMES = WATER_PERIOD * 4;
+const WATER_FRAMES = WATER_PERIOD * 8;
 const WATER_FRAMES_PER_SECOND = 5.6;
 
 type WaterFrame = { canvas: HTMLCanvasElement; x: number; y: number };
@@ -610,7 +610,7 @@ function waterFrames(scenery: Pixels): WaterFrame[] {
 			const dx = x - sample.x;
 			const dy = y - sample.y;
 			cells.push({ x, y, u: Math.round(along[nearest]! + dx * tx + dy * ty), v: Math.round(dx * -ty + dy * tx),
-				speed: Math.max(1, Math.min(4, Math.round(1 + ((y - HORIZON) / (LANDSCAPE_HEIGHT - HORIZON)) * 3))),
+				speed: Math.max(2, Math.min(4, Math.round(2 + ((y - HORIZON) / (LANDSCAPE_HEIGHT - HORIZON)) * 2))),
 			});
 		}
 	}
@@ -621,7 +621,7 @@ function waterFrames(scenery: Pixels): WaterFrame[] {
 	return Array.from({ length: WATER_FRAMES }, (_, frame) => {
 		const overlay = new Pixels(width, height);
 		for (const { x, y, u, v, speed } of cells) {
-			const key = wrap(u - Math.floor((frame * speed) / 4), WATER_PERIOD);
+			const key = wrap(u - Math.floor((frame * speed) / 8), WATER_PERIOD);
 			const across = wrap(v, WATER_PERIOD);
 			if ((across * 5 + key * 3 + mix(across, key)) % WATER_PERIOD === 0) overlay.set(x - left, y - top, WATER.light);
 			else if ((across * 3 + key * 2 + 5 + mix(key, across)) % WATER_PERIOD === 0) {
