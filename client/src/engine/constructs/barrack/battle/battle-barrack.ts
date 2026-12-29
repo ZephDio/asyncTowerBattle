@@ -17,8 +17,6 @@ import { TStatsRenderable } from "../../../../shared/traits/render/huds/stat-ren
 import { BattleArmyHooks } from "../../../army/battle/battle-army";
 import { barrackLines } from "../barrack-lines";
 import { AnyBarrack } from "../recruit/barrack";
-import { TCasterHudRenderable } from "../../../../shared/traits/render/huds/caster-camembert-renderable";
-import { topRightHud } from "../../../../shared/traits/render/huds/caster-hud-placement";
 import { SpawnParticle } from "../../../area-effect/implementation/spawn-particle";
 import { GridPosition } from "../../../../shared/position";
 import { HTTag } from "../../../../shared/traits/engine/tags/tagged";
@@ -45,7 +43,6 @@ export const BattleBarrack = Subtrait(
 		TLiveDescriptor,
 		HTTag,
 		HTRarity,
-		TCasterHudRenderable,
 	],
 	(base) => {
 		abstract class BattleBarrack extends base {
@@ -54,10 +51,6 @@ export const BattleBarrack = Subtrait(
 			abstract unitRecruit: AnyUnit | null;
 			abstract hooks: BattleArmyHooks;
 			abstract barrack: AnyBarrack;
-
-			override casterHudPosition() {
-				return topRightHud(this.gridShape, this.orientation);
-			}
 
 			// A spark from the barrack to the point its unit spawns at. Visual only.
 			launchSpawnParticle(spawnPoint: GridPosition) {

@@ -1,6 +1,5 @@
 import { ImplementsTrait, Subtrait, implementsTrait } from "@ddd-ts/traits";
 import { HTHitbox } from "../../../../shared/traits/engine/core/THitbox";
-import { TCasterHudRenderable } from "../../../../shared/traits/render/huds/caster-camembert-renderable";
 import { Cast, Caster } from "../../../../shared/traits/engine/cast";
 import { HTImageDrawable } from "../../../../shared/traits/render/image-drawable";
 import { GridElement } from "../../../../shared/traits/engine/core/grid-element";
@@ -29,7 +28,6 @@ export type AnyBattleTower = ImplementsTrait<typeof BattleTower>;
 export const BattleTower = Subtrait(
 	[
 		HTHitbox,
-		TCasterHudRenderable,
 		Caster,
 		HTImageDrawable,
 		TStatsRenderable,

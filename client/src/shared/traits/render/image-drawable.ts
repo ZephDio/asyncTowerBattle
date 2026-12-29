@@ -7,6 +7,7 @@ import { Size } from "../../size";
 import { TImageVariant } from "./image-variant";
 import { TSpriteAnimation } from "./sprite-animation";
 import { TBoardOriented } from "../engine/core/board-orientation";
+import type { SpriteFrame } from "../../sprite-sheet";
 
 export enum DrawPriority {
 	BackGroundScreen = 0,
@@ -81,22 +82,59 @@ export const TImageDrawable = (
 				this.drawUnflipped(context, position, scale);
 			}
 
+			// While the piece casts, its sprite is lit from the bottom up: the lit part's top edge sits at the cast's progress
+			// along the sprite's height, and the piece's cast resolves when it reaches the top.
+			private drawSprite(
+				context: CanvasRenderingContext2D,
+				size: Size,
+				position: { x: number; y: number },
+				image: HTMLImageElement,
+				theta?: number,
+				frame?: SpriteFrame,
+			) {
+				this.drawImage(context, size, position, image, theta, frame);
+				const cast = (this as { castInProgress?: { progress: number; cost: number } | null }).castInProgress;
+				if (!cast || cast.cost <= 0) return;
+				const ratio = Math.min(1, Math.max(0, cast.progress / cast.cost));
+				if (ratio <= 0) return;
+				const left = position.x - size.width / 2;
+				const bottom = position.y + size.height / 2;
+				const litHeight = size.height * ratio;
+				const edge = Math.max(2, Math.round(size.height * 0.04));
+				context.save();
+				context.globalCompositeOperation = "lighter";
+				context.beginPath();
+				context.rect(left, bottom - litHeight, size.width, litHeight);
+				context.clip();
+				context.globalAlpha = 0.45;
+				this.drawImage(context, size, position, image, theta, frame);
+				context.restore();
+				context.save();
+				context.globalCompositeOperation = "lighter";
+				context.beginPath();
+				context.rect(left, bottom - litHeight, size.width, edge);
+				context.clip();
+				context.globalAlpha = 0.75;
+				this.drawImage(context, size, position, image, theta, frame);
+				context.restore();
+			}
+
 			private drawUnflipped(context: CanvasRenderingContext2D, position: ScreenPosition, scale: number): void {
 				const size = this.getCanvasSize(context, this.drawable.size.width, this.drawable.size.height, scale);
 				const canvasPosition = this.getCanvasPosition(context, position);
 				const sprite = implementsTrait(this, TSpriteAnimation) ? this.getSpriteFrame() : null;
 				if (sprite) {
-					this.drawImage(context, size, canvasPosition, sprite.image, this.getImageAngle(), sprite.frame);
+					this.drawSprite(context, size, canvasPosition, sprite.image, this.getImageAngle(), sprite.frame);
 					return;
 				}
 				const variant = implementsTrait(this, TImageVariant) ? this.getImageVariant() : null;
 				if (variant) {
-					this.drawImage(context, size, canvasPosition, variant.image, variant.theta);
+					this.drawSprite(context, size, canvasPosition, variant.image, variant.theta);
 					return;
 				}
 				const enemyImage =
 					implementsTrait(this, TBoardOriented) && this.mirrored ? this.drawable.enemyImage : undefined;
-				this.drawImage(context, size, canvasPosition, enemyImage ?? this.drawable.image, this.getImageAngle());
+				this.drawSprite(context, size, canvasPosition, enemyImage ?? this.drawable.image, this.getImageAngle());
 			}
 		}
 		return TImageDrawable;
