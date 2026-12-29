@@ -144,6 +144,15 @@ export class HudElementResources {
 		lock: createImage("/resources/hud/price-sign/lock.png"),
 	};
 
+	// The parts of the shop's ring bell, drawn by scripts/generate-ring-bell.py.
+	static ringBell = {
+		arm: createImage("/resources/hud/ring-bell/arm.png"),
+		bell: createImage("/resources/hud/ring-bell/bell.png"),
+		clapper: createImage("/resources/hud/ring-bell/clapper.png"),
+		knob: createImage("/resources/hud/ring-bell/knob.png"),
+		refresh: createImage("/resources/hud/ring-bell/refresh.png"),
+	};
+
 	// The nine pieces of the parchment scroll of the tooltips, drawn by scripts/generate-scroll.py.
 	static scroll = {
 		topLeft: createImage("/resources/hud/scroll/top-left.png"),

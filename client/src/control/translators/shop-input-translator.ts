@@ -28,12 +28,18 @@ import { TTrapHolder } from "../../shared/traits/engine/trap-holder";
 
 export class ShopInputToIntentTranslator {
 	handle(screenPosition: ScreenPosition, eventType: MouseEventType, shop: ShopPhase) {
+		// Letting go always reaches the rope, whatever else would swallow the event.
+		if (shop.bell.isHeld && (eventType === "up" || eventType === "cancel")) {
+			this.handleBellDrag(shop, screenPosition, eventType);
+			return;
+		}
 		// The shop is locked while its entrance plays: a click skips what is left, hovering still works.
 		if (shop.isLocked && eventType !== "move") {
 			if (eventType === "down") shop.skipEntrance();
 			return;
 		}
 		if (shop.guard.interceptPointer(eventType, screenPosition)) return;
+		if (this.handleBellDrag(shop, screenPosition, eventType)) return;
 		if (!shop.isLocked) shop.updateReserve(screenPosition, eventType);
 		shop.signHovered = shop.sign.contains(screenPosition);
 		if (eventType === "move") shop.retail.grid.setHovered([]);
@@ -63,6 +69,22 @@ export class ShopInputToIntentTranslator {
 		}
 	}
 
+	// While the rope is held the pointer drags it, wherever it goes, until it lets go. Returns whether the event was the
+	// rope's.
+	handleBellDrag(shop: ShopPhase, screenPosition: ScreenPosition, eventType: MouseEventType) {
+		if (!shop.bell.isHeld) return false;
+		shop.tickBell();
+		if (eventType === "move") {
+			shop.bell.drag(screenPosition);
+		} else if (eventType === "up" || eventType === "cancel") {
+			shop.bell.release();
+		} else {
+			return false;
+		}
+		shop.tickBell();
+		return true;
+	}
+
 	// By touch there is no hover: what is in hand shows its descriptor.
 	describeHeld(shop: ShopPhase) {
 		const held = shop.holderControl.hold?.holded;
@@ -89,8 +111,14 @@ export class ShopInputToIntentTranslator {
 		screenPosition: ScreenPosition,
 	) {
 		if (focus instanceof RefreshBellHud) {
-			if (!shop.guard.permit({ type: "refresh" })) return;
-			shop.refresh();
+			// A click on the bell rings it at once; the rope is grabbed and rings once it is swung hard enough.
+			shop.tickBell();
+			if (shop.bell.bodyContains(screenPosition)) {
+				shop.bell.impulse(screenPosition.x);
+				shop.tickBell();
+			} else {
+				shop.bell.grab(screenPosition);
+			}
 			return;
 		}
 		if (focus instanceof StartBattleButton) {
