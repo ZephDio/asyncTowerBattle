@@ -19,7 +19,7 @@ import { TranslateAnimation } from "../translate-animation/translate-animation";
 const RIBBON_OFFSET = 12.4;
 const RIBBON_RISE = 8;
 // How long the armies face each other, after the intro animations, before the battle begins.
-export const BATTLE_START_PAUSE_MS = 1500;
+export const BATTLE_START_PAUSE_MS = 1250;
 
 export class Battle {
 	battlefield: Battlefield;
