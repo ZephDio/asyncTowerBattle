@@ -1,5 +1,4 @@
-import type { GridShape } from "../../../shared/traits/engine/core/grid-element";
-import type { BoardOrientation } from "../../../shared/traits/engine/core/board-orientation";
+import type { GridPosition } from "../../../shared/position";
 
 export type ArmyBuffHooks = {
 	addUnitBuff: ArmyBuff["addUnitBuff"];
@@ -19,13 +18,8 @@ export type ArmyBuffHooks = {
 };
 export type Buff = UnitBuff | TowerBuff;
 
-// A building that gives buffs: where the popup rises from.
-export type BuffSource = {
-	position: unknown;
-	gridShape?: GridShape;
-	orientation?: BoardOrientation;
-};
-
+// A building that gives the army something: the popup rises from its position.
+export type BuffSource = { position: GridPosition };
 export type UnitBuff = "movement-speed" | "vitality";
 export type TowerBuff = "projectile-damage" | "cast-speed";
 
