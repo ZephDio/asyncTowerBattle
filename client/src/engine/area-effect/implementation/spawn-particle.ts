@@ -5,9 +5,9 @@ import { TDrawable } from "../../../shared/traits/render/drawable";
 import { TRenderable } from "../../../shared/traits/render/renderable";
 import { DrawPriority } from "../../../shared/traits/render/image-drawable";
 
-// Ticks a spark takes to cross from its source to its target (about 0.2 s at 32 ticks per second), and the ticks
+// Ticks a spark takes to cross from its source to its target (about 0.19 s at 32 ticks per second), and the ticks
 // it stays after arriving, as a flash.
-export const SPARK_TRAVEL_TICKS = 7;
+export const SPARK_TRAVEL_TICKS = 6;
 const SPARK_FLASH_TICKS = 3;
 const TRAIL_STEPS = 6;
 const TRAIL_STEP = 0.04;
